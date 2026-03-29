@@ -1,6 +1,7 @@
 const Empresa = require('../modelos/Empresa');
 const multer = require('multer');
 const path = require('path');
+const { log } = require('../middleware/auditoria');
 
 // Configuración de multer para el manejo de archivos
 const storage = multer.memoryStorage();
@@ -69,6 +70,7 @@ const empresaController = {
 
             // Call the model to create the Empresa
             await Empresa.create(data);
+            await log(req, 'EMPRESA', 'CREAR', `Creo la empresa: ${data.Nombre || ''} (RUC: ${data.RUC || ''})`);
             req.flash('success', 'Empresa registrada correctamente');
             res.redirect('/empresa');
         } catch (error) {
@@ -120,6 +122,7 @@ const empresaController = {
             }
 
             await Empresa.update(req.params.id, data);
+            await log(req, 'EMPRESA', 'ACTUALIZAR', `Actualizo la empresa ID ${req.params.id}: ${data.Nombre || ''}`);
             req.flash('success', 'Empresa actualizada correctamente');
             res.redirect('/empresa');
         } catch (error) {
@@ -131,6 +134,7 @@ const empresaController = {
     eliminar: async (req, res) => {
         try {
             await Empresa.delete(req.params.id);
+            await log(req, 'EMPRESA', 'ELIMINAR', `Elimino la empresa ID ${req.params.id}`);
             req.flash('success', 'Empresa eliminada correctamente');
         } catch (error) {
             console.error(error);

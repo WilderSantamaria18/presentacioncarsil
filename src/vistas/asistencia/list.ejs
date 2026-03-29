@@ -85,11 +85,11 @@
                 <span class="material-symbols-outlined text-6xl text-slate-300 mb-4">event_busy</span>
                 <h5 class="text-lg font-semibold text-slate-700 mb-1">No hay registros de asistencia</h5>
                 <p class="text-slate-400 text-sm mb-6">Comience registrando una nueva asistencia</p>
-                <a href="/asistencia/create"
+                <button type="button" onclick="abrirModalCrearAsistencia()"
                    class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#3b4bc9] text-white font-semibold rounded-lg hover:bg-[#3b4bc9]/90 transition-all text-sm">
                     <span class="material-symbols-outlined text-sm">add_circle</span>
                     Registrar Asistencia
-                </a>
+                </button>
             </div>
             <% } else { %>
 
@@ -113,11 +113,11 @@
                     <option value="7">Tipo</option>
                 </select>
                 <div class="flex items-center gap-2">
-                    <a href="/asistencia/create"
+                    <button type="button" onclick="abrirModalCrearAsistencia()"
                        class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#3b4bc9] text-white font-semibold rounded-lg hover:bg-[#3b4bc9]/90 hover:shadow-lg transition-all text-sm">
                         <span class="material-symbols-outlined text-sm">add_circle</span>
                         Nueva Asistencia
-                    </a>
+                    </button>
                 </div>
             </div>
 
@@ -127,6 +127,7 @@
                     <table class="w-full text-left border-collapse" id="tablaAsistencias">
                         <thead>
                             <tr class="bg-slate-50 border-b border-slate-200">
+                                <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest text-center" style="width: 50px;">#</th>
                                 <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Empleado</th>
                                 <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Fecha</th>
                                 <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Jornada</th>
@@ -139,8 +140,11 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100" id="tbodyAsistencias">
-                            <% asistencias.forEach(asistencia => { %>
-                            <tr class="hover:bg-slate-50/60 transition-colors">
+                            <% asistencias.forEach((asistencia, index) => { %>
+                                <tr class="hover:bg-slate-50/60 transition-colors">
+                                    <td class="px-6 py-4 text-center text-sm text-slate-400 font-medium">
+                                        <%= index + 1 %>
+                                    </td>
                                 <!-- Empleado -->
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <div class="flex items-center gap-3">
@@ -155,7 +159,7 @@
                                                 <% } else if (asistencia.NombreCompleto) { %>
                                                     <%= asistencia.NombreCompleto %>
                                                 <% } else { %>
-                                                    Empleado #<%= asistencia.IdEmpleado %>
+                                                    <span class="text-amber-600 font-medium italic">Empleado no encontrado</span>
                                                 <% } %>
                                             </p>
                                             <p class="text-xs text-slate-400 leading-tight mt-0.5">
@@ -282,6 +286,186 @@
         </div><!-- /p-8 -->
     </div><!-- /main-content -->
 </div><!-- /wrapper -->
+
+<!-- ===================== MODAL CREAR ASISTENCIA ===================== -->
+<div id="modalCrearAsistencia"
+     class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 hidden"
+     onclick="cerrarModalCrearOverlay(event)">
+
+    <div class="bg-white w-full max-w-2xl rounded-xl shadow-2xl overflow-hidden border border-slate-200 flex flex-col max-h-[90vh]"
+         onclick="event.stopPropagation()">
+
+        <!-- Modal Header -->
+        <div class="px-8 py-6 border-b border-slate-100 flex justify-between items-center flex-shrink-0">
+            <div>
+                <h2 class="text-xl font-bold text-slate-900 tracking-tight">Registrar Nueva Asistencia</h2>
+                <p class="text-slate-500 text-sm mt-1">Registre una nueva jornada laboral de un colaborador.</p>
+            </div>
+            <button type="button" onclick="cerrarModalCrear()" class="text-slate-400 hover:text-slate-600 transition-colors">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+
+        <!-- Modal Body -->
+        <form id="formCrearAsistencia" action="/asistencia" method="POST" class="flex flex-col overflow-hidden flex-1">
+            <div class="px-8 py-6 space-y-7 overflow-y-auto flex-1">
+
+                <!-- Grid campos -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Empleado -->
+                    <div class="flex flex-col gap-1.5 md:col-span-2">
+                        <label class="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[#3b4bc9] text-lg">person</span>
+                            Empleado
+                        </label>
+                        <select id="c_empleado" name="IdEmpleado" required
+                                class="w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm focus:ring-2 focus:ring-[#3b4bc9]/30 focus:border-[#3b4bc9] outline-none">
+                            <option value="">Seleccione un empleado...</option>
+                            <% if (typeof empleados !== 'undefined' && empleados.length > 0) { %>
+                                <% empleados.forEach(emp => { %>
+                                    <option value="<%= emp.IdEmpleado %>"><%= emp.Apellidos %>, <%= emp.Nombres %> - <%= emp.Cargo || emp.Area %></option>
+                                <% }); %>
+                            <% } %>
+                        </select>
+                    </div>
+
+                    <!-- Fecha -->
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[#3b4bc9] text-lg">calendar_today</span>
+                            Fecha de Registro
+                        </label>
+                        <input type="date" id="c_fecha" name="Fecha" required value="<%= new Date().toISOString().split('T')[0] %>"
+                               class="w-full rounded-lg border border-slate-200 bg-white text-slate-700 px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#3b4bc9]/30 focus:border-[#3b4bc9]">
+                    </div>
+
+                    <!-- Jornada -->
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[#3b4bc9] text-lg">schedule</span>
+                            Asignar Turno
+                        </label>
+                        <select id="c_jornada" name="JornadaLaboral" required
+                                class="w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm focus:ring-2 focus:ring-[#3b4bc9]/30 focus:border-[#3b4bc9] outline-none">
+                            <option value="">Seleccione la jornada</option>
+                            <option value="COMPLETA"      data-entrada="08:00" data-salida="17:00" data-tolerancia="08:30">Tiempo Completo (8:00 AM - 5:00 PM)</option>
+                            <option value="MEDIO_MANANA"  data-entrada="08:00" data-salida="12:00" data-tolerancia="08:30">Medio Tiempo Mañana (8:00 AM - 12:00 PM)</option>
+                            <option value="MEDIO_TARDE"   data-entrada="13:00" data-salida="17:50" data-tolerancia="13:30">Medio Tiempo Tarde (1:00 PM - 5:50 PM)</option>
+                            <option value="NOCTURNO"      data-entrada="22:00" data-salida="06:00" data-tolerancia="22:30">Turno Nocturno (10:00 PM - 6:00 AM)</option>
+                            <option value="PERSONALIZADO">Personalizado</option>
+                        </select>
+                    </div>
+
+                    <!-- Hora Entrada -->
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[#3b4bc9] text-lg">login</span>
+                            Hora de Entrada
+                        </label>
+                        <input type="time" id="c_entrada" name="HoraEntrada"
+                               class="w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm focus:ring-2 focus:ring-[#3b4bc9]/30 focus:border-[#3b4bc9] outline-none">
+                    </div>
+
+                    <!-- Hora Salida -->
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[#3b4bc9] text-lg">logout</span>
+                            Hora de Salida
+                        </label>
+                        <input type="time" id="c_salida" name="HoraSalida"
+                               class="w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm focus:ring-2 focus:ring-[#3b4bc9]/30 focus:border-[#3b4bc9] outline-none">
+                    </div>
+                </div>
+
+                <!-- Horas calculadas -->
+                <div id="c_horasInfo"
+                     class="hidden items-center gap-3 px-4 py-3 bg-[#3b4bc9]/5 border border-[#3b4bc9]/20 rounded-lg text-sm text-[#3b4bc9]">
+                    <span class="material-symbols-outlined text-lg">timer</span>
+                    <span>Total trabajado: <strong id="c_horasVal">0.00</strong> horas</span>
+                </div>
+
+                <!-- Tipo -->
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[#3b4bc9] text-lg">label</span>
+                        Tipo de Asistencia
+                    </label>
+                    <select id="c_tipo" name="TipoAsistencia" required
+                            class="w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm focus:ring-2 focus:ring-[#3b4bc9]/30 focus:border-[#3b4bc9] outline-none">
+                        <option value="REGULAR">Regular</option>
+                        <option value="FERIADO">Feriado</option>
+                        <option value="EXTRA">Extra</option>
+                    </select>
+                </div>
+
+                <!-- Estado -->
+                <div class="flex flex-col gap-3">
+                    <label class="text-sm font-semibold text-slate-700">Estado de Asistencia</label>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <label class="cursor-pointer group">
+                            <input class="peer hidden" type="radio" name="Estado" value="PRESENTE" checked>
+                            <div class="flex flex-col items-center justify-center p-3 rounded-lg border-2 border-slate-100 bg-slate-50 peer-checked:border-emerald-500 peer-checked:bg-emerald-50 transition-all">
+                                <span class="material-symbols-outlined text-emerald-500 mb-1">check_circle</span>
+                                <span class="text-xs font-bold text-slate-600 group-hover:text-emerald-600">Presente</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer group">
+                            <input class="peer hidden" type="radio" name="Estado" value="TARDANZA">
+                            <div class="flex flex-col items-center justify-center p-3 rounded-lg border-2 border-slate-100 bg-slate-50 peer-checked:border-amber-500 peer-checked:bg-amber-50 transition-all">
+                                <span class="material-symbols-outlined text-amber-500 mb-1">history</span>
+                                <span class="text-xs font-bold text-slate-600 group-hover:text-amber-600">Tardanza</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer group">
+                            <input id="c_estadoAusente" class="peer hidden" type="radio" name="Estado" value="AUSENTE">
+                            <div class="flex flex-col items-center justify-center p-3 rounded-lg border-2 border-slate-100 bg-slate-50 peer-checked:border-rose-500 peer-checked:bg-rose-50 transition-all">
+                                <span class="material-symbols-outlined text-rose-500 mb-1">cancel</span>
+                                <span class="text-xs font-bold text-slate-600 group-hover:text-rose-600">Ausente</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer group">
+                            <input class="peer hidden" type="radio" name="Estado" value="JUSTIFICADO">
+                            <div class="flex flex-col items-center justify-center p-3 rounded-lg border-2 border-slate-100 bg-slate-50 peer-checked:border-[#3b4bc9] peer-checked:bg-[#3b4bc9]/5 transition-all">
+                                <span class="material-symbols-outlined text-[#3b4bc9] mb-1">description</span>
+                                <span class="text-xs font-bold text-slate-600 group-hover:text-[#3b4bc9]">Justificado</span>
+                            </div>
+                        </label>
+                    </div>
+                    <p id="c_obsReq" class="hidden text-xs text-rose-600 flex items-center gap-1">
+                        <span class="material-symbols-outlined text-base">warning</span>
+                        Las observaciones son obligatorias cuando el empleado está ausente.
+                    </p>
+                </div>
+
+                <!-- Observaciones -->
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[#3b4bc9] text-lg">chat</span>
+                        Observaciones <span class="text-xs font-normal text-slate-400 ml-1">Opcional</span>
+                    </label>
+                    <textarea id="c_obs" name="Observaciones" rows="3"
+                              placeholder="Ingrese el motivo de la tardanza o cualquier observación relevante..."
+                              class="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm focus:ring-2 focus:ring-[#3b4bc9]/30 focus:border-[#3b4bc9] outline-none resize-none"></textarea>
+                </div>
+
+            </div><!-- /scroll area -->
+
+            <!-- Modal Footer -->
+            <div class="px-8 py-5 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row gap-3 justify-end flex-shrink-0">
+                <button type="button" onclick="cerrarModalCrear()"
+                        class="px-6 py-2.5 rounded-lg border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-100 transition-colors">
+                    Cancelar
+                </button>
+                <button type="submit"
+                        class="px-6 py-2.5 rounded-lg bg-[#3b4bc9] text-white font-semibold text-sm hover:bg-[#3b4bc9]/90 shadow-lg shadow-[#3b4bc9]/25 transition-all flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined text-sm">save</span>
+                    Registrar Asistencia
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+<!-- ================================================================== -->
 
 <!-- ===================== MODAL EDITAR ASISTENCIA ===================== -->
 <div id="modalOverlay"
@@ -535,6 +719,49 @@
         if (e.target === document.getElementById('modalOverlay')) cerrarModal();
     }
 
+    // --- Modal Crear ---
+    function abrirModalCrearAsistencia() {
+        document.getElementById('modalCrearAsistencia').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function cerrarModalCrear() {
+        document.getElementById('modalCrearAsistencia').classList.add('hidden');
+        document.body.style.overflow = '';
+    }
+
+    function cerrarModalCrearOverlay(e) {
+        if (e.target === document.getElementById('modalCrearAsistencia')) cerrarModalCrear();
+    }
+
+    function calcularHorasCrearModal() {
+        const e = document.getElementById('c_entrada').value;
+        const s = document.getElementById('c_salida').value;
+        const info = document.getElementById('c_horasInfo');
+        if (e && s) {
+            const [hE, mE] = e.split(':').map(Number);
+            const [hS, mS] = s.split(':').map(Number);
+            let mins = hS < hE ? (24 - hE) * 60 - mE + hS * 60 + mS : (hS - hE) * 60 + (mS - mE);
+            document.getElementById('c_horasVal').textContent = (mins / 60).toFixed(2);
+            info.classList.remove('hidden'); info.classList.add('flex');
+        } else {
+            info.classList.add('hidden'); info.classList.remove('flex');
+        }
+    }
+
+    function toggleAusenteCrearModal() {
+        const ausente = document.getElementById('c_estadoAusente').checked;
+        const req = document.getElementById('c_obsReq');
+        const obs = document.getElementById('c_obs');
+        if (ausente) {
+            req.classList.remove('hidden'); req.classList.add('flex');
+            obs.setAttribute('required', 'required');
+        } else {
+            req.classList.add('hidden'); req.classList.remove('flex');
+            obs.removeAttribute('required');
+        }
+    }
+
     function calcularHorasModal() {
         const e = document.getElementById('m_entrada').value;
         const s = document.getElementById('m_salida').value;
@@ -603,8 +830,54 @@
             }
         });
 
+        // Crear Modal Listeners
+        const cJornada  = document.getElementById('c_jornada');
+        const cEntrada  = document.getElementById('c_entrada');
+        const cSalida   = document.getElementById('c_salida');
+
+        cJornada.addEventListener('change', function () {
+            const j = jornadas[this.value];
+            if (j) { cEntrada.value = j.entrada; cSalida.value = j.salida; }
+            else { cEntrada.value = ''; cSalida.value = ''; }
+            calcularHorasCrearModal();
+        });
+        cEntrada.addEventListener('change', calcularHorasCrearModal);
+        cSalida.addEventListener('change', calcularHorasCrearModal);
+        cEntrada.addEventListener('change', function () {
+            const j = jornadas[cJornada.value];
+            if (j) {
+                const radio = cEntrada.value <= j.tolerancia
+                    ? document.querySelector('#modalCrearAsistencia input[value="PRESENTE"]')
+                    : document.querySelector('#modalCrearAsistencia input[value="TARDANZA"]');
+                if (radio) radio.checked = true;
+            }
+        });
+
+        document.querySelectorAll('#modalCrearAsistencia input[name="Estado"]').forEach(r =>
+            r.addEventListener('change', toggleAusenteCrearModal)
+        );
+
+        document.getElementById('formCrearAsistencia').addEventListener('submit', function (e) {
+            if (document.getElementById('c_estadoAusente').checked && !document.getElementById('c_obs').value.trim()) {
+                e.preventDefault();
+                alert('Debe ingresar una observación cuando el estado es AUSENTE');
+                document.getElementById('c_obs').focus();
+                return;
+            }
+            if (!cJornada.value) {
+                e.preventDefault();
+                alert('Debe seleccionar una jornada laboral');
+                cJornada.focus();
+            }
+        });
+
         // Cerrar con Escape
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarModal(); });
+        document.addEventListener('keydown', e => { 
+            if (e.key === 'Escape') {
+                cerrarModal(); 
+                cerrarModalCrear(); 
+            }
+        });
     });
 </script>
 <script src="/publico/js/layout.js?v=1772427290134"></script>

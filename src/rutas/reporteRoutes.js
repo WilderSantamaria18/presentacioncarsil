@@ -1,10 +1,11 @@
 const express = require('express');
 const router = express.Router();
 const ReporteController = require('../controladores/reporteController');
-const { verificarAutenticacion } = require('../middleware/auth');
+const { verificarAutenticacion, verificarRol } = require('../middleware/auth');
 
-// Aplicar middleware de autenticación a todas las rutas
-router.use(verificarAutenticacion);
+// Aplicar middleware de autenticación y rol a todas las rutas
+// Solo Administrador (1) y Supervisor (3) pueden ver reportes (AI-008)
+router.use(verificarAutenticacion, verificarRol(1, 3));
 
 // Ruta principal de reportes
 router.get('/', ReporteController.mostrarReportes);

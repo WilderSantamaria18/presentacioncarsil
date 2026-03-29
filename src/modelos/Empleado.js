@@ -96,6 +96,15 @@ class Empleado {
             throw error;
         }
     }
+
+    static async activar(id) {
+        try {
+            const [result] = await db.query(`UPDATE EMPLEADO SET Estado = 'ACTIVO' WHERE IdEmpleado = ?`, [id]);
+            return result.affectedRows;
+        } catch (error) {
+            throw error;
+        }
+    }
 }
 
 module.exports = Empleado;

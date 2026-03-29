@@ -1,13 +1,14 @@
 const express = require('express');
 const router = express.Router();
 const FacturaController = require('../controladores/facturaController');
-const auth = require('../middleware/auth');
+const { verificarAutenticacion, verificarRol } = require('../middleware/auth');
 
 // Crear instancia del controlador
 const facturaController = new FacturaController();
 
-// Middleware de autenticación para todas las rutas
-router.use(auth.verificarAutenticacion);
+// Middleware de autenticación y roles para todas las rutas
+// Solo Administrador (1) y Supervisor (3) tienen acceso a Facturación
+router.use(verificarAutenticacion, verificarRol(1, 3));
 
 // === RUTAS PRINCIPALES ===
 

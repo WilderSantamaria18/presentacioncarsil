@@ -4,6 +4,7 @@ const Usuario = require('../modelos/Usuario');
 const Empresa = require('../modelos/Empresa');
 const Producto = require('../modelos/Producto');
 const emailService = require('../servicios/emailService');
+const { log } = require('../middleware/auditoria');
 
 exports.list = async (req, res) => {
     try {
@@ -107,7 +108,8 @@ exports.createForm = async (req, res) => {
 
 exports.create = async (req, res) => {
     try {
-        await Proforma.crear(req.body);
+        const nuevaProforma = await Proforma.crear(req.body);
+        await log(req, 'PROFORMAS', 'CREAR', `Creo la proforma: ${req.body.Codigo || ''}`);
         req.flash('success', 'Proforma creada correctamente');
         res.redirect('/proformas');
     } catch (error) {
@@ -185,6 +187,7 @@ exports.editForm = async (req, res) => {
 exports.update = async (req, res) => {
     try {
         await Proforma.actualizar(req.params.id, req.body);
+        await log(req, 'PROFORMAS', 'ACTUALIZAR', `Actualizo la proforma ID ${req.params.id}: ${req.body.Codigo || ''}`);
         req.flash('success', 'Proforma actualizada correctamente');
         res.redirect('/proformas');
     } catch (error) {
@@ -197,11 +200,25 @@ exports.update = async (req, res) => {
 exports.delete = async (req, res) => {
     try {
         await Proforma.eliminar(req.params.id);
+        await log(req, 'PROFORMAS', 'ELIMINAR', `Inactivo la proforma ID ${req.params.id}`);
         req.flash('success', 'Proforma inactivada correctamente');
         res.redirect('/proformas');
     } catch (error) {
         console.error('Error en controlador delete:', error);
         req.flash('error', 'Error al inactivar la proforma: ' + error.message);
+        res.redirect('/proformas');
+    }
+};
+
+exports.activar = async (req, res) => {
+    try {
+        await Proforma.activar(req.params.id);
+        await log(req, 'PROFORMAS', 'ACTIVAR', `Reactivo la proforma ID ${req.params.id}`);
+        req.flash('success', 'Proforma reactivada correctamente');
+        res.redirect('/proformas');
+    } catch (error) {
+        console.error('Error en controlador activar:', error);
+        req.flash('error', 'Error al reactivar la proforma: ' + error.message);
         res.redirect('/proformas');
     }
 };
@@ -310,6 +327,7 @@ exports.aprobar = async (req, res) => {
 
         // Actualizar proforma
         await Proforma.actualizar(id, datosActualizacion, proformaActual.productos || []);
+        await log(req, 'PROFORMAS', 'CAMBIO_ESTADO', `Cambio estado de proforma ID ${id} a: ${estado}`);
 
         res.json({
             success: true,

@@ -14,19 +14,24 @@ exports.procesarLogin = async (req, res) => {
     try {
         const usuario = await Usuario.autenticar(correo, clave);
         if (usuario) {
-            await log(req, 'AUTH', 'LOGIN', `Inicio de sesion exitoso: ${correo}`);
             req.session.regenerate((err) => {
                 if (err) {
                     console.error('Error al regenerar sesion:', err);
                     return res.render('login/login', { error: 'Error interno del servidor.' });
                 }
+                
                 usuario.LoginTime = Date.now();
                 req.session.usuario = usuario;
-                req.session.save((err) => {
+                
+                req.session.save(async (err) => {
                     if (err) {
                         console.error('Error al guardar sesion:', err);
                         return res.render('login/login', { error: 'Error interno del servidor.' });
                     }
+                    
+                    // Registrar log DESPUES de que la sesion esta establecida para que no salga 'Anonimo'
+                    await log(req, 'AUTH', 'LOGIN', `Inicio de sesion exitoso: ${correo}`);
+
                     if (usuario.IdRol === 2) {
                         return res.redirect('/asistencia/marcar');
                     } else {

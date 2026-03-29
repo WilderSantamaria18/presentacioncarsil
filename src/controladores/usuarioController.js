@@ -107,3 +107,20 @@ exports.eliminarUsuario = async (req, res) => {
         res.redirect('/usuarios');
     }
 };
+
+exports.activarUsuario = async (req, res) => {
+    try {
+        const usuario = await Usuario.obtenerPorId(req.params.id);
+        if (!usuario) {
+            req.flash('error', 'Usuario no encontrado');
+            return res.redirect('/usuarios');
+        }
+        await Usuario.actualizar(req.params.id, { Estado: 1 });
+        await log(req, 'USUARIOS', 'ACTIVAR', `Reactivo el usuario ID ${req.params.id}: ${usuario.Nombres} ${usuario.Apellidos}`);
+        req.flash('success', 'Usuario reactivado exitosamente');
+        res.redirect('/usuarios');
+    } catch (error) {
+        req.flash('error', 'Error al reactivar usuario');
+        res.redirect('/usuarios');
+    }
+};

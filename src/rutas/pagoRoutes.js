@@ -1,9 +1,10 @@
 const express = require('express');
 const router = express.Router();
 const pagoController = require('../controladores/pagoController');
-const { verificarAutenticacion } = require('../middleware/auth');
+const { verificarAutenticacion, verificarRol } = require('../middleware/auth');
 
-router.use(verificarAutenticacion);
+// Admin (1) y Supervisor (3) tienen acceso
+router.use(verificarAutenticacion, verificarRol(1, 3));
 
 // Rutas principales
 router.get('/', pagoController.listar); // Para /pagos

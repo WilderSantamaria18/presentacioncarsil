@@ -72,6 +72,7 @@ async function cerrarRegistrosPendientes(idEmpleado, fechaActual) {
 exports.list = async (req, res) => {
     try {
         const asistencias = await Asistencia.getAll();
+        const empleados = await Empleado.getAll();
         console.log('Asistencias obtenidas:', asistencias.length);
         console.log('Primera asistencia:', asistencias[0] || 'No hay asistencias');
         
@@ -92,6 +93,7 @@ exports.list = async (req, res) => {
         res.render('asistencia/list', { 
             title: 'Registro de Asistencias',
             asistencias: asistenciasFormateadas,
+            empleados: empleados,
             messages: {
                 success: req.flash('success'),
                 error: req.flash('error')
@@ -113,6 +115,7 @@ exports.list = async (req, res) => {
         res.render('asistencia/list', { 
             title: 'Registro de Asistencias',
             asistencias: [],
+            empleados: [],
             messages: {
                 success: req.flash('success'),
                 error: req.flash('error')

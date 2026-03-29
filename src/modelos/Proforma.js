@@ -424,6 +424,17 @@ class Proforma {
         }
     }
 
+    static async activar(id) {
+        try {
+            const sqlActivarProforma = "UPDATE PROFORMA SET Estado = 'PENDIENTE' WHERE IdProforma = ?";
+            await conexion.query(sqlActivarProforma, [id]);
+            console.log('Proforma reactivada exitosamente');
+        } catch (error) {
+            console.error('Error en Proforma.activar:', error);
+            throw error;
+        }
+    }
+
     static async obtenerPorCodigo(codigo) {
         try {
             // Obtener proforma principal por código

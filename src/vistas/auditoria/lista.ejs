@@ -107,7 +107,6 @@
                                     <th class="px-4 py-3 text-xs font-bold text-slate-400 uppercase tracking-widest">Modulo</th>
                                     <th class="px-4 py-3 text-xs font-bold text-slate-400 uppercase tracking-widest">Accion</th>
                                     <th class="px-4 py-3 text-xs font-bold text-slate-400 uppercase tracking-widest">Descripcion</th>
-                                    <th class="px-4 py-3 text-xs font-bold text-slate-400 uppercase tracking-widest">IP</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100">
@@ -117,7 +116,9 @@
                                         const badgeClass = ['crear','actualizar','eliminar','login','login_fallido','loginfallido','logout'].includes((r.Accion||'').toLowerCase()) ? 'badge-' + (r.Accion||'').toLowerCase() : 'badge-default';
                                     %>
                                     <tr class="hover:bg-slate-50/60 transition-colors">
-                                        <td class="px-4 py-3 text-xs text-slate-400 font-mono"><%= r.IdAuditoria %></td>
+                                        <td class="px-4 py-3 text-center text-xs text-slate-400 font-medium">
+                                            <%= i + 1 %>
+                                        </td>
                                         <td class="px-4 py-3 whitespace-nowrap">
                                             <p class="text-sm font-semibold text-slate-700">
                                                 <%= r.FechaHora ? new Date(r.FechaHora).toLocaleDateString('es-PE', {day:'2-digit',month:'short',year:'numeric'}) : '-' %>
@@ -147,12 +148,11 @@
                                         <td class="px-4 py-3 text-sm text-slate-600 max-w-xs truncate" title="<%= r.Descripcion %>">
                                             <%= r.Descripcion %>
                                         </td>
-                                        <td class="px-4 py-3 text-xs text-slate-400 font-mono"><%= r.IP || '-' %></td>
                                     </tr>
                                     <% }) %>
                                 <% } else { %>
                                     <tr>
-                                        <td colspan="7" class="text-center py-16">
+                                        <td colspan="6" class="text-center py-16">
                                             <span class="material-symbols-outlined text-5xl text-slate-300 block mb-3">history</span>
                                             <p class="text-slate-500 font-semibold">Sin registros de auditoria</p>
                                             <p class="text-slate-400 text-sm">Las acciones del sistema apareceran aqui.</p>

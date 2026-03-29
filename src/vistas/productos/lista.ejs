@@ -107,6 +107,7 @@
                     <table class="w-full text-left border-collapse" id="tablaProductos">
                         <thead>
                             <tr class="bg-slate-50 border-b border-slate-200">
+                                <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest text-center" style="width: 50px;">#</th>
                                 <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Código</th>
                                 <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Nombre</th>
                                 <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Descripción</th>
@@ -119,8 +120,11 @@
                         </thead>
                         <tbody class="divide-y divide-slate-100" id="tbodyProductos">
                             <% if (productos && productos.length > 0) { %>
-                            <% productos.forEach(producto => { %>
+                            <% productos.forEach((producto, index) => { %>
                             <tr class="hover:bg-slate-50/60 transition-colors">
+                                <td class="px-6 py-4 text-center text-sm text-slate-400 font-medium">
+                                    <%= index + 1 %>
+                                </td>
                                 <!-- Código -->
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <span class="font-mono text-[#3b4bc9] font-bold text-sm bg-[#3b4bc9]/10 px-2 py-0.5 rounded">
@@ -191,12 +195,21 @@
                                             title="Editar">
                                             <span class="material-symbols-outlined text-lg leading-none">edit</span>
                                         </button>
+                                        <% if (producto.Estado == 1) { %>
                                         <a href="/productos/eliminar/<%= producto.IdProducto %>"
-                                           onclick="return confirm('¿Está seguro de eliminar este producto?')"
+                                           onclick="return confirm('¿Está seguro de inactivar este producto?')"
                                            class="p-1.5 hover:bg-rose-50 rounded-lg transition-colors text-slate-500 hover:text-rose-600"
-                                           title="Eliminar">
+                                           title="Inactivar">
                                             <span class="material-symbols-outlined text-lg leading-none">delete</span>
                                         </a>
+                                        <% } else { %>
+                                        <a href="/productos/activar/<%= producto.IdProducto %>"
+                                           onclick="return confirm('¿Está seguro de reactivar este producto?')"
+                                           class="p-1.5 hover:bg-emerald-50 rounded-lg transition-colors text-slate-500 hover:text-emerald-600"
+                                           title="Reactivar">
+                                            <span class="material-symbols-outlined text-lg leading-none">settings_backup_restore</span>
+                                        </a>
+                                        <% } %>
                                     </div>
                                 </td>
                             </tr>

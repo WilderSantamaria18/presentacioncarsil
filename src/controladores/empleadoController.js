@@ -1,5 +1,6 @@
 const Empleado = require('../modelos/Empleado');
 const Usuario = require('../modelos/Usuario');
+const { log } = require('../middleware/auditoria');
 
 exports.list = async (req, res) => {
     try {
@@ -46,6 +47,7 @@ exports.createForm = async (req, res) => {
 exports.create = async (req, res) => {
     try {
         await Empleado.create(req.body);
+        await log(req, 'EMPLEADOS', 'CREAR', `Creo el empleado: ${req.body.Nombres || ''} ${req.body.Apellidos || ''} (Doc: ${req.body.NumeroDocumento || ''})`);
         req.flash('success', 'Empleado creado exitosamente');
         res.redirect('/empleados');
     } catch (error) {
@@ -85,6 +87,7 @@ exports.editForm = async (req, res) => {
 exports.update = async (req, res) => {
     try {
         await Empleado.update(req.params.id, req.body);
+        await log(req, 'EMPLEADOS', 'ACTUALIZAR', `Actualizo el empleado ID ${req.params.id}: ${req.body.Nombres || ''} ${req.body.Apellidos || ''}`);
         req.flash('success', 'Empleado actualizado exitosamente');
         res.redirect('/empleados');
     } catch (error) {
@@ -97,11 +100,25 @@ exports.update = async (req, res) => {
 exports.delete = async (req, res) => {
     try {
         await Empleado.delete(req.params.id);
+        await log(req, 'EMPLEADOS', 'ELIMINAR', `Inactivo el empleado ID ${req.params.id}`);
         req.flash('success', 'Empleado inactivado exitosamente');
         res.redirect('/empleados');
     } catch (error) {
         console.error('Error al inactivar empleado:', error);
         req.flash('error', 'Error al inactivar empleado');
+        res.redirect('/empleados');
+    }
+};
+
+exports.activar = async (req, res) => {
+    try {
+        await Empleado.activar(req.params.id);
+        await log(req, 'EMPLEADOS', 'ACTIVAR', `Reactivo el empleado ID ${req.params.id}`);
+        req.flash('success', 'Empleado reactivado exitosamente');
+        res.redirect('/empleados');
+    } catch (error) {
+        console.error('Error al reactivar empleado:', error);
+        req.flash('error', 'Error al reactivar empleado');
         res.redirect('/empleados');
     }
 };

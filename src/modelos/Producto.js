@@ -83,6 +83,11 @@ class Producto {
         await conexion.query(sql, [id]);
     }
 
+    static async activar(id) {
+        const sql = 'UPDATE PRODUCTO SET Estado = 1 WHERE IdProducto = ?';
+        await conexion.query(sql, [id]);
+    }
+
     static async obtenerTiposCodigo() {
         const sql = 'SELECT DISTINCT Codigo FROM PRODUCTO WHERE Estado = 1 ORDER BY Codigo';
         const [resultados] = await conexion.query(sql);

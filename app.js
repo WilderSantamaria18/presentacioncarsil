@@ -29,7 +29,7 @@ app.use(express.static(path.join(__dirname, 'src')));
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json()); // Habilita parseo de JSON en requests
-app.use(methodOverride('_method'));
+app.use(methodOverride);
 
 app.use(session({
     store: new FileStore({ 
@@ -39,9 +39,9 @@ app.use(session({
     secret: 'carsil-secret', // Cambia esto por una clave segura
     resave: false,
     saveUninitialized: false,
-    rolling: false,          // NO resetear el timer en cada request
+    rolling: true,           // Resetear el timer en cada interacción/request
     cookie: {
-        maxAge: 5 * 60 * 1000 // 5 minutos (demo)
+        maxAge: 1.5 * 60 * 1000 // 1 minuto y 30 segundos
     }
 }));
 app.use(flash());

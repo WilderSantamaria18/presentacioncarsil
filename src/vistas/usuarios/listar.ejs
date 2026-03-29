@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 
 <head>
@@ -253,23 +253,46 @@
                                                                             class="px-6 py-4 whitespace-nowrap text-right">
                                                                             <div
                                                                                 class="flex items-center justify-end gap-1">
-                                                                                <a href="/usuarios/editar/<%= usuario.IdUsuario %>"
+                                                                                <button onclick="abrirModalEditarUsuario(this)"
+                                                                                    data-id="<%= usuario.IdUsuario %>"
+                                                                                    data-nombres="<%= usuario.Nombres?.replace(/\"/g,'&quot;') || '' %>"
+                                                                                    data-apellidos="<%= usuario.Apellidos?.replace(/\"/g,'&quot;') || '' %>"
+                                                                                    data-tipodocumento="<%= usuario.TipoDocumento || 'DNI' %>"
+                                                                                    data-numerodocumento="<%= usuario.NumeroDocumento || '' %>"
+                                                                                    data-correo="<%= usuario.Correo || '' %>"
+                                                                                    data-telefono="<%= usuario.Telefono || '' %>"
+                                                                                    data-direccion="<%= usuario.Direccion?.replace(/\"/g,'&quot;') || '' %>"
+                                                                                    data-idrol="<%= usuario.IdRol || '' %>"
+                                                                                    data-estado="<%= usuario.Estado ? '1' : '0' %>"
                                                                                     class="p-1.5 hover:bg-slate-100 rounded-lg transition-colors text-slate-500 hover:text-[#3b4bc9]"
                                                                                     title="Editar">
-                                                                                    <span
-                                                                                        class="material-symbols-outlined text-lg leading-none">edit</span>
-                                                                                </a>
+                                                                                    <span class="material-symbols-outlined text-lg leading-none">edit</span>
+                                                                                </button>
+                                                                                <% if (usuario.Estado) { %>
                                                                                 <form
                                                                                     action="/usuarios/eliminar/<%= usuario.IdUsuario %>"
                                                                                     method="POST" class="inline"
-                                                                                    onsubmit="return confirm('¿Eliminar definitivamente a <%= usuario.Nombres %> <%= usuario.Apellidos %>?')">
+                                                                                    onsubmit="return confirm('¿Está seguro de inactivar a <%= usuario.Nombres %> <%= usuario.Apellidos %>?')">
                                                                                     <button type="submit"
                                                                                         class="p-1.5 hover:bg-rose-50 rounded-lg transition-colors text-slate-500 hover:text-rose-600"
-                                                                                        title="Eliminar">
+                                                                                        title="Inactivar">
                                                                                         <span
                                                                                             class="material-symbols-outlined text-lg leading-none">delete</span>
                                                                                     </button>
                                                                                 </form>
+                                                                                <% } else { %>
+                                                                                <form
+                                                                                    action="/usuarios/activar/<%= usuario.IdUsuario %>"
+                                                                                    method="POST" class="inline"
+                                                                                    onsubmit="return confirm('¿Está seguro de reactivar a <%= usuario.Nombres %> <%= usuario.Apellidos %>?')">
+                                                                                    <button type="submit"
+                                                                                        class="p-1.5 hover:bg-emerald-50 rounded-lg transition-colors text-slate-500 hover:text-emerald-600"
+                                                                                        title="Reactivar">
+                                                                                        <span
+                                                                                            class="material-symbols-outlined text-lg leading-none">settings_backup_restore</span>
+                                                                                    </button>
+                                                                                </form>
+                                                                                <% } %>
                                                                             </div>
                                                                         </td>
                                                                     </tr>

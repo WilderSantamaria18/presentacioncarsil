@@ -151,6 +151,7 @@
                                 <table class="w-full text-left border-collapse" id="tablaPagos">
                                     <thead>
                                         <tr class="bg-slate-50 border-b border-slate-200">
+                                            <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest text-center" style="width: 50px;">#</th>
                                             <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest"
                                                 style="width: 40px;">
                                                 <input type="checkbox" onchange="toggleAll(this)"
@@ -187,9 +188,12 @@
                                     </thead>
                                     <tbody class="divide-y divide-slate-100" id="tbodyPagos">
                                         <% if (pagos && pagos.length> 0) { %>
-                                            <% pagos.forEach(pago=> { %>
+                                            <% pagos.forEach((pago, index) => { %>
 
                                                 <tr class="hover:bg-slate-50/60 transition-colors">
+                                                    <td class="px-6 py-4 text-center text-sm text-slate-400 font-medium">
+                                                        <%= index + 1 %>
+                                                    </td>
                                                     <!-- Checkbox -->
                                                     <td class="px-6 py-4 whitespace-nowrap">
                                                         <input type="checkbox"
@@ -206,11 +210,7 @@
                                                             </div>
                                                             <div>
                                                                 <p class="text-sm font-semibold leading-tight">
-                                                                    <%= pago.NombreEmpleado || `Empleado
-                                                                        ${pago.IdEmpleado}` %>
-                                                                </p>
-                                                                <p class="text-xs text-slate-400 font-mono mt-0.5">ID:
-                                                                    <%= pago.IdEmpleado %>
+                                                                    <%= pago.NombreEmpleado || `Empleado ${pago.IdEmpleado}` %>
                                                                 </p>
                                                             </div>
                                                         </div>
@@ -338,14 +338,14 @@
                                                     <td class="px-6 py-4 whitespace-nowrap text-right">
                                                         <div class="flex items-center justify-end gap-1">
                                                             <% if (pago.Estado !=='PAGADO' ) { %>
-                                                                <button type="button" onclick="abrirModalEditar(<%= pago.IdPago %>)"
+                                                                <button type="button" onclick="abrirModalEditar(this.dataset.id)" data-id="<%= pago.IdPago %>"
                                                                     class="p-1.5 hover:bg-emerald-50 rounded-lg transition-colors text-emerald-600"
                                                                     title="Marcar como pagado">
                                                                     <span
                                                                         class="material-symbols-outlined text-lg leading-none">check_circle</span>
                                                                 </button>
                                                                 <% } %>
-                                                                    <button type="button" onclick="abrirModalEditar(<%= pago.IdPago %>)"
+                                                                    <button type="button" onclick="abrirModalEditar(this.dataset.id)" data-id="<%= pago.IdPago %>"
                                                                         class="p-1.5 hover:bg-slate-100 rounded-lg transition-colors text-slate-500 hover:text-[#3b4bc9]"
                                                                         title="Editar pago">
                                                                         <span
@@ -353,8 +353,8 @@
                                                                     </button>
                                                                     <a href="/pagos/eliminar/<%= pago.IdPago %>"
                                                                         class="p-1.5 hover:bg-rose-50 rounded-lg transition-colors text-slate-500 hover:text-rose-600"
-                                                                        title="Eliminar pago"
-                                                                        onclick="return confirm('¿Está seguro de eliminar este pago?\nEmpleado: <%= pago.NombreEmpleado || pago.IdEmpleado %>\nTotal: S/ <%= parseFloat(pago.TotalPago || 0).toFixed(2) %>')">
+                                                                        title="Inactivar pago"
+                                                                        onclick="return confirm('¿Está seguro de inactivar este pago?\nEmpleado: <%= pago.NombreEmpleado || pago.IdEmpleado %>\nTotal: S/ <%= parseFloat(pago.TotalPago || 0).toFixed(2) %>')">
                                                                         <span
                                                                             class="material-symbols-outlined text-lg leading-none">delete</span>
                                                                     </a>

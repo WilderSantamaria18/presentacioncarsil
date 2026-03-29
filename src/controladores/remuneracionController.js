@@ -1,5 +1,6 @@
 const Remuneracion = require('../modelos/Remuneracion');
 const Usuario = require('../modelos/Usuario');
+const { log } = require('../middleware/auditoria');
 
 // Controlador de remuneración con estructura y manejo de mensajes uniforme
 const remuneracionController = {
@@ -51,6 +52,7 @@ const remuneracionController = {
             }
 
             await Remuneracion.create(req.body);
+            await log(req, 'REMUNERACIONES', 'CREAR', `Creo remuneracion periodo ${req.body.Periodo || ''} para empleado ID ${req.body.IdUsuario}`);
             res.redirect('/pagos/remuneracion?success=Remuneración registrada correctamente');
         } catch (error) {
             console.error('Error en remuneracionController.crear:', error);
@@ -101,6 +103,7 @@ const remuneracionController = {
             }
 
             await Remuneracion.update(req.params.id, req.body);
+            await log(req, 'REMUNERACIONES', 'ACTUALIZAR', `Actualizo remuneracion ID ${req.params.id} para empleado ID ${req.body.IdUsuario}`);
             res.redirect('/pagos/remuneracion?success=Remuneración actualizada correctamente');
         } catch (error) {
             console.error('Error en remuneracionController.editar:', error);
@@ -121,6 +124,7 @@ const remuneracionController = {
     eliminar: async (req, res) => {
         try {
             await Remuneracion.delete(req.params.id);
+            await log(req, 'REMUNERACIONES', 'ELIMINAR', `Elimino remuneracion ID ${req.params.id}`);
             res.redirect('/pagos/remuneracion?success=Remuneración eliminada correctamente');
         } catch (error) {
             console.error('Error en remuneracionController.eliminar:', error);

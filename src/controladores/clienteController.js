@@ -113,3 +113,15 @@ exports.eliminarCliente = async (req, res) => {
         res.redirect('/clientes');
     }
 };
+
+// Activar cliente
+exports.activarCliente = async (req, res) => {
+    try {
+        await Cliente.activar(req.params.id);
+        await log(req, 'CLIENTES', 'ACTIVAR', `Reactivo el cliente ID ${req.params.id}`);
+        res.redirect('/clientes');
+    } catch (error) {
+        console.error('Error al reactivar cliente:', error);
+        res.redirect('/clientes');
+    }
+};

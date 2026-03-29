@@ -5,6 +5,7 @@ const Empresa = require('../modelos/Empresa');
 const Proforma = require('../modelos/Proforma');
 const Usuario = require('../modelos/Usuario');
 const emailService = require('../servicios/emailService');
+const { log } = require('../middleware/auditoria');
 
 class FacturaController {
     constructor() {
@@ -133,6 +134,8 @@ class FacturaController {
             };
 
             const idFactura = await this.facturaModel.crear(datosFactura, detallesFactura);
+
+            await log(req, 'FACTURAS', 'CREAR', `Creo la factura ID ${idFactura} para cliente ID ${datosFactura.IdCliente} por S/ ${totalFinal.toFixed(2)}`);
 
             if (req.headers['content-type'] && req.headers['content-type'].includes('application/json')) {
                 res.json({
@@ -347,6 +350,8 @@ class FacturaController {
 
             await this.facturaModel.actualizarSoloFactura(idFactura, datosFactura);
 
+            await log(req, 'FACTURAS', 'ACTUALIZAR', `Actualizo la factura ID ${idFactura} (Estado: ${datosFactura.Estado})`);
+
             if (req.headers['content-type'] && req.headers['content-type'].includes('application/json')) {
                 res.json({
                     success: true,
@@ -407,6 +412,8 @@ class FacturaController {
             console.log(`Inactivando factura ${idFactura}:`, verificacion);
 
             await this.facturaModel.eliminar(idFactura);
+
+            await log(req, 'FACTURAS', 'ELIMINAR', `Inactivo la factura ID ${idFactura}`);
 
             const mensaje = verificacion.tieneVentas ?
                 `Factura inactivada exitosamente. ${verificacion.razon}` :

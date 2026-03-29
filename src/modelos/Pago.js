@@ -63,7 +63,7 @@ class Pago {
     }
 
     static async delete(id) {
-        const [result] = await db.query('DELETE FROM PAGO WHERE IdPago = ?', [id]);
+        const [result] = await db.query("UPDATE PAGO SET Estado = 'ANULADO' WHERE IdPago = ?", [id]);
         return result.affectedRows;
     }
 

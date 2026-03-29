@@ -80,19 +80,19 @@
                             <thead>
                                 <tr>
                                     <th style="width: 40px;"><input class="form-check-input custom-checkbox" type="checkbox" onchange="toggleAll(this)"></th>
-                                    <th>ID</th>
+                                    <th>No.</th>
                                     <th>Descripción</th>
                                     <th class="text-center">Acciones</th>
                                 </tr>
                             </thead>
                             <tbody id="tbodyRoles">
                                 <% if (roles && roles.length > 0) { %>
-                                    <% roles.forEach(function(rol) { %>
+                                    <% roles.forEach(function(rol, index) { %>
                                         <tr>
                                             <td><input class="form-check-input custom-checkbox row-checkbox" type="checkbox"></td>
                                             <td>
-                                                <span class="fw-bold text-primary">
-                                                    #<%= rol.IdRol || rol.idrol || rol.id || rol.ID %>
+                                                <span class="text-sm font-medium text-slate-600">
+                                                    <%= index + 1 %>
                                                 </span>
                                             </td>
                                             <td>
@@ -116,13 +116,12 @@
                                                         <i class="bi bi-trash"></i>
                                                     </a>
                                                 </div>
-                                            
-</div></td>
+                                            </td>
                                         </tr>
                                     <% }); %>
                                 <% } else { %>
                                     <tr>
-                                        <td colspan="3" class="text-center py-5">
+                                        <td colspan="4" class="text-center py-5">
                                             <i class="bi bi-shield-lock text-muted" style="font-size: 3rem;"></i>
                                             <p class="text-muted mt-2">No hay roles registrados.</p>
                                             <a href="/roles/crear" class="btn btn-primary-modern btn-modern">
@@ -182,7 +181,8 @@
             }
         });
         
-        // Menú activo});
+        // Menú activo
+        });
     </script>
     <script src="/publico/js/layout.js?v=1772427290148"></script>
     <script>const pagRoles = new TablePagination('tbodyRoles', 20);</script>

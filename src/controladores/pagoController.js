@@ -2,6 +2,7 @@ const Pago = require('../modelos/Pago');
 const Empleado = require('../modelos/Empleado');
 const Asistencia = require('../modelos/Asistencia');
 const db = require('../bd/conexion');
+const { log } = require('../middleware/auditoria');
 
 const pagoController = {
     listar: async (req, res) => {
@@ -62,6 +63,7 @@ const pagoController = {
             }
             
             await Pago.create(req.body);
+            await log(req, 'PAGOS', 'CREAR', `Creo registro de pago para empleado ID ${req.body.IdEmpleado} periodo ${req.body.FechaInicio} - ${req.body.FechaFin}`);
             req.flash('success', 'Pago registrado correctamente con horas calculadas desde asistencias');
             res.redirect('/pagos/listar');
         } catch (error) {
@@ -101,6 +103,7 @@ const pagoController = {
             }
             
             await Pago.update(req.params.id, req.body);
+            await log(req, 'PAGOS', 'ACTUALIZAR', `Actualizo pago ID ${req.params.id} para empleado ID ${req.body.IdEmpleado}`);
             req.flash('success', 'Pago actualizado correctamente con horas recalculadas desde asistencias');
             res.redirect('/pagos/listar');
         } catch (error) {
@@ -112,6 +115,7 @@ const pagoController = {
     eliminar: async (req, res) => {
         try {
             await Pago.delete(req.params.id);
+            await log(req, 'PAGOS', 'ELIMINAR', `Elimino pago ID ${req.params.id}`);
             req.flash('success', 'Pago eliminado correctamente');
         } catch (error) {
             req.flash('error', 'Error al eliminar el pago');

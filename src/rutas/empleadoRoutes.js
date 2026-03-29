@@ -1,10 +1,11 @@
 const express = require('express');
 const router = express.Router();
 const empleadoController = require('../controladores/empleadoController'); // Asegúrate de que el archivo existe y está correctamente importado
-const { verificarAutenticacion } = require('../middleware/auth'); // Importar middleware de autenticación
+const { verificarAutenticacion, verificarRol } = require('../middleware/auth');
 
-// Aplicar middleware de autenticación a todas las rutas
-router.use(verificarAutenticacion);
+// Aplicar middleware de autenticación y rol a todas las rutas
+// Admin (1) y Supervisor (3) tienen acceso
+router.use(verificarAutenticacion, verificarRol(1, 3));
 
 // Listar empleados
 router.get('/empleados', empleadoController.list);
@@ -23,5 +24,8 @@ router.put('/empleados/:id', empleadoController.update);
 
 // Eliminar empleado
 router.post('/empleados/:id/delete', empleadoController.delete);
+
+// Activar empleado
+router.post('/empleados/:id/activar', empleadoController.activar);
 
 module.exports = router;

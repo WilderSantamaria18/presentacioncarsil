@@ -10,7 +10,8 @@ router.get('/usuarios', usuarioController.listarUsuarios);
 router.get('/usuarios/crear', usuarioController.mostrarFormularioCrear);
 router.post('/usuarios/crear', usuarioController.crearUsuario);
 router.get('/usuarios/editar/:id', usuarioController.mostrarFormularioEditar);
-router.post('/usuarios/editar/:id', usuarioController.actualizarUsuario);
+router.put('/usuarios/editar/:id', usuarioController.actualizarUsuario);
 router.post('/usuarios/eliminar/:id', usuarioController.eliminarUsuario);
+router.post('/usuarios/activar/:id', usuarioController.activarUsuario);
 
 module.exports = router;

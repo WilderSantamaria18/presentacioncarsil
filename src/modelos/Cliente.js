@@ -72,6 +72,11 @@ class Cliente {
         await conexion.query(sql, [id]);
     }
 
+    static async activar(id) {
+        const sql = 'UPDATE CLIENTE SET Estado = 1 WHERE IdCliente = ?';
+        await conexion.query(sql, [id]);
+    }
+
     static async getAll() {
         const sql = 'SELECT * FROM CLIENTE ORDER BY RazonSocial';
         const [resultados] = await conexion.query(sql);

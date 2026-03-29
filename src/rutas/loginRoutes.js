@@ -27,12 +27,18 @@ router.post('/api/session-renew', (req, res) => {
     if (!req.session || !req.session.usuario) {
         return res.json({ authenticated: false });
     }
-    req.session.touch(); // resetear el timer SOLO aquí
-    const expiresAt = req.session.cookie.expires
-        ? new Date(req.session.cookie.expires).getTime()
-        : Date.now() + (req.session.cookie.maxAge || 5 * 60 * 1000);
-    const remainingMs = Math.max(0, expiresAt - Date.now());
-    return res.json({ authenticated: true, expiresAt, remainingMs });
+    req.session.touch(); // resetear el timer
+    req.session.save((err) => {
+        if (err) {
+            console.error('Error al guardar sesión:', err);
+            return res.status(500).json({ authenticated: true, error: 'Error al renovar' });
+        }
+        const expiresAt = req.session.cookie.expires
+            ? new Date(req.session.cookie.expires).getTime()
+            : Date.now() + (req.session.cookie.maxAge || 1.5 * 60 * 1000);
+        const remainingMs = Math.max(0, expiresAt - Date.now());
+        return res.json({ authenticated: true, expiresAt, remainingMs });
+    });
 });
 
 module.exports = router;

@@ -125,6 +125,11 @@ class Usuario {
         return true;
     }
 
+    static async activar(id) {
+        await db.query('UPDATE USUARIO SET Estado = 1 WHERE IdUsuario = ?', [id]);
+        return true;
+    }
+
     static async obtenerRoles() {
         try {
             const [roles] = await db.query('SELECT IdRol, Descripcion FROM ROL');

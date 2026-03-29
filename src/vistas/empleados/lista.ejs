@@ -107,6 +107,7 @@
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="bg-slate-50 border-b border-slate-200">
+                                <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest text-center" style="width: 50px;">#</th>
                                 <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Empleado</th>
                                 <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Contacto</th>
                                 <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Cargo / Área</th>
@@ -119,8 +120,11 @@
                         </thead>
                         <tbody class="divide-y divide-slate-100" id="tbodyEmpleados">
                             <% if (empleados && empleados.length > 0) { %>
-                            <% empleados.forEach(e => { %>
+                            <% empleados.forEach((e, index) => { %>
                             <tr class="hover:bg-slate-50/60 transition-colors">
+                                <td class="px-6 py-4 text-center text-sm text-slate-400 font-medium">
+                                    <%= index + 1 %>
+                                </td>
                                 <!-- Empleado -->
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <div class="flex items-center gap-3">
@@ -129,7 +133,6 @@
                                         </div>
                                         <div>
                                             <p class="text-sm font-semibold leading-tight"><%= e.Apellidos %>, <%= e.Nombres %></p>
-                                            <p class="text-xs text-slate-400 mt-0.5">ID: <%= e.IdEmpleado %></p>
                                         </div>
                                     </div>
                                 </td>
@@ -206,12 +209,21 @@
                                             title="Editar">
                                             <span class="material-symbols-outlined text-lg leading-none">edit</span>
                                         </button>
+                                        <% if (e.Estado === 'ACTIVO') { %>
                                         <form action="/empleados/<%= e.IdEmpleado %>/delete" method="POST" class="inline"
-                                              onsubmit="return confirm('¿Eliminar a <%= e.Nombres %> <%= e.Apellidos %>?')">
-                                            <button type="submit" class="p-1.5 hover:bg-rose-50 rounded-lg transition-colors text-slate-500 hover:text-rose-600" title="Eliminar">
+                                              onsubmit="return confirm('¿Está seguro de inactivar a <%= e.Nombres %> <%= e.Apellidos %>?')">
+                                            <button type="submit" class="p-1.5 hover:bg-rose-50 rounded-lg transition-colors text-slate-500 hover:text-rose-600" title="Inactivar">
                                                 <span class="material-symbols-outlined text-lg leading-none">delete</span>
                                             </button>
                                         </form>
+                                        <% } else { %>
+                                        <form action="/empleados/<%= e.IdEmpleado %>/activar" method="POST" class="inline"
+                                              onsubmit="return confirm('¿Está seguro de reactivar a <%= e.Nombres %> <%= e.Apellidos %>?')">
+                                            <button type="submit" class="p-1.5 hover:bg-emerald-50 rounded-lg transition-colors text-slate-500 hover:text-emerald-600" title="Reactivar">
+                                                <span class="material-symbols-outlined text-lg leading-none">settings_backup_restore</span>
+                                            </button>
+                                        </form>
+                                        <% } %>
                                     </div>
                                 </td>
                             </tr>

@@ -138,6 +138,20 @@ exports.eliminarProducto = async (req, res) => {
     }
 };
 
+// Reactivar producto
+exports.activarProducto = async (req, res) => {
+    try {
+        await Producto.activar(req.params.id);
+        const prod = await Producto.obtenerPorId(req.params.id);
+        const nom = prod ? prod.Nombre : req.params.id;
+        await log(req, 'PRODUCTOS', 'ACTIVAR', `Reactivo el producto: ${nom}`);
+        res.redirect('/productos?success=Producto reactivado exitosamente');
+    } catch (error) {
+        console.error('Error al reactivar producto:', error);
+        res.redirect('/productos?error=Error al reactivar el producto');
+    }
+};
+
 // Listar alertas de stock mínimo
 exports.listarAlertas = async (req, res) => {
     try {
