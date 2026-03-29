@@ -580,6 +580,7 @@
             vendida: '#10B981',
             vencida: '#EF4444',
             anulada: '#9CA3AF',
+            rechazada: '#FB923C',
             facturas: '#8B5CF6'
         };
 
@@ -852,7 +853,7 @@
                 const total = json.data.reduce((s, d) => s + d.cantidad, 0);
                 document.getElementById('doughnutTotal').textContent = total;
 
-                const colorMap = { PENDIENTE: COLORS.pendiente, APROBADA: COLORS.aprobada, VENDIDA: COLORS.vendida, VENCIDA: COLORS.vencida, ANULADA: COLORS.anulada };
+                const colorMap = { PENDIENTE: COLORS.pendiente, APROBADA: COLORS.aprobada, VENDIDA: COLORS.vendida, VENCIDA: COLORS.vencida, ANULADA: COLORS.anulada, RECHAZADA: COLORS.rechazada };
                 const labels = json.data.map(d => d.Estado);
                 const data = json.data.map(d => d.cantidad);
                 const colors = json.data.map(d => colorMap[d.Estado] || '#9CA3AF');

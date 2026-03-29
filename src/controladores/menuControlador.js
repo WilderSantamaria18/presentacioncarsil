@@ -34,7 +34,7 @@ exports.mostrarMenu = async (req, res) => {
         } catch (err) { console.error('Error al contar clientes:', err); }
 
         try {
-            const [e] = await pool.query(`SELECT COUNT(*) as t FROM EMPLEADO WHERE Estado = 1`);
+            const [e] = await pool.query(`SELECT COUNT(*) as t FROM EMPLEADO WHERE Estado = 'ACTIVO'`);
             estadisticas.empleados = e[0].t;
         } catch (err) { console.error('Error al contar empleados:', err); }
 
@@ -44,7 +44,7 @@ exports.mostrarMenu = async (req, res) => {
         } catch (err) { console.error('Error al contar proformas:', err); }
 
         try {
-            const [pr] = await pool.query(`SELECT COUNT(*) as t FROM PRODUCTO WHERE Estado = 1`);
+            const [pr] = await pool.query(`SELECT COUNT(*) as t FROM PRODUCTO WHERE Estado = 1 ${filterWhere}`);
             estadisticas.productos = pr[0].t;
         } catch (err) { console.error('Error al contar productos:', err); }
 
@@ -106,7 +106,7 @@ exports.mostrarMenu = async (req, res) => {
         }
 
         // Contadores por estado de proformas
-        let estadosProformas = { pendientes: 0, aprobadas: 0, vendidas: 0, vencidas: 0 };
+        let estadosProformas = { pendientes: 0, aprobadas: 0, vendidas: 0, vencidas: 0, rechazadas: 0 };
         try {
             const [rows] = await pool.query(`
                 SELECT Estado, COUNT(*) as total
@@ -120,6 +120,7 @@ exports.mostrarMenu = async (req, res) => {
                 else if (estado === 'aprobada') estadosProformas.aprobadas = r.total;
                 else if (estado === 'vendida') estadosProformas.vendidas = r.total;
                 else if (estado === 'vencida') estadosProformas.vencidas = r.total;
+                else if (estado === 'rechazada') estadosProformas.rechazadas = r.total;
             });
         } catch (err) {
             console.error('Error al obtener estados de proformas:', err);
