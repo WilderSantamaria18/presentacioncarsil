@@ -229,7 +229,7 @@
                         <p
                             style="margin: 0; font-size: 0.75rem; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.025em;">
                             Límite de Inactividad</p>
-                        <p style="margin: 0; font-size: 0.95rem; font-weight: 700; color: #0f172a;">20 minutos</p>
+                        <p style="margin: 0; font-size: 0.95rem; font-weight: 700; color: #0f172a;">5 minutos</p>
                     </div>
                 </div>
 
@@ -303,4 +303,288 @@
             startTimer();
         });
     </script>
-    <% } %>
+
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!-- MODAL DE EXPIRACIÓN DE SESIÓN (Inactividad - Minimalista)  -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <div id="sessionWarningModal" style="
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+        background: rgba(248, 250, 252, 0.85); /* Slate 50 con opacidad */
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        animation: smFadeIn 0.3s ease;
+    ">
+        <div style="
+            background: #ffffff;
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            border-radius: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 20px 25px -5px rgba(0, 0, 0, 0.08); /* shadow-2xl */
+            max-width: 380px;
+            width: calc(100% - 40px);
+            overflow: hidden;
+            animation: smSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+        ">
+            <!-- Barra de carga superior fina -->
+            <div style="
+                height: 3px;
+                background: linear-gradient(90deg, #4f46e5, #6366f1);
+                width: 100%;
+            "></div>
+
+            <!-- Contenido principal -->
+            <div style="padding: 30px 24px 24px;">
+
+                <!-- Icono + Título -->
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 24px; text-align: center;">
+                    
+                    <!-- Icono animado -->
+                    <div style="
+                        width: 56px; height: 56px; 
+                        background: #eef2ff; /* indigo 50 */
+                        color: #4f46e5; /* indigo 600 */
+                        border-radius: 16px; 
+                        display: flex; align-items: center; justify-content: center;
+                        font-size: 1.5rem;
+                        animation: smPulse 2s ease-in-out infinite;
+                    ">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+
+                    <div>
+                        <h3 style="
+                            margin: 0 0 4px 0;
+                            font-size: 1.125rem;
+                            font-weight: 700;
+                            color: #0f172a; /* slate 900 */
+                            letter-spacing: -0.01em;
+                        ">Tu sesión está inactiva</h3>
+                        <p style="
+                            margin: 0;
+                            font-size: 0.875rem;
+                            color: #64748b; /* slate 500 */
+                            line-height: 1.5;
+                        ">
+                            Por seguridad, tu sesión se cerrará automáticamente en:
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Contador grande -->
+                <div style="
+                    text-align: center;
+                    margin-bottom: 24px;
+                ">
+                    <div id="smCountdownDisplay" style="
+                        font-size: 3rem;
+                        font-weight: 700;
+                        font-variant-numeric: tabular-nums;
+                        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+                        color: #0f172a;
+                        line-height: 1;
+                        letter-spacing: -0.02em;
+                    ">00:30</div>
+                    <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 8px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;">segundos restantes</div>
+                </div>
+
+                <!-- Barra de progreso lineal -->
+                <div style="
+                    height: 6px;
+                    background: #f1f5f9; /* slate 100 */
+                    border-radius: 6px;
+                    overflow: hidden;
+                    margin-bottom: 28px;
+                ">
+                    <div id="smProgressBar" style="
+                        height: 100%;
+                        width: 100%;
+                        background: #4f46e5; /* indigo 600 */
+                        border-radius: 6px;
+                        transition: width 1s linear, background-color 0.3s ease;
+                    "></div>
+                </div>
+
+                <!-- Botones -->
+                <div style="display: flex; gap: 12px;">
+                    <button
+                        id="smLogoutBtn"
+                        onclick="window.location.href='/logout'"
+                        style="
+                            flex: 1;
+                            padding: 12px 16px;
+                            border-radius: 12px;
+                            border: 1px solid #e2e8f0; /* slate 200 */
+                            background: #f8fafc; /* slate 50 */
+                            color: #475569; /* slate 600 */
+                            font-size: 0.875rem;
+                            font-weight: 600;
+                            cursor: pointer;
+                            transition: all 0.2s ease;
+                            font-family: inherit;
+                        "
+                        onmouseover="this.style.background='#f1f5f9'; this.style.color='#0f172a';"
+                        onmouseout="this.style.background='#f8fafc'; this.style.color='#475569';"
+                    >
+                        Cerrar sesión
+                    </button>
+                    <button
+                        id="smRenewBtn"
+                        onclick="sessionWarning.renew()"
+                        style="
+                            flex: 1;
+                            padding: 12px 16px;
+                            border-radius: 12px;
+                            border: none;
+                            background: #4f46e5; /* indigo 600 */
+                            color: white;
+                            font-size: 0.875rem;
+                            font-weight: 600;
+                            cursor: pointer;
+                            transition: all 0.2s ease;
+                            font-family: inherit;
+                            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+                        "
+                        onmouseover="this.style.background='#4338ca'; this.style.transform='translateY(-1px)';"
+                        onmouseout="this.style.background='#4f46e5'; this.style.transform='translateY(0)';"
+                    >
+                        Continuar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        @keyframes smFadeIn {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+        @keyframes smSlideUp {
+            from { opacity: 0; transform: scale(0.95) translateY(16px); }
+            to   { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes smPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.4); }
+            50%       { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(79, 70, 229, 0); }
+        }
+    </style>
+
+    <script>
+    (function () {
+        // ── Configuración (Minimalista) ────────────────────────────
+        const INACTIVITY_MS = 90 * 1000;    // 1 minuto y 30 segundos (90,000 ms)
+        const WARN_BEFORE   = 30 * 1000;    // Mostrar modal 30 segundos antes de expirar
+
+        // ── Estado ────────────────────────────────────────────────
+        let warnTimeout  = null;
+        let autoLogout   = null;
+        let warnInterval = null;
+        let modalShowing = false;
+        let deadlineTs   = null;
+
+        const modal   = document.getElementById('sessionWarningModal');
+        const display = document.getElementById('smCountdownDisplay');
+        const bar     = document.getElementById('smProgressBar');
+
+        if (!modal) return;
+
+        // ── Helpers ───────────────────────────────────────────────
+        function pad(n) { return String(n).padStart(2, '0'); }
+
+        function updateUI() {
+            const remaining = Math.max(0, deadlineTs - Date.now());
+            const pct = remaining / WARN_BEFORE;   // 1.0 → 0.0
+
+            display.textContent = pad(Math.floor(remaining / 60000)) + ':' + pad(Math.floor((remaining % 60000) / 1000));
+            
+            // Cambiar color a rojo si quedan menos de 10 segundos
+            if (remaining < 10000) {
+                display.style.color = '#ef4444'; // red 500
+                bar.style.background = '#ef4444';
+            } else {
+                display.style.color = '#0f172a'; // slate 900
+                bar.style.background = '#4f46e5'; // indigo 600
+            }
+
+            bar.style.width = (Math.max(0, pct) * 100).toFixed(1) + '%';
+
+            if (remaining <= 0) {
+                clearInterval(warnInterval);
+                window.location.href = '/logout';
+            }
+        }
+
+        function showModal() {
+            if (modalShowing) return;
+            modalShowing = true;
+            modal.style.display = 'flex';
+            warnInterval = setInterval(updateUI, 1000);
+            updateUI();
+        }
+
+        function hideModal() {
+            modalShowing = false;
+            modal.style.display = 'none';
+            clearInterval(warnInterval);
+        }
+
+        // ── Programar timeouts de inactividad ──────────────────────
+        function scheduleInactivity() {
+            clearTimeout(warnTimeout);
+            clearTimeout(autoLogout);
+
+            const warnAt   = INACTIVITY_MS - WARN_BEFORE;
+            const logoutAt = INACTIVITY_MS;
+
+            warnTimeout = setTimeout(() => {
+                deadlineTs = Date.now() + WARN_BEFORE;
+                showModal();
+            }, warnAt);
+
+            autoLogout = setTimeout(() => {
+                window.location.href = '/logout';
+            }, logoutAt);
+        }
+
+        // ── Resetear timer con cualquier actividad del usuario ─────
+        let lastReset = Date.now();
+        function resetInactivity() {
+            if (modalShowing) return; 
+            const now = Date.now();
+            if (now - lastReset < 1000) return; // throttle
+            lastReset = now;
+            scheduleInactivity();
+        }
+
+        ['mousedown', 'keydown', 'touchstart'].forEach(ev => {
+            document.addEventListener(ev, resetInactivity, { passive: true });
+        });
+
+        // ── API pública ───────────────────────────────────────────
+        window.sessionWarning = {
+            renew: function () {
+                fetch('/api/session-renew', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' }
+                })
+                .then(r => r.json())
+                .then(data => {
+                    if (!data.authenticated) { window.location.href = '/logout'; return; }
+                    hideModal();
+                    scheduleInactivity(); 
+                })
+                .catch(() => {});
+            }
+        };
+
+        // ── Inicio ────────────────────────────────────────────────
+        scheduleInactivity();
+    })();
+    </script>
+<% } %>

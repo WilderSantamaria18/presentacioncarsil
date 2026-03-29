@@ -29,12 +29,12 @@ exports.mostrarMenu = async (req, res) => {
 
         // Contadores basicos
         try {
-            const [c] = await pool.query(`SELECT COUNT(*) as t FROM CLIENTE WHERE Estado = 'ACTIVO' ${filterWhere}`);
+            const [c] = await pool.query(`SELECT COUNT(*) as t FROM CLIENTE WHERE Estado = 1 ${filterWhere}`);
             estadisticas.clientes = c[0].t;
         } catch (err) { console.error('Error al contar clientes:', err); }
 
         try {
-            const [e] = await pool.query(`SELECT COUNT(*) as t FROM EMPLEADO WHERE Estado = 'ACTIVO'`);
+            const [e] = await pool.query(`SELECT COUNT(*) as t FROM EMPLEADO WHERE Estado = 1`);
             estadisticas.empleados = e[0].t;
         } catch (err) { console.error('Error al contar empleados:', err); }
 
@@ -44,7 +44,7 @@ exports.mostrarMenu = async (req, res) => {
         } catch (err) { console.error('Error al contar proformas:', err); }
 
         try {
-            const [pr] = await pool.query(`SELECT COUNT(*) as t FROM PRODUCTO WHERE Estado = 'ACTIVO'`);
+            const [pr] = await pool.query(`SELECT COUNT(*) as t FROM PRODUCTO WHERE Estado = 1`);
             estadisticas.productos = pr[0].t;
         } catch (err) { console.error('Error al contar productos:', err); }
 

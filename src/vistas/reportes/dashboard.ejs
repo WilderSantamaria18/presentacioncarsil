@@ -564,66 +564,10 @@
                             </div>
                         </div>
                     </div>
-
-                    <!-- Cuentas por Cobrar Section -->
-                    <div style="margin-top: 24px;">
-                        <div class="rp-chart-card" style="padding: 24px;">
-                            <div class="rp-chart-header" style="margin-bottom: 20px;">
-                                <div>
-                                    <div class="rp-chart-title" style="display:flex;align-items:center;gap:8px;">
-                                        <i class="bi bi-cash-coin" style="color: var(--primary); font-size:1.1rem;"></i>
-                                        Cuentas por Cobrar
-                                    </div>
-                                    <div class="rp-chart-subtitle">Facturas pendientes y vencidas por cliente</div>
-                                </div>
-                            </div>
-
-                            <!-- KPI mini cards -->
-                            <div id="cxcKpis" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;">
-                                <div style="background:var(--bg-main,#f8fafc);border:1px solid var(--border,#e2e8f0);border-radius:10px;padding:14px 16px;text-align:center;">
-                                    <div style="font-size:0.7rem;font-weight:600;color:var(--text-secondary,#64748b);text-transform:uppercase;letter-spacing:0.03em;">Total por Cobrar</div>
-                                    <div id="cxcMontoTotal" style="font-size:1.25rem;font-weight:700;color:var(--text-primary,#0f172a);margin-top:4px;">S/ 0</div>
-                                    <div style="font-size:0.7rem;color:var(--text-secondary,#64748b);margin-top:2px;"><span id="cxcTotalFacturas">0</span> facturas</div>
-                                </div>
-                                <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:14px 16px;text-align:center;">
-                                    <div style="font-size:0.7rem;font-weight:600;color:#991b1b;text-transform:uppercase;letter-spacing:0.03em;">Monto Vencido</div>
-                                    <div id="cxcMontoVencido" style="font-size:1.25rem;font-weight:700;color:#dc2626;margin-top:4px;">S/ 0</div>
-                                    <div style="font-size:0.7rem;color:#991b1b;margin-top:2px;"><span id="cxcTotalVencidas">0</span> vencidas</div>
-                                </div>
-                                <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:14px 16px;text-align:center;">
-                                    <div style="font-size:0.7rem;font-weight:600;color:#92400e;text-transform:uppercase;letter-spacing:0.03em;">Monto Pendiente</div>
-                                    <div id="cxcMontoPendiente" style="font-size:1.25rem;font-weight:700;color:#d97706;margin-top:4px;">S/ 0</div>
-                                    <div style="font-size:0.7rem;color:#92400e;margin-top:2px;"><span id="cxcTotalPendientes">0</span> al día</div>
-                                </div>
-                                <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:14px 16px;text-align:center;">
-                                    <div style="font-size:0.7rem;font-weight:600;color:#166534;text-transform:uppercase;letter-spacing:0.03em;">Clientes Deudores</div>
-                                    <div id="cxcTotalClientes" style="font-size:1.25rem;font-weight:700;color:#16a34a;margin-top:4px;">0</div>
-                                    <div style="font-size:0.7rem;color:#166534;margin-top:2px;">con facturas abiertas</div>
-                                </div>
-                            </div>
-
-                            <!-- Table of invoices -->
-                            <div style="overflow-x:auto;border:1px solid var(--border,#e2e8f0);border-radius:10px;">
-                                <table style="width:100%;border-collapse:collapse;font-size:0.8125rem;">
-                                    <thead>
-                                        <tr style="background:var(--bg-main,#f8fafc);">
-                                            <th style="padding:10px 14px;text-align:left;font-weight:600;color:var(--text-secondary,#64748b);font-size:0.7rem;text-transform:uppercase;letter-spacing:0.04em;border-bottom:1px solid var(--border,#e2e8f0);">Factura</th>
-                                            <th style="padding:10px 14px;text-align:left;font-weight:600;color:var(--text-secondary,#64748b);font-size:0.7rem;text-transform:uppercase;letter-spacing:0.04em;border-bottom:1px solid var(--border,#e2e8f0);">Cliente</th>
-                                            <th style="padding:10px 14px;text-align:left;font-weight:600;color:var(--text-secondary,#64748b);font-size:0.7rem;text-transform:uppercase;letter-spacing:0.04em;border-bottom:1px solid var(--border,#e2e8f0);">Emisión</th>
-                                            <th style="padding:10px 14px;text-align:left;font-weight:600;color:var(--text-secondary,#64748b);font-size:0.7rem;text-transform:uppercase;letter-spacing:0.04em;border-bottom:1px solid var(--border,#e2e8f0);">Vencimiento</th>
-                                            <th style="padding:10px 14px;text-align:right;font-weight:600;color:var(--text-secondary,#64748b);font-size:0.7rem;text-transform:uppercase;letter-spacing:0.04em;border-bottom:1px solid var(--border,#e2e8f0);">Monto</th>
-                                            <th style="padding:10px 14px;text-align:center;font-weight:600;color:var(--text-secondary,#64748b);font-size:0.7rem;text-transform:uppercase;letter-spacing:0.04em;border-bottom:1px solid var(--border,#e2e8f0);">Estado</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="cxcTablaBody">
-                                        <tr><td colspan="6" style="padding:24px;text-align:center;color:var(--text-secondary,#64748b);">Cargando...</td></tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </div>
+    </div>
+    </div>
     </div>
 
     <script src="/publico/js/layout.js?v=1772427290147"></script>
@@ -651,8 +595,7 @@
                 cargarProformasMes(periodo),
                 cargarEstados(periodo),
                 cargarTopClientes(periodo),
-                cargarFacturas(periodo),
-                cargarCuentasPorCobrar()
+                cargarFacturas(periodo)
             ]);
         }
 
@@ -970,33 +913,42 @@
             } catch (err) { console.error('Error chartEstados:', err); }
         }
 
-        // ===== Top Clientes =====
+        // ===== Top Clientes por Proformas =====
         async function cargarTopClientes(periodo = 'todo') {
             try {
-                // Modificado para Top Clientes Ventas
-                const res = await fetch(`/reportes/api/top-clientes-ventas?periodo=${periodo}`);
+                const res = await fetch(`/reportes/api/proformas-por-cliente?periodo=${periodo}`);
                 const json = await res.json();
                 if (!json.success) return;
 
+                // total_ventas = suma de montos de proformas por cliente
                 const totalMonto = json.data.reduce((s, d) => s + (parseFloat(d.total_ventas) || 0), 0);
-                document.getElementById('topClientesTotal').textContent = 'S/ ' + Number(totalMonto).toLocaleString('es-PE', { minimumFractionDigits: 2 });
+                document.getElementById('topClientesTotal').textContent =
+                    'S/ ' + Number(totalMonto).toLocaleString('es-PE', { minimumFractionDigits: 2 });
 
                 const clientColors = [PRIMARY, '#10B981', '#F59E0B', '#8B5CF6', '#EF4444', '#6B7280', '#EC4899', '#14B8A6'];
                 const list = document.getElementById('topClientesList');
-                if (json.data.length === 0) {
+
+                if (!json.data || json.data.length === 0) {
                     list.innerHTML = '<li><span class="bl-label" style="color:var(--text-muted)">Sin datos de clientes</span></li>';
                     return;
                 }
+
                 list.innerHTML = json.data.slice(0, 7).map((c, i) => {
-                    const pct = totalMonto > 0 ? ((parseFloat(c.total_ventas) / totalMonto) * 100).toFixed(0) : 0;
+                    // El endpoint proformas-por-cliente devuelve: cliente, cantidad, total_ventas
+                    const nombre    = c.cliente || c.RazonSocial || '—';
+                    const cantidad  = parseInt(c.cantidad) || 0;
+                    const monto     = parseFloat(c.total_ventas) || 0;
+                    const pct       = totalMonto > 0 ? ((monto / totalMonto) * 100).toFixed(0) : 0;
+                    const montoFmt  = 'S/ ' + Number(monto).toLocaleString('es-PE', { minimumFractionDigits: 2 });
+
                     return `<li>
                         <span class="bl-label">
                             <span class="bl-dot" style="background:${clientColors[i % clientColors.length]}"></span>
-                            ${c.RazonSocial}
+                            ${nombre}
                         </span>
                         <span>
-                            <span class="bl-value">${c.total_proformas}</span>
-                            <span class="bl-pct">${pct}%</span>
+                            <span class="bl-value">${cantidad} prof.</span>
+                            <span class="bl-pct">${montoFmt} &bull; ${pct}%</span>
                         </span>
                     </li>`;
                 }).join('');

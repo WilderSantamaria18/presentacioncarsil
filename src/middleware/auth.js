@@ -55,49 +55,70 @@ exports.tienePermiso = (usuario, modulo) => {
     }
 
     const permisos = {
-        // Administrador (IdRol = 1) - Acceso total
+        // ─── Administrador (IdRol = 1) ─────────────────────────────
+        // Acceso total al sistema (AI-009: Configuración del Sistema)
         1: {
-            proformas: true,
-            facturas: true,
-            clientes: true,
-            productos: true,
-            empleados: true,
-            pagos: true,
-            reportes: true,
-            usuarios: true,
-            asistencias: true,
-            empresa: true,
-            auditoria: true
+            proformas:   true,  // AI-003
+            facturas:    true,  // AI-004
+            clientes:    true,  // AI-001
+            productos:   true,  // AI-002
+            empleados:   true,  // AI-005
+            pagos:       true,  // AI-007
+            reportes:    true,  // AI-008
+            usuarios:    true,  // AI-009
+            asistencias: true,  // AI-006
+            empresa:     true,  // AI-009
+            auditoria:   true   // AI-010
         },
-        // Empleado (IdRol = 2) - Solo acceso a marcado de asistencia
+        // ─── Empleado (IdRol = 2) ──────────────────────────────────
+        // Solo puede registrar su asistencia (AI-006)
         2: {
-            proformas: false,
-            facturas: false,
-            clientes: false,
-            productos: false,
-            empleados: false,
-            pagos: false,
-            reportes: false,
-            usuarios: false,
-            asistencias: false,  // No acceso a gestión de asistencias
-            empresa: false,
-            auditoria: false
+            proformas:   false,
+            facturas:    false,
+            clientes:    false,
+            productos:   false,
+            empleados:   false,
+            pagos:       false,
+            reportes:    false,
+            usuarios:    false,
+            asistencias: false, // accede vía /asistencia/marcar, no vía gestión
+            empresa:     false,
+            auditoria:   false
         },
-        // Supervisor (IdRol = 3) - Acceso limitado
+        // ─── Supervisor (IdRol = 3) ────────────────────────────────
+        // Acceso operativo: puede ver/crear en módulos clave
+        // Sin acceso a: Usuarios, Empresa, Auditoría (AI-009/AI-010)
         3: {
-            proformas: true,
-            facturas: true,
-            clientes: true,
-            productos: true,  // Solo ver
-            empleados: true,  // Solo ver
-            pagos: true,      // Solo ver
-            reportes: true,
-            usuarios: false,  // NO acceso
-            asistencias: true,
-            empresa: false,   // NO acceso
-            auditoria: false
+            proformas:   true,  // AI-003
+            facturas:    true,  // AI-004
+            clientes:    true,  // AI-001
+            productos:   true,  // AI-002
+            empleados:   true,  // AI-005
+            pagos:       true,  // AI-007
+            reportes:    true,  // AI-008
+            usuarios:    false, // sin acceso (configuración de sistema)
+            asistencias: true,  // AI-006
+            empresa:     false, // sin acceso (configuración de sistema)
+            auditoria:   false  // sin acceso (registro de seguridad)
+        },
+        // ─── Vendedor (IdRol = 4) ──────────────────────────────────
+        // Responsable de Proformas y Cotizaciones (AI-003)
+        // Necesita leer Clientes (AI-001) y Productos (AI-002) para cotizar
+        4: {
+            proformas:   true,  // AI-003 — responsable principal
+            facturas:    false,
+            clientes:    true,  // AI-001 — lectura para cotizaciones
+            productos:   true,  // AI-002 — lectura para cotizaciones
+            empleados:   false,
+            pagos:       false,
+            reportes:    false,
+            usuarios:    false,
+            asistencias: false,
+            empresa:     false,
+            auditoria:   false
         }
     };
 
     return permisos[usuario.IdRol]?.[modulo] || false;
 };
+

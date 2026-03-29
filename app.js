@@ -1,6 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const path = require('path');
+const fs = require('fs');
 const bodyParser = require('body-parser');
 const session = require('express-session');
 const FileStore = require('session-file-store')(session);
@@ -9,6 +10,17 @@ const flash = require('connect-flash');
 const methodOverride = require('./src/middleware/methodOverride');
 const { notificacionMiddleware } = require('./src/middleware/notificacion');
 const app = express();
+
+// ── Limpiar sesiones al iniciar el servidor ──────────────────
+// Cada vez que el servidor arranca se invalidan todas las sesiones activas.
+// Esto evita que un usuario quede "logueado" después de reiniciar.
+try {
+    const sessionsDir = path.join(__dirname, 'sessions');
+    fs.rmSync(sessionsDir, { recursive: true, force: true });
+    fs.mkdirSync(sessionsDir, { recursive: true });
+    console.log('✓ Sesiones anteriores eliminadas');
+} catch (e) { /* si falla algo, no bloquear el arranque */ }
+// ─────────────────────────────────────────────────────────────
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'src/vistas'));
@@ -20,12 +32,16 @@ app.use(express.json()); // Habilita parseo de JSON en requests
 app.use(methodOverride('_method'));
 
 app.use(session({
-    store: new FileStore({ path: './sessions' }),
+    store: new FileStore({ 
+        path: './sessions',
+        logFn: function() {} // Silencia los errores (como ENOENT cuando se borran sesiones viejas)
+    }),
     secret: 'carsil-secret', // Cambia esto por una clave segura
     resave: false,
     saveUninitialized: false,
+    rolling: false,          // NO resetear el timer en cada request
     cookie: {
-        maxAge: 20 * 60 * 1000 // 20 minutos de inactividad
+        maxAge: 5 * 60 * 1000 // 5 minutos (demo)
     }
 }));
 app.use(flash());
@@ -101,7 +117,8 @@ app.use((req, res, next) => {
     const usuario = req.session.usuario;
 
     // Permitir siempre el marcado de asistencia para todos los roles
-    if (req.path === '/asistencia/marcar' || req.path.startsWith('/asistencia/marcar/')) {
+    // Incluye: /asistencia/marcar, /asistencia/marcar-entrada, /asistencia/marcar-salida
+    if (req.path === '/asistencia/marcar' || req.path.startsWith('/asistencia/marcar')) {
         return next();
     }
 

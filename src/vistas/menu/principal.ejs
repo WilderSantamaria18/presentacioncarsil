@@ -1153,31 +1153,38 @@
             const notifList = document.getElementById('notifList');
             const markAllRead = document.getElementById('markAllRead');
 
-            // Toggle dropdown
-            notifBell.addEventListener('click', function (e) {
-                e.stopPropagation();
-                notifDropdown.classList.toggle('show');
-                if (notifDropdown.classList.contains('show')) {
-                    fetchNotificaciones();
-                }
-            });
-
-            // Close dropdown when clicking outside
-            document.addEventListener('click', function (e) {
-                if (!document.getElementById('notifWrapper').contains(e.target)) {
-                    notifDropdown.classList.remove('show');
-                }
-            });
-
-            // Mark all as read
-            markAllRead.addEventListener('click', async function () {
-                await fetch('/api/notificaciones/leer-todas', { method: 'POST' });
-                notifBadge.classList.add('hidden');
-                notifBadge.textContent = '0';
-                document.querySelectorAll('.notif-item.unread').forEach(item => {
-                    item.classList.remove('unread');
+            if (notifBell && notifDropdown) {
+                // Toggle dropdown
+                notifBell.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    notifDropdown.classList.toggle('show');
+                    if (notifDropdown.classList.contains('show')) {
+                        fetchNotificaciones();
+                    }
                 });
-            });
+
+                // Close dropdown when clicking outside
+                document.addEventListener('click', function (e) {
+                    const wrapper = document.getElementById('notifWrapper');
+                    if (wrapper && !wrapper.contains(e.target)) {
+                        notifDropdown.classList.remove('show');
+                    }
+                });
+
+                // Mark all as read
+                if (markAllRead) {
+                    markAllRead.addEventListener('click', async function () {
+                        await fetch('/api/notificaciones/leer-todas', { method: 'POST' });
+                        if (notifBadge) {
+                            notifBadge.classList.add('hidden');
+                            notifBadge.textContent = '0';
+                        }
+                        document.querySelectorAll('.notif-item.unread').forEach(item => {
+                            item.classList.remove('unread');
+                        });
+                    });
+                }
+            }
 
             // Time ago helper
             function timeAgo(dateStr) {

@@ -337,65 +337,83 @@ CREATE TABLE IF NOT EXISTS AUDITORIA (
 -- =============================================
 
 -- -----------------------------------------------
--- 2.1 ROL (10 registros)
+-- 2.1 ROL (4 roles reales del sistema)
+-- IdRol 1 = Administrador (acceso total - AI-009)
+-- IdRol 2 = Empleado     (solo marcado de asistencia - AI-006)
+-- IdRol 3 = Supervisor   (acceso operativo - AI-002, AI-003, AI-006, AI-008)
+-- IdRol 4 = Vendedor     (proformas y clientes - AI-001, AI-003)
 -- -----------------------------------------------
 INSERT INTO ROL (Descripcion) VALUES 
 ('Administrador'),
 ('Empleado'),
 ('Supervisor'),
-('Gerente'),
-('Contador'),
-('Tecnico'),
-('Vendedor'),
-('Almacenero'),
-('Secretaria'),
-('Auditor');
+('Vendedor');
 
 -- -----------------------------------------------
--- 2.2 PERMISO (10 registros)
+-- 2.2 PERMISO — Matriz completa por rol
+-- Administrador (1): acceso total (AI-009)
+-- Supervisor    (3): acceso operativo
+-- Empleado      (2): solo asistencia
 -- -----------------------------------------------
 INSERT INTO PERMISO (IdRol, NombreMenu) VALUES
+-- Administrador: todo el sistema
 (1, 'Dashboard'),
-(1, 'Usuarios'),
 (1, 'Clientes'),
 (1, 'Productos'),
 (1, 'Proformas'),
 (1, 'Facturas'),
+(1, 'Empleados'),
+(1, 'Asistencia'),
+(1, 'Pagos'),
 (1, 'Reportes'),
-(2, 'Dashboard'),
-(2, 'Clientes'),
-(3, 'Dashboard');
+(1, 'Usuarios'),
+(1, 'Empresa'),
+(1, 'Auditoria'),
+-- Supervisor: operativo (sin Usuarios, Empresa, Auditoria)
+(3, 'Dashboard'),
+(3, 'Clientes'),
+(3, 'Productos'),
+(3, 'Proformas'),
+(3, 'Facturas'),
+(3, 'Empleados'),
+(3, 'Asistencia'),
+(3, 'Pagos'),
+(3, 'Reportes'),
+-- Empleado: solo marcado de asistencia
+(2, 'Asistencia'),
+-- Vendedor: crea proformas, consulta clientes y productos (AI-001, AI-002, AI-003)
+(4, 'Dashboard'),
+(4, 'Clientes'),
+(4, 'Productos'),
+(4, 'Proformas');
 
 -- -----------------------------------------------
--- 2.3 USUARIO (10 registros)
+-- 2.3 USUARIO — Personal real de CARSIL
+-- Contraseña por defecto: carsil2024
+-- Hash bcrypt: $2b$10$qb/OBcDiKog7VNClJFXdbukdiQqFiJbXkzMKHUxcvgQihE7zVuLdS
+-- IdRol: 1=Administrador | 2=Empleado | 3=Supervisor
 -- -----------------------------------------------
--- Contraseña por defecto: carsil2024 (hash bcrypt valido de 60 caracteres)
 INSERT INTO USUARIO (Nombres, Apellidos, TipoDocumento, NumeroDocumento, Correo, Clave, IdRol, Estado, Telefono, Direccion) VALUES
-('Juan Carlos', 'Perez Lopez', 'DNI', '12345678', 'juan@carsil.com', '$2b$10$qb/OBcDiKog7VNClJFXdbukdiQqFiJbXkzMKHUxcvgQihE7zVuLdS', 1, 1, '987654321', 'Av. Principal 123, Lima'),
-('Maria Elena', 'Garcia Torres', 'DNI', '87654321', 'maria@carsil.com', '$2b$10$qb/OBcDiKog7VNClJFXdbukdiQqFiJbXkzMKHUxcvgQihE7zVuLdS', 2, 1, '987654322', 'Jr. Los Olivos 456, Lima'),
-('Pedro Antonio', 'Rodriguez Silva', 'DNI', '11223344', 'pedro@carsil.com', '$2b$10$qb/OBcDiKog7VNClJFXdbukdiQqFiJbXkzMKHUxcvgQihE7zVuLdS', 2, 1, '987654323', 'Calle Las Flores 789, Lima'),
-('Ana Lucia', 'Martinez Rios', 'DNI', '22334455', 'ana@carsil.com', '$2b$10$qb/OBcDiKog7VNClJFXdbukdiQqFiJbXkzMKHUxcvgQihE7zVuLdS', 3, 1, '987654324', 'Av. Arequipa 321, Lima'),
-('Carlos Alberto', 'Ramirez Vega', 'DNI', '33445566', 'carlos@carsil.com', '$2b$10$qb/OBcDiKog7VNClJFXdbukdiQqFiJbXkzMKHUxcvgQihE7zVuLdS', 3, 1, '987654325', 'Jr. Cusco 654, Lima'),
-('Rosa Maria', 'Flores Huaman', 'DNI', '44556677', 'rosa@carsil.com', '$2b$10$qb/OBcDiKog7VNClJFXdbukdiQqFiJbXkzMKHUxcvgQihE7zVuLdS', 2, 1, '987654326', 'Calle Ayacucho 987, Lima'),
-('Luis Fernando', 'Torres Mendoza', 'DNI', '55667788', 'luis@carsil.com', '$2b$10$qb/OBcDiKog7VNClJFXdbukdiQqFiJbXkzMKHUxcvgQihE7zVuLdS', 1, 1, '987654327', 'Av. Brasil 111, Lima'),
-('Carmen Sofia', 'Lopez Castillo', 'DNI', '66778899', 'carmen@carsil.com', '$2b$10$qb/OBcDiKog7VNClJFXdbukdiQqFiJbXkzMKHUxcvgQihE7zVuLdS', 2, 1, '987654328', 'Jr. Puno 222, Lima'),
-('Jorge Luis', 'Diaz Quispe', 'DNI', '77889900', 'jorge@carsil.com', '$2b$10$qb/OBcDiKog7VNClJFXdbukdiQqFiJbXkzMKHUxcvgQihE7zVuLdS', 3, 1, '987654329', 'Calle Tacna 333, Lima'),
-('Sandra Patricia', 'Vargas Rojas', 'DNI', '88990011', 'sandra@carsil.com', '$2b$10$qb/OBcDiKog7VNClJFXdbukdiQqFiJbXkzMKHUxcvgQihE7zVuLdS', 1, 1, '987654330', 'Av. Colonial 444, Lima');
+-- Administrador principal
+('Carlos Enrique',   'Silva Romero',      'DNI', '42187634', 'csilva@carsil.com',      '$2b$10$qb/OBcDiKog7VNClJFXdbukdiQqFiJbXkzMKHUxcvgQihE7zVuLdS', 1, 1, '987321654', 'Av. Industrial 456, Ate, Lima'),
+-- Supervisor de operaciones
+('Rosa Amelia',      'Paredes Quispe',    'DNI', '47263819', 'rparedes@carsil.com',    '$2b$10$qb/OBcDiKog7VNClJFXdbukdiQqFiJbXkzMKHUxcvgQihE7zVuLdS', 3, 1, '986452371', 'Jr. Los Álamos 238, Ate, Lima'),
+-- Supervisor comercial
+('Miguel Ángel',     'Fuentes Cardenas',  'DNI', '43572810', 'mfuentes@carsil.com',   '$2b$10$qb/OBcDiKog7VNClJFXdbukdiQqFiJbXkzMKHUxcvgQihE7zVuLdS', 3, 1, '998761234', 'Calle Moquegua 112, San Luis, Lima'),
+-- Empleados técnicos y administrativos
+('Jean Pierre',      'Enriquez Solano',   'DNI', '72384910', 'jenriquez@carsil.com',   '$2b$10$qb/OBcDiKog7VNClJFXdbukdiQqFiJbXkzMKHUxcvgQihE7zVuLdS', 2, 1, '975638241', 'Av. Primavera 567, La Molina, Lima'),
+('Lucia Fernanda',   'Torres Vargas',     'DNI', '48920371', 'ltorres@carsil.com',     '$2b$10$qb/OBcDiKog7VNClJFXdbukdiQqFiJbXkzMKHUxcvgQihE7zVuLdS', 2, 1, '962847531', 'Jr. Piura 843, San Martín de Porres, Lima'),
+('Roberto Carlos',   'Mendoza Huanca',    'DNI', '41837264', 'rmendoza@carsil.com',    '$2b$10$qb/OBcDiKog7VNClJFXdbukdiQqFiJbXkzMKHUxcvgQihE7zVuLdS', 2, 1, '984732610', 'Calle Las Cucardas 321, ATE, Lima'),
+('Patricia Elena',   'Villanueva Salas',  'DNI', '46391827', 'pvillanueva@carsil.com', '$2b$10$qb/OBcDiKog7VNClJFXdbukdiQqFiJbXkzMKHUxcvgQihE7zVuLdS', 2, 1, '951736482', 'Av. Angamos 760, Surquillo, Lima'),
+('Diego Alonso',     'Castillo Reyes',    'DNI', '74829013', 'dcastillo@carsil.com',   '$2b$10$qb/OBcDiKog7VNClJFXdbukdiQqFiJbXkzMKHUxcvgQihE7zVuLdS', 2, 1, '978345621', 'Jr. Cusco 198, Miraflores, Lima'),
+('Gabriela Inés',    'Chavez Pinedo',     'DNI', '45218736', 'gchavez@carsil.com',     '$2b$10$qb/OBcDiKog7VNClJFXdbukdiQqFiJbXkzMKHUxcvgQihE7zVuLdS', 2, 1, '963524178', 'Calle Los Sauces 54, Chorrillos, Lima'),
+('Josue Ezequiel',   'Suarez Navarrete',  'DNI', '73648291', 'jsuarez@carsil.com',     '$2b$10$qb/OBcDiKog7VNClJFXdbukdiQqFiJbXkzMKHUxcvgQihE7zVuLdS', 2, 1, '954182763', 'Av. Benavides 1342, Surco, Lima');
 
 -- -----------------------------------------------
--- 2.4 EMPRESA (10 registros)
+-- 2.4 EMPRESA — Datos reales de CARSIL (registro único)
 -- -----------------------------------------------
-INSERT INTO EMPRESA (Nombre, RUC, Direccion, Telefono, Celular, Email, CuentaBancaria, NombreCuentaBancaria) VALUES
-('CARSIL Bombas Hidraulicas S.A.C.', '20123456789', 'Av. Industrial 456, Ate, Lima', '014567890', '987654321', 'ventas@carsil.com', '1234567890123', 'CARSIL SAC - BCP'),
-('HidroPower Peru S.A.', '20234567890', 'Calle Los Ingenieros 123, San Luis, Lima', '014567891', '987654322', 'info@hidropower.com', '2345678901234', 'HidroPower - BBVA'),
-('Bombas del Sur E.I.R.L.', '20345678901', 'Jr. Maquinarias 789, Villa El Salvador, Lima', '014567892', '987654323', 'contacto@bombasdelsur.com', '3456789012345', 'Bombas del Sur - Interbank'),
-('AquaTec Soluciones S.A.C.', '20456789012', 'Av. La Marina 321, San Miguel, Lima', '014567893', '987654324', 'ventas@aquatec.com', '4567890123456', 'AquaTec - Scotiabank'),
-('Riego Total Peru S.A.', '20567890123', 'Calle Agricultura 654, La Molina, Lima', '014567894', '987654325', 'info@riegototal.com', '5678901234567', 'Riego Total - BCP'),
-('MegaBombas S.A.C.', '20678901234', 'Av. Venezuela 987, Breña, Lima', '014567895', '987654326', 'ventas@megabombas.com', '6789012345678', 'MegaBombas - BBVA'),
-('Industrial Pumps S.A.', '20789012345', 'Jr. Progreso 111, Comas, Lima', '014567896', '987654327', 'contacto@indpumps.com', '7890123456789', 'Ind Pumps - Interbank'),
-('Hidro Servicios del Norte S.A.C.', '20890123456', 'Av. Chiclayo 222, Trujillo', '044567897', '987654328', 'info@hsnorte.com', '8901234567890', 'HS Norte - BCP'),
-('Sur Hidraulica E.I.R.L.', '20901234567', 'Calle Arequipa 333, Arequipa', '054567898', '987654329', 'ventas@surhidraulica.com', '9012345678901', 'Sur Hidraulica - BBVA'),
-('Peruana de Bombas S.A.', '20012345678', 'Av. Cusco 444, Cusco', '084567899', '987654330', 'info@peruanabombas.com', '0123456789012', 'Peruana Bombas - Scotiabank');
+INSERT INTO EMPRESA (Nombre, RUC, Direccion, Telefono, Celular, Email, CuentaBancaria, NombreCuentaBancaria, TextoPresentacion) VALUES
+('CARSIL Bombas Hidráulicas S.A.C.', '20601234571', 'Av. Industrial 456, Zona Industrial, Ate, Lima', '014567890', '987321654', 'ventas@carsil.com.pe', '19100459031095', 'CARSIL S.A.C. - Cta. Corriente BCP', 'En atención a su amable solicitud, tenemos el agrado de presentarles la siguiente cotización de equipos hidráulicos y servicios especializados:');
 
 -- -----------------------------------------------
 -- 2.5 CLIENTE (10 registros)
@@ -518,19 +536,20 @@ INSERT INTO VENTA (IdFactura, FechaVenta, Total, Estado) VALUES
 (10, '2025-05-10', 1003.00, 'PENDIENTE');
 
 -- -----------------------------------------------
--- 2.14 EMPLEADO (10 registros - vinculados a usuarios)
+-- 2.14 EMPLEADO — Personal real de CARSIL
+-- SueldoBase = sueldo base SEMANAL (en soles)
 -- -----------------------------------------------
 INSERT INTO EMPLEADO (IdUsuario, Cargo, Area, FechaContratacion, TipoContrato, SueldoBase, Banco, NumeroCuenta, TipoCuenta) VALUES
-(1, 'Gerente General', 'Administración', '2023-01-02', 'INDEFINIDO', 500.00, 'BCP', '1111111111', 'CORRIENTE'),
-(2, 'Técnico en Bombas', 'Mantenimiento', '2024-01-15', 'INDEFINIDO', 280.00, 'BCP', '2222222222', 'AHORROS'),
-(3, 'Operario de Instalaciones', 'Instalaciones', '2024-02-01', 'INDEFINIDO', 240.00, 'Interbank', '3333333333', 'AHORROS'),
-(4, 'Supervisor de Obra', 'Operaciones', '2023-06-15', 'INDEFINIDO', 350.00, 'BBVA', '4444444444', 'CORRIENTE'),
-(5, 'Gerente Comercial', 'Ventas', '2023-03-01', 'INDEFINIDO', 450.00, 'Scotiabank', '5555555555', 'CORRIENTE'),
-(6, 'Contadora', 'Contabilidad', '2023-09-01', 'INDEFINIDO', 320.00, 'BCP', '6666666666', 'AHORROS'),
-(7, 'Técnico Electricista', 'Mantenimiento', '2024-04-01', 'PLAZO FIJO', 260.00, 'Interbank', '7777777777', 'AHORROS'),
-(8, 'Vendedor Senior', 'Ventas', '2023-11-01', 'INDEFINIDO', 300.00, 'BBVA', '8888888888', 'AHORROS'),
-(9, 'Almacenero', 'Logística', '2024-06-01', 'PLAZO FIJO', 220.00, 'BCP', '9999999999', 'AHORROS'),
-(10, 'Secretaria Ejecutiva', 'Administración', '2024-03-01', 'INDEFINIDO', 250.00, 'Scotiabank', '1010101010', 'AHORROS');
+(1,  'Administrador del Sistema',      'Administración',  '2022-03-01', 'INDEFINIDO',  500.00, 'BCP',        '19100459031095', 'CORRIENTE'),
+(2,  'Supervisor de Operaciones',      'Operaciones',     '2022-06-15', 'INDEFINIDO',  420.00, 'BBVA',       '00113622940100', 'CORRIENTE'),
+(3,  'Supervisor Comercial',           'Ventas',          '2023-01-10', 'INDEFINIDO',  400.00, 'Scotiabank', '00019387641200', 'CORRIENTE'),
+(4,  'Técnico en Bombas Hidráulicas', 'Mantenimiento',   '2023-04-01', 'INDEFINIDO',  280.00, 'BCP',        '19104381762095', 'AHORROS'),
+(5,  'Asistente Administrativa',       'Administración',  '2023-07-01', 'INDEFINIDO',  250.00, 'Interbank',  '00083726419100', 'AHORROS'),
+(6,  'Operario de Instalaciones',      'Instalaciones',   '2023-09-15', 'INDEFINIDO',  240.00, 'BCP',        '19107361842095', 'AHORROS'),
+(7,  'Secretaria Ejecutiva',           'Administración',  '2024-01-08', 'INDEFINIDO',  245.00, 'BBVA',       '00114832760100', 'AHORROS'),
+(8,  'Técnico Electricista',           'Mantenimiento',   '2024-03-01', 'PLAZO FIJO',  260.00, 'Interbank',  '00087261349100', 'AHORROS'),
+(9,  'Vendedora Comercial',            'Ventas',          '2024-05-06', 'PLAZO FIJO',  230.00, 'BCP',        '19108274631095', 'AHORROS'),
+(10, 'Técnico de Almacén',             'Logística',       '2024-08-01', 'PLAZO FIJO',  220.00, 'Scotiabank', '00019384762100', 'AHORROS');
 
 -- -----------------------------------------------
 -- 2.15 ASISTENCIA (10 registros - columna HorasTrabajadas es GENERATED, no se incluye)
@@ -563,32 +582,33 @@ INSERT INTO PAGO (IdEmpleado, Semana, Anio, FechaInicio, FechaFin, HorasTrabajad
 (10, 8, 2025, '2025-02-17', '2025-02-23', 43.00, 250.00, 0.00, 0.00, 250.00, 'PAGADO', '2025-02-23', 'TRANSFERENCIA', 'Semana completa');
 
 -- -----------------------------------------------
--- 2.17 NOTIFICACIONES (10 registros)
+-- 2.17 NOTIFICACIONES — Eventos reales del sistema
 -- -----------------------------------------------
 INSERT INTO notificaciones (Tipo, Modulo, Mensaje, Detalle, Usuario, Leida) VALUES
-('CREAR', 'clientes', 'Se registró un nuevo cliente', 'Cliente: Constructora Los Andes S.A.C.', 'Juan Carlos Perez Lopez', 1),
-('CREAR', 'proformas', 'Se creó una nueva proforma', 'Proforma: PRO-2025-001 por S/ 2,419.00', 'Juan Carlos Perez Lopez', 1),
-('ACTUALIZAR', 'proformas', 'Se aprobó una proforma', 'Proforma: PRO-2025-001 cambió a APROBADA', 'Juan Carlos Perez Lopez', 1),
-('CREAR', 'facturas', 'Se generó una nueva factura', 'Factura: FAC-2025-001 por S/ 2,419.00', 'Juan Carlos Perez Lopez', 1),
-('CREAR', 'productos', 'Se registró un nuevo producto', 'Producto: Bomba Sumergible 1HP', 'Juan Carlos Perez Lopez', 0),
-('ACTUALIZAR', 'facturas', 'Se actualizó estado de factura', 'Factura: FAC-2025-001 cambió a PAGADA', 'Juan Carlos Perez Lopez', 0),
-('CREAR', 'empleados', 'Se registró un nuevo empleado', 'Empleado: Maria Elena Garcia Torres', 'Juan Carlos Perez Lopez', 0),
-('ELIMINAR', 'clientes', 'Se desactivó un cliente', 'Cliente: Universidad Nacional de Ingenieria', 'Ana Lucia Martinez Rios', 0),
-('ACTUALIZAR', 'empleados', 'Se actualizó información de empleado', 'Empleado: Pedro Antonio Rodriguez Silva - Cambio de área', 'Ana Lucia Martinez Rios', 0);
+('CREAR',      'clientes',   'Se registró un nuevo cliente',          'Cliente: Constructora Los Andes S.A.C.',                  'Carlos Enrique Silva Romero',   1),
+('CREAR',      'proformas',  'Se creó una nueva proforma',            'Proforma: PRO-2025-001 por S/ 2,419.00',                  'Carlos Enrique Silva Romero',   1),
+('ACTUALIZAR', 'proformas',  'Se aprobó una proforma',                'Proforma: PRO-2025-001 cambió a APROBADA',                'Carlos Enrique Silva Romero',   1),
+('CREAR',      'facturas',   'Se generó una nueva factura',           'Factura: FAC-2025-001 por S/ 2,419.00',                   'Carlos Enrique Silva Romero',   1),
+('CREAR',      'productos',  'Se registró un nuevo producto',         'Producto: Bomba Sumergible 1HP Pedrollo 4SR1m/13',        'Carlos Enrique Silva Romero',   0),
+('ACTUALIZAR', 'facturas',   'Se actualizó estado de factura',        'Factura: FAC-2025-001 cambió a PAGADA',                   'Carlos Enrique Silva Romero',   0),
+('CREAR',      'empleados',  'Se registró un nuevo empleado',         'Empleado: Jean Pierre Enriquez Solano - Técnico',         'Carlos Enrique Silva Romero',   0),
+('CREAR',      'asistencia', 'Nuevo registro de asistencia',          'Empleado: Lucia Fernanda Torres Vargas marcó entrada',    'Rosa Amelia Paredes Quispe',    0),
+('ACTUALIZAR', 'empleados',  'Se actualizó información de empleado',  'Empleado: Roberto Carlos Mendoza Huanca - Cambio de área','Rosa Amelia Paredes Quispe',    0);
 
-
--- Insertar registros para auditoría (10 registros)
+-- -----------------------------------------------
+-- 2.18 AUDITORIA — Historial de operaciones (AI-010)
+-- -----------------------------------------------
 INSERT INTO AUDITORIA (IdUsuario, NombreUsuario, Modulo, Accion, Descripcion, IP) VALUES
-(1, 'Juan Carlos Perez Lopez', 'CLIENTE', 'CREAR', 'Se registró el cliente Constructora Los Andes S.A.C.', '192.168.1.100'),
-(1, 'Juan Carlos Perez Lopez', 'PROFORMA', 'CREAR', 'Se creó la proforma PRO-2025-001 por S/ 2,419.00', '192.168.1.100'),
-(1, 'Juan Carlos Perez Lopez', 'PROFORMA', 'ACTUALIZAR', 'Proforma PRO-2025-001 cambió a APROBADA', '192.168.1.100'),
-(1, 'Juan Carlos Perez Lopez', 'FACTURA', 'CREAR', 'Se generó la factura FAC-2025-001 por S/ 2,419.00', '192.168.1.100'),
-(1, 'Juan Carlos Perez Lopez', 'PRODUCTO', 'CREAR', 'Se registró el producto Bomba Sumergible 1HP', '192.168.1.100'),
-(1, 'Juan Carlos Perez Lopez', 'FACTURA', 'ACTUALIZAR', 'Factura FAC-2025-001 cambió a PAGADA', '192.168.1.100'),
-(1, 'Juan Carlos Perez Lopez', 'EMPLEADO', 'CREAR', 'Se registró el empleado Maria Elena Garcia Torres', '192.168.1.100'),
-(4, 'Ana Lucia Martinez Rios', 'CLIENTE', 'ELIMINAR', 'Se desactivó el cliente Universidad Nacional de Ingenieria', '192.168.1.101'),
-(4, 'Ana Lucia Martinez Rios', 'EMPLEADO', 'ACTUALIZAR', 'Empleado Pedro Antonio Rodriguez Silva - Cambio de área', '192.168.1.101'),
-(1, 'Juan Carlos Perez Lopez', 'SISTEMA', 'LOGIN', 'Usuario Juan Carlos Perez Lopez inició sesión', '192.168.1.100');
+(1, 'Carlos Enrique Silva Romero',  'SISTEMA',    'LOGIN',      'Administrador inició sesión en el sistema',                              '192.168.1.10'),
+(1, 'Carlos Enrique Silva Romero',  'CLIENTE',    'CREAR',      'Se registró el cliente Constructora Los Andes S.A.C. (RUC 20501234567)', '192.168.1.10'),
+(1, 'Carlos Enrique Silva Romero',  'PRODUCTO',   'CREAR',      'Se registró el producto Bomba Sumergible 1HP - Pedrollo 4SR1m/13',       '192.168.1.10'),
+(2, 'Rosa Amelia Paredes Quispe',   'PROFORMA',   'CREAR',      'Se creó la proforma PRO-2025-001 por S/ 2,419.00',                       '192.168.1.11'),
+(2, 'Rosa Amelia Paredes Quispe',   'PROFORMA',   'ACTUALIZAR', 'Proforma PRO-2025-001 cambió de PENDIENTE a APROBADA',                   '192.168.1.11'),
+(1, 'Carlos Enrique Silva Romero',  'FACTURA',    'CREAR',      'Se generó la factura FAC-2025-001 por S/ 2,419.00',                      '192.168.1.10'),
+(1, 'Carlos Enrique Silva Romero',  'FACTURA',    'ACTUALIZAR', 'Factura FAC-2025-001 cambió de PENDIENTE a PAGADA',                      '192.168.1.10'),
+(1, 'Carlos Enrique Silva Romero',  'EMPLEADO',   'CREAR',      'Se registró el empleado Jean Pierre Enriquez Solano',                    '192.168.1.10'),
+(3, 'Miguel Ángel Fuentes Cardenas','ASISTENCIA', 'ACTUALIZAR', 'Se cerró registros de asistencia pendientes del mes anterior',           '192.168.1.12'),
+(1, 'Carlos Enrique Silva Romero',  'USUARIO',    'CREAR',      'Se creó el usuario jsuarez@carsil.com con rol Empleado',                  '192.168.1.10');
 
 
 
