@@ -98,7 +98,7 @@ exports.mostrarMenu = async (req, res) => {
                 LEFT JOIN CLIENTE c ON p.IdCliente = c.IdCliente
                 WHERE 1=1 ${filterWhere.replace('FechaRegistro', 'p.FechaEmision')}
                 ORDER BY p.FechaRegistro DESC
-                LIMIT 10
+                LIMIT 5
             `);
             proformasRecientes = rows;
         } catch (err) {
@@ -138,7 +138,7 @@ exports.mostrarMenu = async (req, res) => {
         // Auditoria reciente para dashboard
         let auditoriaReciente = [];
         try {
-            const auditoria = await Auditoria.listarRecientes(8);
+            const auditoria = await Auditoria.listarRecientes(2);
             auditoriaReciente = auditoria && Array.isArray(auditoria) ? auditoria : [];
             console.log(`✓ Auditoria cargada: ${auditoriaReciente.length} registros`);
         } catch (err) {

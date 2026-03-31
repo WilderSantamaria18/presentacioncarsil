@@ -435,6 +435,17 @@ class Proforma {
         }
     }
 
+    static async cambiarEstado(id, estado) {
+        try {
+            const sql = 'UPDATE PROFORMA SET Estado = ? WHERE IdProforma = ?';
+            const [resultado] = await conexion.query(sql, [estado, id]);
+            return resultado.affectedRows > 0;
+        } catch (error) {
+            console.error('Error en Proforma.cambiarEstado:', error);
+            throw error;
+        }
+    }
+
     static async obtenerPorCodigo(codigo) {
         try {
             // Obtener proforma principal por código

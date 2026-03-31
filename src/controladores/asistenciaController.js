@@ -1,5 +1,6 @@
 const Asistencia = require('../modelos/Asistencia');
 const Empleado = require('../modelos/Empleado');
+const { log } = require('../middleware/auditoria');
 
 // Función auxiliar para cerrar registros pendientes de días anteriores
 async function cerrarRegistrosPendientes(idEmpleado, fechaActual) {
@@ -186,6 +187,7 @@ exports.create = async (req, res) => {
             await Asistencia.create(asistenciaData);
         }
         
+        await log(req, 'ASISTENCIAS', 'CREAR', `Registro asistencia manual para empleado ID ${IdEmpleado} en fecha ${Fecha}`);
         req.flash('success', 'Asistencia registrada correctamente');
         res.redirect('/asistencia');
     } catch (error) {
@@ -254,6 +256,7 @@ exports.update = async (req, res) => {
         if (affectedRows === 0) {
             req.flash('error', 'No se pudo actualizar la asistencia');
         } else {
+            await log(req, 'ASISTENCIAS', 'ACTUALIZAR', `Actualizo asistencia ID ${id} para empleado ID ${IdEmpleado}`);
             req.flash('success', 'Asistencia actualizada correctamente');
         }
         res.redirect('/asistencia');
@@ -271,6 +274,7 @@ exports.delete = async (req, res) => {
         if (affectedRows === 0) {
             req.flash('error', 'No se pudo eliminar la asistencia');
         } else {
+            await log(req, 'ASISTENCIAS', 'ELIMINAR', `Elimino asistencia ID ${req.params.id}`);
             req.flash('success', 'Asistencia eliminada correctamente');
         }
         res.redirect('/asistencia');
@@ -491,6 +495,8 @@ exports.marcarEntrada = async (req, res) => {
         
         await Asistencia.create(asistenciaData);
         
+        await log(req, 'ASISTENCIAS', 'ENTRADA', `Marcó su entrada de asistencia a las ${horaActual.slice(0, 5)} - Jornada: ${asistenciaData.JornadaLaboral}`);
+        
         req.flash('success', `Entrada marcada correctamente a las ${horaActual.slice(0,5)}`);
         
         // Guardar la sesión antes de redirigir para asegurar que el flash se guarde
@@ -589,6 +595,8 @@ exports.marcarSalida = async (req, res) => {
             JornadaLaboral: jornadaLaboral,
             Observaciones: observaciones
         });
+        
+        await log(req, 'ASISTENCIAS', 'SALIDA', `Marcó su salida de asistencia a las ${horaActual.slice(0, 5)} (${jornadaLaboral})`);
         
         req.flash('success', `Salida marcada a las ${horaActual.slice(0,5)}. Total: ${horasTrabajadas.toFixed(2)} horas (${jornadaLaboral})`);
         

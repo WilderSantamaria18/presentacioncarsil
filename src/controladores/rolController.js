@@ -1,4 +1,5 @@
 const Rol = require('../modelos/Rol');
+const { log } = require('../middleware/auditoria');
 
 const rolController = {
     listar: async (req, res) => {
@@ -16,6 +17,7 @@ const rolController = {
     crear: async (req, res) => {
         try {
             await Rol.create(req.body);
+            await log(req, 'ROLES', 'CREAR', `Creo el rol: ${req.body.NombreRol}`);
             req.flash('success', 'Rol creado correctamente');
             res.redirect('/roles');
         } catch (error) {
@@ -35,6 +37,7 @@ const rolController = {
     editar: async (req, res) => {
         try {
             await Rol.update(req.params.id, req.body);
+            await log(req, 'ROLES', 'ACTUALIZAR', `Actualizo el rol ID ${req.params.id}: ${req.body.NombreRol}`);
             req.flash('success', 'Rol actualizado correctamente');
             res.redirect('/roles');
         } catch (error) {
@@ -45,6 +48,7 @@ const rolController = {
     eliminar: async (req, res) => {
         try {
             await Rol.delete(req.params.id);
+            await log(req, 'ROLES', 'ELIMINAR', `Elimino el rol ID ${req.params.id}`);
             req.flash('success', 'Rol eliminado correctamente');
         } catch (error) {
             req.flash('error', 'Error al eliminar el rol');

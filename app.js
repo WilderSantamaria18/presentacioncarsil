@@ -36,12 +36,12 @@ app.use(session({
         path: './sessions',
         logFn: function() {} // Silencia los errores (como ENOENT cuando se borran sesiones viejas)
     }),
-    secret: 'carsil-secret', // Cambia esto por una clave segura
+    secret: process.env.SESSION_SECRET || 'carsil-secret-default-dev', // Cambia esto por una clave segura
     resave: false,
     saveUninitialized: false,
     rolling: true,           // Resetear el timer en cada interacción/request
     cookie: {
-        maxAge: 1.5 * 60 * 1000 // 1 minuto y 30 segundos
+        maxAge: 3 * 60 * 1000 // 3 minutos de inactividad (180000 ms)
     }
 }));
 app.use(flash());
@@ -116,9 +116,9 @@ app.use((req, res, next) => {
 
     const usuario = req.session.usuario;
 
-    // Permitir siempre el marcado de asistencia para todos los roles
-    // Incluye: /asistencia/marcar, /asistencia/marcar-entrada, /asistencia/marcar-salida
-    if (req.path === '/asistencia/marcar' || req.path.startsWith('/asistencia/marcar')) {
+    // Permitir siempre el marcado de asistencia para todos los roles y el cierre de sesión
+    // Incluye: /asistencia/marcar, /asistencia/marcar-entrada, /asistencia/marcar-salida y /logout
+    if (req.path === '/asistencia/marcar' || req.path.startsWith('/asistencia/marcar') || req.path === '/logout') {
         return next();
     }
 
@@ -175,16 +175,16 @@ app.use('/', notificacionRoutes);
 
 // Rutas con middleware de notificaciones
 const asistenciaRoutes = require('./src/rutas/asistenciaRoutes');
-app.use('/', notificacionMiddleware('asistencias'), asistenciaRoutes);
+app.use('/asistencia', notificacionMiddleware('asistencias'), asistenciaRoutes);
 
 const empleadoRutas = require('./src/rutas/empleadoRoutes');
-app.use('/', notificacionMiddleware('empleados'), empleadoRutas);
+app.use('/empleados', notificacionMiddleware('empleados'), empleadoRutas);
 
 const clienteRoutes = require('./src/rutas/clienteRoutes');
 app.use('/clientes', notificacionMiddleware('clientes'), clienteRoutes);
 
 const usuarioRoutes = require('./src/rutas/usuarioRoutes');
-app.use('/', notificacionMiddleware('usuarios'), usuarioRoutes);
+app.use('/usuarios', notificacionMiddleware('usuarios'), usuarioRoutes);
 
 const empresaRoutes = require('./src/rutas/empresaRoutes');
 const proformaRoutes = require('./src/rutas/proformaRoutes');

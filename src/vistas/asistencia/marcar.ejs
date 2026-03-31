@@ -4,310 +4,213 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>Marcar Asistencia - CARSIL</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
-        rel="stylesheet">
+    <title>Asistencia - CARSIL</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
-        *,
-        *::before,
-        *::after {
+        :root {
+            --primary: #3B49DF;
+            --primary-dark: #2d38b0;
+            --primary-light: #EEF0FD;
+            --bg-page: #F7F7F8;
+            --bg-card: #FFFFFF;
+            --text-primary: #1A1A2E;
+            --text-secondary: #6B7280;
+            --text-muted: #9CA3AF;
+            --border: #E5E5E5;
+            --border-light: #F3F4F6;
+            --success: #10B981;
+            --success-light: #ECFDF5;
+            --warning: #F59E0B;
+            --warning-light: #FFFBEB;
+            --danger: #EF4444;
+            --danger-light: #FEF2F2;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
             -webkit-tap-highlight-color: transparent;
         }
 
-        :root {
-            --bg: #0d1117;
-            --bg-card: #161b22;
-            --bg-card-hover: #1c2230;
-            --border: rgba(255, 255, 255, 0.08);
-            --border-light: rgba(255, 255, 255, 0.04);
-            --accent: #137fec;
-            --accent-glow: rgba(19, 127, 236, 0.3);
-            --accent-light: rgba(19, 127, 236, 0.12);
-            --success: #2ea043;
-            --success-glow: rgba(46, 160, 67, 0.25);
-            --warning: #e3b341;
-            --warning-bg: rgba(227, 179, 65, 0.12);
-            --text-primary: #e6edf3;
-            --text-secondary: #7d8590;
-            --text-muted: #484f58;
-            --white: #ffffff;
-            --danger: #f85149;
-            --danger-bg: rgba(248, 81, 73, 0.12);
-        }
-
-        html,
         body {
-            height: 100%;
-            background: var(--bg);
+            font-family: 'Inter', -apple-system, sans-serif;
+            background-color: var(--bg-page);
             color: var(--text-primary);
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            overflow-x: hidden;
-        }
-
-        body {
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
-            min-height: 100vh;
-            min-height: 100dvh;
+            align-items: center;
         }
 
-        /* ─── TOP BAR ─── */
-        .top-bar {
+        /* ── NAVBAR ── */
+        .header {
+            width: 100%;
+            height: 60px;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 1rem 1.25rem;
-            border-bottom: 1px solid var(--border);
-            background: rgba(13, 17, 23, 0.95);
-            backdrop-filter: blur(12px);
+            padding: 0 1.5rem;
             position: sticky;
             top: 0;
             z-index: 100;
         }
 
-        .company-name {
-            font-size: 0.8rem;
-            font-weight: 600;
-            color: var(--text-secondary);
-            letter-spacing: 0.05em;
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-text {
+            font-size: 0.875rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: var(--text-primary);
             text-transform: uppercase;
         }
 
         .logout-btn {
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
             color: var(--text-secondary);
             text-decoration: none;
-            font-size: 0.8rem;
+            font-size: 0.8125rem;
             font-weight: 500;
-            padding: 0.4rem 0.75rem;
-            border-radius: 0.5rem;
+            padding: 6px 12px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
             border: 1px solid var(--border);
-            background: transparent;
-            transition: all 0.2s ease;
         }
 
-        .logout-btn:hover,
-        .logout-btn:active {
+        .logout-btn:hover {
+            background: var(--danger-light);
             color: var(--danger);
-            border-color: rgba(248, 81, 73, 0.4);
-            background: var(--danger-bg);
+            border-color: rgba(239, 68, 68, 0.2);
         }
 
-        /* ─── MAIN SCROLL AREA ─── */
-        .scroll-area {
-            flex: 1;
-            overflow-y: auto;
-            padding: 1.5rem 1.25rem 2rem;
+        /* ── MAIN CONTENT ── */
+        .container {
+            width: 100%;
+            max-width: 440px;
+            padding: 2rem 1.25rem;
             display: flex;
             flex-direction: column;
-            gap: 1.25rem;
+            gap: 1.5rem;
         }
 
-        /* ─── ALERTS ─── */
-        .alert-banner {
-            display: flex;
-            align-items: flex-start;
-            gap: 0.75rem;
-            padding: 0.875rem 1rem;
-            border-radius: 0.875rem;
-            font-size: 0.875rem;
-            font-weight: 500;
-            animation: slideIn 0.3s ease;
-        }
-
-        .alert-banner.success {
-            background: rgba(46, 160, 67, 0.15);
-            border: 1px solid rgba(46, 160, 67, 0.3);
-            color: #4caf7d;
-        }
-
-        .alert-banner.error {
-            background: var(--danger-bg);
-            border: 1px solid rgba(248, 81, 73, 0.3);
-            color: #ff6b6b;
-        }
-
-        .alert-icon {
-            font-size: 1.1rem;
-            flex-shrink: 0;
-            margin-top: 0.05rem;
-        }
-
-        @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateY(-8px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        /* ─── PROFILE CARD ─── */
-        .profile-card {
+        /* ── PROFILE SECTION ── */
+        .profile-section {
             background: var(--bg-card);
             border: 1px solid var(--border);
-            border-radius: 1.25rem;
-            padding: 1.75rem 1.5rem;
-            text-align: center;
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: var(--shadow-sm);
         }
 
-        .employee-avatar {
-            width: 72px;
-            height: 72px;
-            background: linear-gradient(135deg, var(--accent-light), rgba(19, 127, 236, 0.2));
-            border: 2px solid var(--accent);
-            border-radius: 50%;
+        .avatar {
+            width: 52px;
+            height: 52px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.75rem;
-            color: var(--accent);
-            margin: 0 auto 1rem;
-            box-shadow: 0 0 20px var(--accent-glow);
+            font-size: 1.5rem;
         }
 
-        .employee-name {
-            font-size: 1.3rem;
+        .profile-info h1 {
+            font-size: 1.05rem;
             font-weight: 700;
-            color: var(--text-primary);
-            margin-bottom: 0.3rem;
+            margin-bottom: 2px;
         }
 
-        .employee-role {
-            font-size: 0.85rem;
+        .profile-info p {
+            font-size: 0.75rem;
             color: var(--text-secondary);
             font-weight: 500;
         }
 
-        .role-dot {
-            display: inline-block;
-            width: 4px;
-            height: 4px;
-            border-radius: 50%;
-            background: var(--text-muted);
-            margin: 0 0.4rem;
-            vertical-align: middle;
-        }
-
-        /* ─── CLOCK ─── */
-        .clock-section {
+        /* ── CLOCK SECTION ── */
+        .clock-card {
             text-align: center;
-            padding: 0.5rem 0;
+            padding: 2rem 0;
         }
 
         .clock-time {
-            font-size: 4.5rem;
-            font-weight: 300;
-            letter-spacing: -3px;
-            font-variant-numeric: tabular-nums;
-            color: var(--white);
+            font-size: 4rem;
+            font-weight: 800;
+            letter-spacing: -2px;
+            color: var(--text-primary);
             line-height: 1;
-            margin-bottom: 0.5rem;
-        }
-
-        .clock-time span.clock-separator {
-            animation: blink 1s step-end infinite;
-            opacity: 1;
-        }
-
-        @keyframes blink {
-
-            0%,
-            100% {
-                opacity: 1;
-            }
-
-            50% {
-                opacity: 0.2;
-            }
         }
 
         .clock-date {
-            font-size: 0.9rem;
-            font-weight: 500;
+            font-size: 0.875rem;
             color: var(--text-secondary);
-            letter-spacing: 0.02em;
-        }
-
-        /* ─── SUNDAY ALERT ─── */
-        .sunday-alert {
-            background: var(--warning-bg);
-            border: 1px solid rgba(227, 179, 65, 0.3);
-            border-radius: 1rem;
-            padding: 1.25rem;
-            display: flex;
-            align-items: center;
-            gap: 0.875rem;
-            color: var(--warning);
             font-weight: 500;
-            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            text-transform: capitalize;
         }
 
-        .sunday-alert-icon {
-            font-size: 1.5rem;
-            flex-shrink: 0;
+        /* ── ACTION BUTTONS ── */
+        .punch-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
         }
 
-        /* ─── PUNCH BUTTONS ─── */
-        .punch-buttons {
-            display: flex;
-            flex-direction: column;
-            gap: 0.875rem;
-        }
-
-        .btn-punch {
+        .punch-btn {
+            width: 100%;
+            padding: 1.25rem;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            width: 100%;
-            padding: 1.125rem 1.375rem;
-            border-radius: 1rem;
-            border: none;
-            font-family: 'Inter', sans-serif;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
             text-decoration: none;
-            min-height: 72px;
-            position: relative;
-            overflow: hidden;
+            box-shadow: var(--shadow-sm);
         }
 
-        .btn-punch::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: rgba(255, 255, 255, 0);
-            transition: background 0.2s ease;
+        .punch-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--primary);
         }
 
-        .btn-punch:active::before {
-            background: rgba(255, 255, 255, 0.08);
+        .punch-btn:active:not(:disabled) {
+            transform: translateY(0);
         }
 
-        .btn-punch-left {
+        .punch-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: var(--bg-page);
+        }
+
+        .punch-content {
             display: flex;
             align-items: center;
-            gap: 0.875rem;
+            gap: 1rem;
         }
 
-        .btn-punch-icon {
-            width: 42px;
-            height: 42px;
-            border-radius: 0.625rem;
+        .punch-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -315,442 +218,348 @@
             flex-shrink: 0;
         }
 
-        .btn-punch-text {
+        .punch-info {
             text-align: left;
         }
 
-        .btn-punch-label {
-            font-size: 1rem;
+        .punch-title {
+            font-size: 0.9375rem;
             font-weight: 700;
-            letter-spacing: 0.02em;
-        }
-
-        .btn-punch-sublabel {
-            font-size: 0.75rem;
-            font-weight: 400;
-            opacity: 0.7;
-            margin-top: 0.15rem;
-        }
-
-        .btn-punch-time {
-            font-size: 1.1rem;
-            font-weight: 700;
-            font-variant-numeric: tabular-nums;
-            letter-spacing: -0.5px;
-            font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-        }
-
-        /* ENTRADA button */
-        .btn-entrada {
-            background: linear-gradient(135deg, var(--accent), #0f6fd4);
-            color: var(--white);
-            box-shadow: 0 4px 20px var(--accent-glow);
-        }
-
-        .btn-entrada:not(:disabled):hover {
-            transform: translateY(-1px);
-            box-shadow: 0 8px 28px var(--accent-glow);
-        }
-
-        .btn-entrada .btn-punch-icon {
-            background: rgba(255, 255, 255, 0.15);
-            color: white;
-        }
-
-        /* SALIDA button */
-        .btn-salida {
-            background: var(--bg-card);
             color: var(--text-primary);
-            border: 1px solid var(--border);
+            display: block;
         }
 
-        .btn-salida:not(:disabled):hover {
-            background: var(--bg-card-hover);
-            border-color: rgba(255, 255, 255, 0.15);
-            transform: translateY(-1px);
-        }
-
-        .btn-salida .btn-punch-icon {
-            background: rgba(255, 255, 255, 0.06);
+        .punch-desc {
+            font-size: 0.75rem;
             color: var(--text-secondary);
+            font-weight: 400;
         }
 
-        /* DISABLED state */
-        .btn-punch:disabled {
-            opacity: 0.35;
-            cursor: not-allowed;
-            transform: none !important;
-            box-shadow: none !important;
-        }
-
-        /* ─── STATUS SUMMARY ─── */
-        .status-summary {
-            display: flex;
-            gap: 0.75rem;
-        }
-
-        .status-pill {
-            flex: 1;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 0.875rem;
-            padding: 0.875rem 1rem;
-            text-align: center;
-        }
-
-        .status-pill-label {
-            font-size: 0.7rem;
-            font-weight: 600;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            margin-bottom: 0.3rem;
-        }
-
-        .status-pill-value {
-            font-size: 1.1rem;
+        .punch-time {
+            font-size: 1.125rem;
             font-weight: 700;
-            font-variant-numeric: tabular-nums;
-            font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+            color: var(--primary);
+            font-family: ui-monospace, monospace;
         }
 
-        .status-pill-value.in {
-            color: #4caf7d;
+        /* Specific styles */
+        .btn-in .punch-icon {
+            background: var(--primary-light);
+            color: var(--primary);
         }
 
-        .status-pill-value.out {
+        .btn-out .punch-icon {
+            background: var(--warning-light);
             color: var(--warning);
         }
 
-        .status-pill-value.empty {
-            color: var(--text-muted);
+        /* ── SUMMARY PILLS ── */
+        .summary-row {
+            display: flex;
+            gap: 1rem;
         }
 
-        /* ─── HISTORY SECTION ─── */
-        .history-section {
+        .summary-pill {
+            flex: 1;
             background: var(--bg-card);
             border: 1px solid var(--border);
-            border-radius: 1.25rem;
-            overflow: hidden;
+            border-radius: 12px;
+            padding: 0.875rem;
+            text-align: center;
         }
 
-        .history-header {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 1rem 1.25rem;
-            border-bottom: 1px solid var(--border-light);
-        }
-
-        .history-title {
-            font-size: 0.75rem;
+        .pill-label {
+            font-size: 0.625rem;
             font-weight: 700;
             color: var(--text-muted);
             text-transform: uppercase;
-            letter-spacing: 0.1em;
+            letter-spacing: 0.05em;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .pill-value {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .pill-value.empty {
+            color: var(--text-muted);
+        }
+
+        /* ── HISTORY ── */
+        .history-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .history-header {
+            padding: 1rem 1.25rem;
+            background: var(--border-light);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .history-header span {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
         }
 
         .history-item {
+            padding: 0.875rem 1.25rem;
+            border-bottom: 1px solid var(--border-light);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0.875rem 1.25rem;
-            border-bottom: 1px solid var(--border-light);
-            transition: background 0.15s ease;
         }
 
         .history-item:last-child {
             border-bottom: none;
         }
 
-        .history-date {
-            font-size: 0.875rem;
-            font-weight: 500;
+        .h-date {
+            font-size: 0.8125rem;
+            font-weight: 600;
             color: var(--text-primary);
-            text-transform: capitalize;
         }
 
-        .history-times {
+        .h-times {
             display: flex;
-            align-items: center;
-            gap: 0.875rem;
+            gap: 1rem;
         }
 
-        .history-time {
+        .h-time {
             display: flex;
             align-items: center;
-            gap: 0.35rem;
-            font-size: 0.85rem;
-            font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+            gap: 5px;
+            font-size: 0.8125rem;
             font-weight: 500;
+            color: var(--text-secondary);
+            font-family: ui-monospace, monospace;
         }
 
-        .history-time-dot {
+        .dot {
             width: 6px;
             height: 6px;
             border-radius: 50%;
-            flex-shrink: 0;
         }
 
-        .history-time-dot.in {
-            background: var(--success);
-        }
+        .dot-in { background: var(--success); }
+        .dot-out { background: var(--warning); }
 
-        .history-time-dot.out {
-            background: var(--warning);
-        }
-
-        .history-time.in {
-            color: #7d8590;
-        }
-
-        .history-time.out {
-            color: #7d8590;
-        }
-
-        .history-empty {
-            padding: 2rem 1.25rem;
-            text-align: center;
-            color: var(--text-muted);
+        /* ── ALERTS ── */
+        .alert-toast {
+            position: fixed;
+            top: 75px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 400px;
+            padding: 12px 16px;
+            border-radius: 10px;
             font-size: 0.875rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1000;
+            animation: slideDown 0.3s cubic-bezier(0, 0, 0.2, 1);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
         }
 
-        .history-empty i {
-            font-size: 2rem;
-            display: block;
-            margin-bottom: 0.5rem;
+        @keyframes slideDown {
+            from { transform: translate(-50%, -20px); opacity: 0; }
+            to { transform: translate(-50%, 0); opacity: 1; }
+        }
+
+        .alert-success { background: var(--success); color: white; }
+        .alert-error { background: var(--danger); color: white; }
+
+        @media (max-width: 480px) {
+            .clock-time { font-size: 3.5rem; }
         }
     </style>
 </head>
 
 <body>
 
-    <!-- TOP BAR -->
-    <div class="top-bar">
-        <span class="company-name">CARSIL Servicios</span>
+    <header class="header">
+        <div class="logo-area">
+            <div class="logo-text">CARSIL <span style="color:var(--primary); opacity:0.8;">ASISTENCIA</span></div>
+        </div>
         <a href="/logout" class="logout-btn">
-            <i class="bi bi-box-arrow-left"></i>
-            Salir
+            <i class="bi bi-door-open"></i> Salir
         </a>
+    </header>
+
+    <div class="container">
+        
+        <!-- ALERTAS -->
+        <% if (messages.success && messages.success.length > 0) { %>
+            <div class="alert-toast alert-success">
+                <i class="bi bi-check-circle-fill"></i> <%= messages.success[0] %>
+            </div>
+        <% } %>
+        <% if (messages.error && messages.error.length > 0) { %>
+            <div class="alert-toast alert-error">
+                <i class="bi bi-exclamation-triangle-fill"></i> <%= messages.error[0] %>
+            </div>
+        <% } %>
+
+        <!-- CLOCK -->
+        <div class="clock-card">
+            <div class="clock-time" id="horaDisplay">00:00</div>
+            <div class="clock-date" id="fechaDisplay">Cargando...</div>
+        </div>
+
+        <!-- PROFILE -->
+        <div class="profile-section">
+            <div class="avatar">
+                <i class="bi bi-person-badge"></i>
+            </div>
+            <div class="profile-info">
+                <h1><%= empleado.NombreCompleto %></h1>
+                <p><%= empleado.Cargo || 'Personal' %> • <%= empleado.Area || 'CARSIL' %></p>
+            </div>
+        </div>
+
+        <% if (esDomingo) { %>
+            <div class="punch-btn" style="border-style: dashed; background: transparent; cursor: default; opactiy: 0.7;">
+                <div class="punch-content">
+                    <div class="punch-icon" style="background: var(--border-light); color: var(--text-muted);">
+                        <i class="bi bi-calendar-x"></i>
+                    </div>
+                    <div class="punch-info">
+                        <span class="punch-title">DOMINGO - DESCANSO</span>
+                        <span class="punch-desc">No se registran actividades hoy.</span>
+                    </div>
+                </div>
+            </div>
+        <% } else { %>
+            
+            <!-- SUMMARY PILLS -->
+            <div class="summary-row">
+                <div class="summary-pill">
+                    <span class="pill-label">Entrada</span>
+                    <span class="pill-value <%= registroHoy && registroHoy.HoraEntrada ? '' : 'empty' %>">
+                        <%= registroHoy && registroHoy.HoraEntrada ? registroHoy.HoraEntrada.slice(0,5) : '--:--' %>
+                    </span>
+                </div>
+                <div class="summary-pill">
+                    <span class="pill-label">Salida</span>
+                    <span class="pill-value <%= registroHoy && registroHoy.HoraSalida ? '' : 'empty' %>">
+                        <%= registroHoy && registroHoy.HoraSalida ? registroHoy.HoraSalida.slice(0,5) : '--:--' %>
+                    </span>
+                </div>
+            </div>
+
+            <!-- PUNCH GRID -->
+            <div class="punch-grid">
+                <form action="/asistencia/marcar-entrada" method="POST" style="margin:0">
+                    <button type="submit" class="punch-btn btn-in" <%= registroHoy ? 'disabled' : '' %>>
+                        <div class="punch-content">
+                            <div class="punch-icon">
+                                <i class="bi bi-box-arrow-in-right"></i>
+                            </div>
+                            <div class="punch-info">
+                                <span class="punch-title">Marcar Entrada</span>
+                                <span class="punch-desc"><%= registroHoy ? 'Marcado Correctamente' : 'Inicia tu jornada' %></span>
+                            </div>
+                        </div>
+                        <div class="punch-time">
+                            <%= registroHoy && registroHoy.HoraEntrada ? registroHoy.HoraEntrada.slice(0,5) : '' %>
+                        </div>
+                    </button>
+                </form>
+
+                <form action="/asistencia/marcar-salida" method="POST" style="margin:0">
+                    <button type="submit" class="punch-btn btn-out" <%= !registroHoy || registroHoy.HoraSalida ? 'disabled' : '' %>>
+                        <div class="punch-content">
+                            <div class="punch-icon">
+                                <i class="bi bi-box-arrow-right"></i>
+                            </div>
+                            <div class="punch-info">
+                                <span class="punch-title">Marcar Salida</span>
+                                <span class="punch-desc"><%= !registroHoy ? 'Primero marca entrada' : (registroHoy.HoraSalida ? 'Jornada finalizada' : 'Termina tu jornada') %></span>
+                            </div>
+                        </div>
+                        <div class="punch-time">
+                            <%= registroHoy && registroHoy.HoraSalida ? registroHoy.HoraSalida.slice(0,5) : '' %>
+                        </div>
+                    </button>
+                </form>
+            </div>
+
+        <% } %>
+
+        <!-- HISTORY -->
+        <div class="history-card">
+            <div class="history-header">
+                <i class="bi bi-clock-history"></i>
+                <span>Últimos días</span>
+            </div>
+            <% if (historialReciente && historialReciente.length > 0) { %>
+                <% historialReciente.slice(0, 5).forEach(registro => { 
+                    const fecha = new Date(registro.Fecha);
+                    const options = { weekday: 'short', day: '2-digit', month: 'short' };
+                    const fechaStr = fecha.toLocaleDateString('es-PE', options);
+                %>
+                    <div class="history-item">
+                        <span class="h-date"><%= fechaStr %></span>
+                        <div class="h-times">
+                            <div class="h-time">
+                                <span class="dot dot-in"></span>
+                                <%= registro.HoraEntrada ? registro.HoraEntrada.slice(0,5) : '--:--' %>
+                            </div>
+                            <div class="h-time">
+                                <span class="dot dot-out"></span>
+                                <%= registro.HoraSalida ? registro.HoraSalida.slice(0,5) : '--:--' %>
+                            </div>
+                        </div>
+                    </div>
+                <% }); %>
+            <% } else { %>
+                <div style="padding: 1.5rem; text-align: center; color: var(--text-muted); font-size: 0.8125rem;">
+                    Sin registros recientes
+                </div>
+            <% } %>
+        </div>
+
     </div>
 
-    <!-- MAIN SCROLL AREA -->
-    <div class="scroll-area">
-
-        <!-- ALERTS -->
-        <% if (messages.success && messages.success.length> 0) { %>
-            <div class="alert-banner success">
-                <i class="bi bi-check-circle-fill alert-icon"></i>
-                <span>
-                    <%= messages.success[0] %>
-                </span>
-            </div>
-            <% } %>
-
-                <% if (messages.error && messages.error.length> 0) { %>
-                    <div class="alert-banner error">
-                        <i class="bi bi-exclamation-circle-fill alert-icon"></i>
-                        <span>
-                            <%= messages.error[0] %>
-                        </span>
-                    </div>
-                    <% } %>
-
-                        <!-- PROFILE CARD -->
-                        <div class="profile-card">
-                            <div class="employee-avatar">
-                                <i class="bi bi-person-badge"></i>
-                            </div>
-                            <div class="employee-name">
-                                <%= empleado.NombreCompleto %>
-                            </div>
-                            <div class="employee-role">
-                                <%= empleado.Cargo || 'Empleado' %><span class="role-dot"></span>
-                                    <%= empleado.Area || 'Sin Área' %>
-                            </div>
-                        </div>
-
-                        <!-- CLOCK -->
-                        <div class="clock-section">
-                            <div class="clock-time" id="horaDisplay">
-                                <span id="horaH">00</span><span class="clock-separator">:</span><span
-                                    id="horaM">00</span>
-                            </div>
-                            <div class="clock-date" id="fechaDisplay">Cargando...</div>
-                        </div>
-
-                        <!-- ESTADO DOMINICAL -->
-                        <% if (esDomingo) { %>
-                            <div class="sunday-alert">
-                                <i class="bi bi-calendar-x sunday-alert-icon"></i>
-                                <div>
-                                    <strong>Día de descanso</strong><br>
-                                    No se registra asistencia los domingos.
-                                </div>
-                            </div>
-                            <% } else { %>
-
-                                <!-- STATUS SUMMARY -->
-                                <div class="status-summary">
-                                    <div class="status-pill">
-                                        <div class="status-pill-label"><i class="bi bi-box-arrow-in-right"></i> Entrada
-                                        </div>
-                                        <div
-                                            class="status-pill-value <%= registroHoy && registroHoy.HoraEntrada ? 'in' : 'empty' %>">
-                                            <%= registroHoy && registroHoy.HoraEntrada ?
-                                                registroHoy.HoraEntrada.slice(0,5) : '--:--' %>
-                                        </div>
-                                    </div>
-                                    <div class="status-pill">
-                                        <div class="status-pill-label"><i class="bi bi-box-arrow-right"></i> Salida
-                                        </div>
-                                        <div
-                                            class="status-pill-value <%= registroHoy && registroHoy.HoraSalida ? 'out' : 'empty' %>">
-                                            <%= registroHoy && registroHoy.HoraSalida ?
-                                                registroHoy.HoraSalida.slice(0,5) : '--:--' %>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- PUNCH BUTTONS -->
-                                <div class="punch-buttons">
-                                    <form action="/asistencia/marcar-entrada" method="POST" style="margin:0">
-                                        <button type="submit" class="btn-punch btn-entrada" <%=registroHoy ? 'disabled'
-                                            : '' %>>
-                                            <div class="btn-punch-left">
-                                                <div class="btn-punch-icon">
-                                                    <i class="bi bi-box-arrow-in-right"></i>
-                                                </div>
-                                                <div class="btn-punch-text">
-                                                    <div class="btn-punch-label">MARCAR ENTRADA</div>
-                                                    <div class="btn-punch-sublabel">
-                                                        <%= registroHoy && registroHoy.HoraEntrada ? 'Registrada a las '
-                                                            + registroHoy.HoraEntrada.slice(0,5) : 'Toca para registrar'
-                                                            %>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="btn-punch-time">
-                                                <%= registroHoy && registroHoy.HoraEntrada ?
-                                                    registroHoy.HoraEntrada.slice(0,5) : '' %>
-                                                    <% if (!(registroHoy && registroHoy.HoraEntrada)) { %>
-                                                        <i class="bi bi-chevron-right"
-                                                            style="font-size:1rem; opacity:0.7;"></i>
-                                                        <% } %>
-                                            </div>
-                                        </button>
-                                    </form>
-
-                                    <form action="/asistencia/marcar-salida" method="POST" style="margin:0">
-                                        <button type="submit" class="btn-punch btn-salida" <%=!registroHoy ||
-                                            registroHoy.HoraSalida ? 'disabled' : '' %>>
-                                            <div class="btn-punch-left">
-                                                <div class="btn-punch-icon">
-                                                    <i class="bi bi-box-arrow-right"></i>
-                                                </div>
-                                                <div class="btn-punch-text">
-                                                    <div class="btn-punch-label">MARCAR SALIDA</div>
-                                                    <div class="btn-punch-sublabel">
-                                                        <%= registroHoy && registroHoy.HoraSalida ? 'Registrada a las '
-                                                            + registroHoy.HoraSalida.slice(0,5) : (!registroHoy
-                                                            ? 'Primero registra tu entrada' : 'Toca para registrar' ) %>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="btn-punch-time">
-                                                <%= registroHoy && registroHoy.HoraSalida ?
-                                                    registroHoy.HoraSalida.slice(0,5) : '' %>
-                                                    <% if (!(registroHoy && registroHoy.HoraSalida) && registroHoy) { %>
-                                                        <i class="bi bi-chevron-right"
-                                                            style="font-size:1rem; opacity:0.7;"></i>
-                                                        <% } %>
-                                            </div>
-                                        </button>
-                                    </form>
-                                </div>
-
-                                <% } %>
-
-                                    <!-- HISTORIAL RECIENTE -->
-                                    <div class="history-section">
-                                        <div class="history-header">
-                                            <i class="bi bi-journal-check"
-                                                style="color: var(--text-muted); font-size:0.875rem;"></i>
-                                            <span class="history-title">Historial Reciente</span>
-                                        </div>
-
-                                        <% if (historialReciente && historialReciente.length> 0) { %>
-                                            <% historialReciente.slice(0, 7).forEach(registro=> {
-                                                const fecha = new Date(registro.Fecha);
-                                                const fechaFormat = fecha.toLocaleDateString('es-PE', { weekday:
-                                                'short', day: '2-digit', month: 'short' });
-                                                %>
-                                                <div class="history-item">
-                                                    <span class="history-date">
-                                                        <%= fechaFormat %>
-                                                    </span>
-                                                    <div class="history-times">
-                                                        <span class="history-time in">
-                                                            <span class="history-time-dot in"></span>
-                                                            <%= registro.HoraEntrada ? registro.HoraEntrada.slice(0,5)
-                                                                : '--:--' %>
-                                                        </span>
-                                                        <span class="history-time out">
-                                                            <span class="history-time-dot out"></span>
-                                                            <%= registro.HoraSalida ? registro.HoraSalida.slice(0,5)
-                                                                : '--:--' %>
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                                <% }); %>
-                                                    <% } else { %>
-                                                        <div class="history-empty">
-                                                            <i class="bi bi-inbox"></i>
-                                                            No hay registros recientes
-                                                        </div>
-                                                        <% } %>
-                                    </div>
-
-    </div><!-- end scroll-area -->
-
     <script>
-        function actualizarReloj() {
-            const ahora = new Date();
-
-            const dias = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
-            const meses = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
-
-            document.getElementById('fechaDisplay').textContent =
-                dias[ahora.getDay()] + ', ' + ahora.getDate() + ' de ' + meses[ahora.getMonth()];
-
-            const hH = document.getElementById('horaH');
-            const hM = document.getElementById('horaM');
-            if (hH) hH.textContent = String(ahora.getHours()).padStart(2, '0');
-            if (hM) hM.textContent = String(ahora.getMinutes()).padStart(2, '0');
+        function updateClock() {
+            const now = new Date();
+            const h = String(now.getHours()).padStart(2, '0');
+            const m = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('horaDisplay').textContent = `${h}:${m}`;
+            
+            const options = { weekday: 'long', day: 'numeric', month: 'long' };
+            document.getElementById('fechaDisplay').textContent = now.toLocaleDateString('es-PE', options);
         }
-
-        actualizarReloj();
-        setInterval(actualizarReloj, 1000);
+        
+        updateClock();
+        setInterval(updateClock, 1000);
 
         // Auto-dismiss alerts
         setTimeout(() => {
-            document.querySelectorAll('.alert-banner').forEach(el => {
-                el.style.transition = 'opacity 0.5s ease, max-height 0.5s ease, margin 0.5s ease';
-                el.style.opacity = '0';
-                el.style.maxHeight = '0';
-                el.style.overflow = 'hidden';
-                el.style.marginBottom = '0';
+            const alerts = document.querySelectorAll('.alert-toast');
+            alerts.forEach(a => {
+                a.style.transition = 'all 0.5s';
+                a.style.opacity = '0';
+                a.style.transform = 'translate(-50%, -20px)';
+                setTimeout(() => a.remove(), 500);
             });
-        }, 4000);
-
-        // Keep-alive: ping al servidor cada 5 minutos para mantener la sesión activa
-        // Necesario para que empleados puedan marcar salida después de una jornada larga
-        setInterval(() => {
-            fetch(window.location.href, { method: 'GET', credentials: 'same-origin' })
-                .catch(() => {}); // Silenciar errores de red
-        }, 5 * 60 * 1000); // cada 5 minutos
+        }, 3000);
     </script>
-
 </body>
 
 </html>

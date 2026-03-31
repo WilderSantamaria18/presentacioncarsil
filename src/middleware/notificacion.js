@@ -85,6 +85,12 @@ function notificacionMiddleware(modulo) {
             return next();
         }
 
+        // Evitar doble envoltorio si se aplican múltiples middlewares de notificación
+        if (res._notificacionWrapped) {
+            return next();
+        }
+        res._notificacionWrapped = true;
+
         // Guardar el redirect original
         const originalRedirect = res.redirect.bind(res);
         const u = req.session && req.session.usuario ? req.session.usuario : null;

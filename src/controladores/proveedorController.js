@@ -1,4 +1,5 @@
 const Proveedor = require('../modelos/Proveedor');
+const { log } = require('../middleware/auditoria');
 
 // Listar todos los proveedores
 exports.list = async (req, res) => {
@@ -57,6 +58,7 @@ exports.create = async (req, res) => {
         };
         
         await Proveedor.create(proveedorData);
+        await log(req, 'PROVEEDORES', 'CREAR', `Registro nuevo proveedor: ${RazonSocial} (RUC: ${RUC})`);
         req.flash('success', 'Proveedor registrado correctamente');
         res.redirect('/proveedores');
     } catch (error) {
@@ -116,6 +118,7 @@ exports.update = async (req, res) => {
         if (affectedRows === 0) {
             req.flash('error', 'No se pudo actualizar el proveedor');
         } else {
+            await log(req, 'PROVEEDORES', 'ACTUALIZAR', `Actualizo proveedor ID ${id}: ${RazonSocial}`);
             req.flash('success', 'Proveedor actualizado correctamente');
         }
         res.redirect('/proveedores');
@@ -131,8 +134,9 @@ exports.delete = async (req, res) => {
     try {
         const affectedRows = await Proveedor.delete(req.params.id);
         if (affectedRows === 0) {
-            req.flash('error', 'No se pudo eliminar el proveedor');
+            req.flash('error', 'No se pudo eliminar the proveedor');
         } else {
+            await log(req, 'PROVEEDORES', 'ELIMINAR', `Elimino proveedor ID ${req.params.id}`);
             req.flash('success', 'Proveedor eliminado correctamente');
         }
         res.redirect('/proveedores');
@@ -159,6 +163,7 @@ exports.cambiarEstado = async (req, res) => {
         if (affectedRows === 0) {
             req.flash('error', 'No se pudo cambiar el estado del proveedor');
         } else {
+            await log(req, 'PROVEEDORES', 'CAMBIO_ESTADO', `Cambio estado de proveedor ID ${id} a ${estado === '1' ? 'Activo' : 'Inactivo'}`);
             req.flash('success', `Proveedor ${estado === '1' ? 'activado' : 'desactivado'} correctamente`);
         }
         res.redirect('/proveedores');

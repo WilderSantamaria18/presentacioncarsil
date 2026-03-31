@@ -798,23 +798,29 @@
                             <div class="table-header-actions">
                                 <div class="table-search">
                                     <i class="bi bi-search"></i>
-                                    <input type="text" placeholder="Buscar" id="tableSearchInput">
+                                    <input type="text" placeholder="Buscar por código o cliente..." id="tableSearchInput">
                                 </div>
-                                <button class="sort-btn">
+                                <div class="table-search" style="width: auto; padding-right: 8px;">
                                     <i class="bi bi-filter"></i>
-                                    Ordenar
-                                    <i class="bi bi-chevron-down" style="font-size:0.625rem"></i>
-                                </button>
+                                    <select id="tableStatusFilter" style="border:none; background:transparent; font-size:0.75rem; outline:none; color:var(--text-secondary); cursor:pointer; font-family: inherit;">
+                                        <option value="">Todos los estados</option>
+                                        <option value="PENDIENTE">Pendientes</option>
+                                        <option value="APROBADA">Aprobadas</option>
+                                        <option value="VENDIDA">Vendidas</option>
+                                        <option value="VENCIDA">Vencidas</option>
+                                        <option value="ANULADA">Anuladas</option>
+                                    </select>
+                                </div>
                             </div>
                         </div>
                         <table class="dash-table" id="proformasTable">
                             <thead>
                                 <tr>
-                                    <th>Codigo</th>
-                                    <th>Fecha</th>
-                                    <th>Cliente</th>
-                                    <th>Estado</th>
-                                    <th>Total</th>
+                                    <th style="cursor:pointer;" onclick="sortTable(0)">Codigo <i class="bi bi-hash small text-muted"></i></th>
+                                    <th style="cursor:pointer;" onclick="sortTable(1)">Fecha <i class="bi bi-calendar-event small text-muted"></i></th>
+                                    <th style="cursor:pointer;" onclick="sortTable(2)">Cliente <i class="bi bi-person small text-muted"></i></th>
+                                    <th style="cursor:pointer;" onclick="sortTable(3)">Estado <i class="bi bi-info-circle small text-muted"></i></th>
+                                    <th style="cursor:pointer;" onclick="sortTable(4)">Total <i class="bi bi-currency-dollar small text-muted"></i></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -855,7 +861,7 @@
                                         </tr>
                                         <% }); %>
                                             <% } else { %>
-                                                <tr>
+                                                <tr class="no-data-row">
                                                     <td colspan="5"
                                                         style="text-align: center; color: var(--text-muted); padding: 24px;">
                                                         No hay proformas registradas</td>
@@ -1133,16 +1139,110 @@
                 }
             });
 
-            // Table search
-            const searchInput = document.getElementById('tableSearchInput');
-            if (searchInput) {
-                searchInput.addEventListener('input', function () {
-                    const val = this.value.toLowerCase();
-                    document.querySelectorAll('#proformasTable tbody tr').forEach(row => {
-                        row.style.display = row.textContent.toLowerCase().includes(val) ? '' : 'none';
-                    });
+            // ========================================
+            // DASHBOARD TABLE FILTERS & SEARCH
+            // ========================================
+            const tableSearchInput = document.getElementById('tableSearchInput');
+            const tableStatusFilter = document.getElementById('tableStatusFilter');
+            const proformasTable = document.getElementById('proformasTable');
+
+            function applyTableFilters() {
+                if (!proformasTable) return;
+                
+                const searchTerm = tableSearchInput.value.toLowerCase();
+                const statusFilter = tableStatusFilter.value.toUpperCase();
+                const rows = proformasTable.querySelectorAll('tbody tr:not(.no-data-row)');
+                let visibleCount = 0;
+
+                rows.forEach(row => {
+                    const text = row.innerText.toLowerCase();
+                    const status = row.querySelector('.table-badge') ? row.querySelector('.table-badge').innerText.toUpperCase() : '';
+                    
+                    const matchesSearch = text.includes(searchTerm);
+                    const matchesStatus = statusFilter === '' || status === statusFilter;
+
+                    if (matchesSearch && matchesStatus) {
+                        row.style.display = '';
+                        visibleCount++;
+                    } else {
+                        row.style.display = 'none';
+                    }
                 });
+
+                // Handle no results message
+                let emptyRow = proformasTable.querySelector('.no-results-row');
+                if (visibleCount === 0) {
+                    if (!emptyRow) {
+                        const tbody = proformasTable.querySelector('tbody');
+                        emptyRow = document.createElement('tr');
+                        emptyRow.className = 'no-results-row';
+                        emptyRow.innerHTML = `<td colspan="5" style="text-align: center; color: var(--text-muted); padding: 24px;">No se encontraron resultados para los filtros aplicados</td>`;
+                        tbody.appendChild(emptyRow);
+                    } else {
+                        emptyRow.style.display = '';
+                    }
+                } else if (emptyRow) {
+                    emptyRow.style.display = 'none';
+                }
             }
+
+            if (tableSearchInput) tableSearchInput.addEventListener('input', applyTableFilters);
+            if (tableStatusFilter) tableStatusFilter.addEventListener('change', applyTableFilters);
+
+            // Column Sorting Logic
+            window.sortTable = function(n) {
+                const table = document.getElementById("proformasTable");
+                if (!table) return;
+                
+                let rows, switching, i, x, y, shouldSwitch, dir, switchcount = 0;
+                switching = true;
+                dir = "asc";
+                
+                while (switching) {
+                    switching = false;
+                    rows = table.rows;
+                    for (i = 1; i < (rows.length - 1); i++) {
+                        // Skip if it's the empty results row
+                        if (rows[i].classList.contains('no-results-row') || rows[i].classList.contains('no-data-row')) continue;
+                        
+                        shouldSwitch = false;
+                        x = rows[i].getElementsByTagName("TD")[n];
+                        y = rows[i + 1].getElementsByTagName("TD")[n];
+                        
+                        if (!x || !y) continue;
+
+                        let xVal = x.innerText.toLowerCase().trim();
+                        let yVal = y.innerText.toLowerCase().trim();
+
+                        // Date sorting specialized logic
+                        if (n === 1) { // Fecha
+                            xVal = new Date(xVal).getTime() || 0;
+                            yVal = new Date(yVal).getTime() || 0;
+                        } 
+                        // Price sorting specialized logic
+                        else if (n === 4) { // Total
+                            xVal = parseFloat(xVal.replace(/[^\d.]/g, '')) || 0;
+                            yVal = parseFloat(yVal.replace(/[^\d.]/g, '')) || 0;
+                        }
+
+                        if (dir === "asc") {
+                            if (xVal > yVal) { shouldSwitch = true; break; }
+                        } else if (dir === "desc") {
+                            if (xVal < yVal) { shouldSwitch = true; break; }
+                        }
+                    }
+                    if (shouldSwitch) {
+                        rows[i].parentNode.insertBefore(rows[i + 1], rows[i]);
+                        switching = true;
+                        switchcount++;
+                    } else {
+                        if (switchcount === 0 && dir === "asc") {
+                            dir = "desc";
+                            switching = true;
+                        }
+                    }
+                }
+            };
 
             // ========================================
             // NOTIFICATIONS SYSTEM

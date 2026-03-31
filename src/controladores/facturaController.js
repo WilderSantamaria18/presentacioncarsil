@@ -135,12 +135,23 @@ class FacturaController {
 
             const idFactura = await this.facturaModel.crear(datosFactura, detallesFactura);
 
-            await log(req, 'FACTURAS', 'CREAR', `Creo la factura ID ${idFactura} para cliente ID ${datosFactura.IdCliente} por S/ ${totalFinal.toFixed(2)}`);
+            // Trazabilidad: Si viene de una proforma, actualizar su estado a VENDIDA
+            if (IdProforma) {
+                try {
+                    await Proforma.cambiarEstado(IdProforma, 'VENDIDA');
+                    await log(req, 'PROFORMAS', 'CAMBIO_ESTADO', `Proforma ID ${IdProforma} marcada como VENDIDA por generación de Factura ID ${idFactura}`);
+                } catch (profErr) {
+                    console.error('Error al actualizar estado de proforma:', profErr);
+                    // No bloqueamos el flujo principal si falla la actualización de proforma
+                }
+            }
+
+            await log(req, 'FACTURAS', 'CREAR', `Creo la factura ID ${idFactura} ${IdProforma ? '(Desde Proforma ID ' + IdProforma + ')' : ''} por S/ ${totalFinal.toFixed(2)}`);
 
             if (req.headers['content-type'] && req.headers['content-type'].includes('application/json')) {
                 res.json({
                     success: true,
-                    message: 'Factura creada exitosamente',
+                    message: 'Factura creada exitosamente' + (IdProforma ? ' y proforma actualizada' : ''),
                     idFactura: idFactura
                 });
             } else {

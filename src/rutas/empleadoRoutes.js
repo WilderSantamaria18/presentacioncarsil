@@ -8,24 +8,24 @@ const { verificarAutenticacion, verificarRol } = require('../middleware/auth');
 router.use(verificarAutenticacion, verificarRol(1, 3));
 
 // Listar empleados
-router.get('/empleados', empleadoController.list);
+router.get('/', empleadoController.list);
 
 // Mostrar formulario para crear empleado
-router.get('/empleados/create', empleadoController.createForm);
+router.get('/create', empleadoController.createForm);
 
 // Crear empleado
-router.post('/empleados', empleadoController.create);
+router.post('/', empleadoController.create);
 
 // Mostrar formulario para editar empleado
-router.get('/empleados/:id/edit', empleadoController.editForm);
+router.get('/:id/edit', empleadoController.editForm);
 
 // Actualizar empleado
-router.put('/empleados/:id', empleadoController.update);
+router.put('/:id', empleadoController.update);
 
 // Eliminar empleado
-router.post('/empleados/:id/delete', empleadoController.delete);
+router.post('/:id/delete', empleadoController.delete);
 
 // Activar empleado
-router.post('/empleados/:id/activar', empleadoController.activar);
+router.post('/:id/activar', empleadoController.activar);
 
 module.exports = router;
