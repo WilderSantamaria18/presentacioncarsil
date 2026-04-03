@@ -8,8 +8,11 @@ const FileStore = require('session-file-store')(session);
 const flash = require('connect-flash');
 
 const methodOverride = require('./src/middleware/methodOverride');
+const cookieParser = require('cookie-parser');
 const { notificacionMiddleware } = require('./src/middleware/notificacion');
 const app = express();
+
+app.use(cookieParser());
 
 // ── Limpiar sesiones al iniciar el servidor ──────────────────
 // Cada vez que el servidor arranca se invalidan todas las sesiones activas.

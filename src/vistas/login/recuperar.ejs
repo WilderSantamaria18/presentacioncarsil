@@ -38,17 +38,47 @@
         body {
             min-height: 100vh;
             font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            background-color: var(--gray-200);
-            background-image:
-                radial-gradient(ellipse at 0% 0%, rgba(59, 73, 223, 0.12) 0px, transparent 50%),
-                radial-gradient(ellipse at 100% 0%, rgba(139, 92, 246, 0.10) 0px, transparent 50%),
-                radial-gradient(ellipse at 100% 100%, rgba(16, 185, 129, 0.08) 0px, transparent 50%),
-                radial-gradient(ellipse at 0% 100%, rgba(245, 158, 11, 0.08) 0px, transparent 50%);
-            background-attachment: fixed;
+            background-color: #0f172a;
             display: flex;
             align-items: center;
             justify-content: center;
             overflow: hidden;
+            position: relative;
+        }
+
+        /* Video Background */
+        .video-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .video-background iframe {
+            width: 100vw;
+            height: 56.25vw; /* 16:9 Aspect Ratio */
+            min-height: 100vh;
+            min-width: 177.77vh; /* 16:9 Aspect Ratio */
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .video-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: rgba(15, 23, 42, 0.3); /* Capa más clara para ver mejor el video */
+            backdrop-filter: blur(8px); /* Blur equilibrado */
+            -webkit-backdrop-filter: blur(8px);
         }
 
         /* ===================== MAIN CARD ===================== */
@@ -60,7 +90,9 @@
             border-radius: 24px;
             overflow: hidden;
             box-shadow: 0 32px 80px rgba(15, 23, 42, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.08);
-            background: var(--white);
+            background: rgba(255, 255, 255, 0.98); /* Casi sólido */
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
         }
 
         /* ===================== LEFT PANEL ===================== */
@@ -69,7 +101,8 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            background: var(--white);
+            background: transparent;
+            position: relative;
         }
 
         .brand {
@@ -696,6 +729,16 @@
 </head>
 
 <body>
+
+    <!-- Video Background Container -->
+    <div class="video-background">
+        <iframe 
+            src="https://www.youtube.com/embed/zmE1DW_kaH0?autoplay=1&mute=1&controls=0&loop=1&playlist=zmE1DW_kaH0&rel=0&showinfo=0&modestbranding=1&iv_load_policy=3&disablekb=1" 
+            frameborder="0" 
+            allow="autoplay; encrypted-media">
+        </iframe>
+    </div>
+    <div class="video-overlay"></div>
 
     <div class="login-card">
 

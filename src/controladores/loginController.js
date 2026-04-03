@@ -6,11 +6,12 @@ exports.mostrarLogin = (req, res) => {
     if (req.session && req.session.usuario) {
         return res.redirect('/menu/principal');
     }
-    res.render('login/login', { error: null });
+    const rememberEmail = req.cookies.rememberEmail || '';
+    res.render('login/login', { error: null, rememberEmail });
 };
 
 exports.procesarLogin = async (req, res) => {
-    const { correo, clave } = req.body;
+    const { correo, clave, rememberMe } = req.body;
     try {
         const usuario = await Usuario.autenticar(correo, clave);
         if (usuario) {
@@ -32,6 +33,17 @@ exports.procesarLogin = async (req, res) => {
                     // Registrar log DESPUES de que la sesion esta establecida para que no salga 'Anonimo'
                     await log(req, 'AUTH', 'LOGIN', `Inicio de sesion exitoso: ${correo}`);
 
+                    // Manejar cookie de "Recordarme"
+                    if (rememberMe) {
+                        res.cookie('rememberEmail', correo, { 
+                            maxAge: 30 * 24 * 60 * 60 * 1000, 
+                            httpOnly: true,
+                            secure: process.env.NODE_ENV === 'production'
+                        });
+                    } else {
+                        res.clearCookie('rememberEmail');
+                    }
+
                     if (usuario.IdRol === 2) {
                         return res.redirect('/asistencia/marcar');
                     } else {
@@ -40,12 +52,14 @@ exports.procesarLogin = async (req, res) => {
                 });
             });
         } else {
+            const rememberEmail = req.cookies.rememberEmail || '';
             await log(req, 'AUTH', 'LOGIN_FALLIDO', `Intento de acceso fallido: ${correo}`);
-            res.render('login/login', { error: 'Correo o contrasena incorrectos.' });
+            res.render('login/login', { error: 'Correo o contrasena incorrectos.', rememberEmail });
         }
     } catch (error) {
         console.error('Error en el login:', error);
-        res.render('login/login', { error: 'Error interno del servidor.' });
+        const rememberEmail = req.cookies.rememberEmail || '';
+        res.render('login/login', { error: 'Error interno del servidor.', rememberEmail });
     }
 };
 
