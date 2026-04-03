@@ -476,7 +476,7 @@
         }
 
         #reportContent.exporting .rp-chart-container {
-            height: 350px !important; /* Más alto para evitar que se vea aplastado */
+            height: 350px !important; 
         }
 
         #reportContent.exporting .kpi-row {
@@ -517,7 +517,7 @@
                 <div class="report-page" id="reportContent">
                     <!-- Cabecera solo para Exportación -->
                     <div class="export-only">
-                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #3B49DF; padding-bottom: 20px; margin-bottom: 30px;">
                             <div>
                                 <h2 style="color: #3B49DF; margin: 0; font-size: 24px;"><%= empresa.Nombre || 'CARSIL Equipos y Servicios SAC' %></h2>
                                 <p style="margin: 5px 0; color: #64748b; font-size: 14px;">RUC: <%= empresa.RUC %></p>
@@ -525,7 +525,7 @@
                             </div>
                             <div style="text-align: right;">
                                 <h3 style="margin: 0; color: #1e293b;">REPORTE ANALÍTICO DE NEGOCIO</h3>
-                                <p style="margin: 5px 0; color: #64748b; font-size: 12px;">Fecha de Generación: <%= new Date().toLocaleString() %></p>
+                                <p style="margin: 5px 0; color: #64748b; font-size: 12px;">Generado: <%= new Date().toLocaleString() %></p>
                                 <p style="margin: 0; color: #3B49DF; font-weight: bold; font-size: 12px;">Periodo: <span id="pdfPeriodoLabel">Todo</span></p>
                             </div>
                         </div>
@@ -556,62 +556,46 @@
 
                     <!-- KPI Cards -->
                     <div class="kpi-row">
-                        <!-- Big KPI: Total Ingresos -->
                         <div class="kpi-card featured">
-                            <div class="kpi-label">Ingresos totales en proformas</div>
+                            <div class="kpi-label">Ingresos totales</div>
                             <div class="kpi-value" id="kpiTotalIngresos">S/ 0</div>
-                            <div class="kpi-sub">
-                                <span class="trend-up" id="kpiIngresosTrend"></span>
-                                Total acumulado
-                            </div>
+                            <div class="kpi-sub"><span class="trend-up" id="kpiIngresosTrend"></span> Acumulado</div>
                         </div>
-                        <!-- Total Proformas -->
                         <div class="kpi-card">
                             <div class="kpi-label">Total Proformas</div>
                             <div class="kpi-value" id="kpiTotalProformas">0</div>
-                            <div class="kpi-sub">
-                                <span id="kpiProformasPendientes">0</span> pendientes
-                            </div>
+                            <div class="kpi-sub"><span id="kpiProformasPendientes">0</span> pendientes</div>
                         </div>
-                        <!-- Total Facturas -->
                         <div class="kpi-card">
                             <div class="kpi-label">Total Facturas</div>
                             <div class="kpi-value" id="kpiTotalFacturas">0</div>
-                            <div class="kpi-sub">
-                                <span id="kpiFacturasMsg">Generadas del sistema</span>
-                            </div>
+                            <div class="kpi-sub">Ventas cerradas</div>
                         </div>
-                        <!-- Tasa Conversion -->
                         <div class="kpi-card">
                             <div class="kpi-label">Tasa de Conversion</div>
                             <div class="kpi-value" id="kpiTasaConversion">0%</div>
-                            <div class="kpi-sub">
-                                Proformas convertidas a ventas
-                            </div>
+                            <div class="kpi-sub">Éxito comercial</div>
                         </div>
                     </div>
 
                     <!-- Charts Row -->
                     <div class="charts-grid">
-                        <!-- Proformas por Mes (Bar + Line) -->
+                        <!-- Actividad Mensual -->
                         <div class="rp-chart-card">
                             <div class="rp-chart-header">
-                                <div>
-                                    <div class="rp-chart-title">Actividad Mensual</div>
-                                    <div class="rp-chart-subtitle">Proformas y facturas por mes (ultimos 12 meses)</div>
-                                </div>
+                                <div class="rp-chart-title">Actividad Mensual</div>
+                                <div class="rp-chart-subtitle">Proformas y facturas por mes (últimos 12 meses)</div>
                             </div>
                             <div class="rp-chart-container">
                                 <canvas id="chartMensual"></canvas>
                             </div>
                         </div>
-                        <!-- Proformas por Estado (Doughnut) -->
+
+                        <!-- Estados de Proformas -->
                         <div class="rp-chart-card">
                             <div class="rp-chart-header">
-                                <div>
-                                    <div class="rp-chart-title">Estados de Proformas</div>
-                                    <div class="rp-chart-subtitle">Distribucion porcentual</div>
-                                </div>
+                                <div class="rp-chart-title">Estados de Proformas</div>
+                                <div class="rp-chart-subtitle">Distribución porcentual</div>
                             </div>
                             <div class="rp-chart-container doughnut-wrapper">
                                 <canvas id="chartEstados"></canvas>
@@ -623,25 +607,22 @@
                         </div>
                     </div>
 
-                    <!-- Stats Breakdown Row -->
+                    <!-- Stats Breakdown -->
                     <div class="stats-breakdown">
-                        <!-- Cost Analysis / Top Clientes -->
                         <div class="breakdown-card">
-                            <div class="breakdown-title">Top Clientes por Proformas</div>
+                            <div class="breakdown-title">Top Clientes</div>
                             <div class="breakdown-value" id="topClientesTotal">S/ 0</div>
-                            <ul class="breakdown-list" id="topClientesList">
-                                <li><span class="bl-label">Cargando...</span></li>
-                            </ul>
+                            <ul class="breakdown-list" id="topClientesList"></ul>
                         </div>
-                        <!-- Financial Health / Resumen Facturas -->
                         <div class="breakdown-card">
-                            <div class="breakdown-title">Resumen de Facturas</div>
+                            <div class="breakdown-title">Resumen de Ventas</div>
                             <div class="breakdown-value" id="resumenFacturasTotal">S/ 0</div>
-                            <div style="height: 180px;">
+                            <div style="height: 250px;">
                                 <canvas id="chartFacturas"></canvas>
                             </div>
                         </div>
                     </div>
+
                 </div>
             </div>
     </div>
@@ -681,7 +662,6 @@
             await cargarEstados(periodo);
             await cargarTopClientes(periodo);
             await cargarFacturas(periodo);
-            await cargarCuentasPorCobrar(periodo);
         }
 
         // Event listener para cuando cambie el select
@@ -994,53 +974,6 @@
             } catch (err) { console.error('Error chartFacturas:', err); }
         }
 
-        // ===== Cuentas por Cobrar =====
-        async function cargarCuentasPorCobrar(periodo = 'todo') {
-            try {
-                const res = await fetch(`/reportes/api/cuentas-por-cobrar?periodo=${periodo}`);
-                const json = await res.json();
-                if (!json.success) return;
-
-                const { resumen, facturas } = json.data;
-                const fmt = (v) => 'S/ ' + Number(v || 0).toLocaleString('es-PE', { minimumFractionDigits: 2 });
-
-                // KPIs
-                document.getElementById('cxcMontoTotal').textContent = fmt(resumen.montoTotal);
-                document.getElementById('cxcTotalFacturas').textContent = resumen.totalFacturas || 0;
-                document.getElementById('cxcMontoVencido').textContent = fmt(resumen.montoVencido);
-                document.getElementById('cxcTotalVencidas').textContent = resumen.totalVencidas || 0;
-                document.getElementById('cxcMontoPendiente').textContent = fmt(resumen.montoPendiente);
-                document.getElementById('cxcTotalPendientes').textContent = resumen.totalPendientes || 0;
-                document.getElementById('cxcTotalClientes').textContent = (json.data.porCliente || []).length;
-
-                // Table
-                const tbody = document.getElementById('cxcTablaBody');
-                if (!facturas || facturas.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="6" style="padding:24px;text-align:center;color:var(--text-secondary,#64748b);"><i class="bi bi-check-circle" style="font-size:1.2rem;color:#10b981;margin-right:6px;"></i>No hay facturas pendientes de cobro</td></tr>';
-                    return;
-                }
-
-                tbody.innerHTML = facturas.map(f => {
-                    const esVencida = f.diasVencido > 0;
-                    const badgeColor = esVencida ? 'background:#fef2f2;color:#dc2626;' : 'background:#fffbeb;color:#d97706;';
-                    const badgeText = esVencida ? 'Vencida (' + f.diasVencido + 'd)' : 'Pendiente';
-                    const fechaEmision = f.FechaEmision ? new Date(f.FechaEmision).toLocaleDateString('es-PE') : '-';
-                    const fechaVenc = f.FechaVencimiento ? new Date(f.FechaVencimiento).toLocaleDateString('es-PE') : '-';
-
-                    return '<tr style="border-bottom:1px solid var(--border,#e2e8f0);">' +
-                        '<td style="padding:10px 14px;font-weight:600;color:var(--text-primary,#0f172a);">' + (f.Codigo || '-') + '</td>' +
-                        '<td style="padding:10px 14px;color:var(--text-primary,#0f172a);">' + (f.RazonSocial || '-') + '</td>' +
-                        '<td style="padding:10px 14px;color:var(--text-secondary,#64748b);">' + fechaEmision + '</td>' +
-                        '<td style="padding:10px 14px;color:' + (esVencida ? '#dc2626' : 'var(--text-secondary,#64748b)') + ';font-weight:' + (esVencida ? '600' : '400') + ';">' + fechaVenc + '</td>' +
-                        '<td style="padding:10px 14px;text-align:right;font-weight:600;color:var(--text-primary,#0f172a);">' + fmt(f.Total) + '</td>' +
-                        '<td style="padding:10px 14px;text-align:center;"><span style="display:inline-block;padding:3px 10px;border-radius:9999px;font-size:0.7rem;font-weight:600;' + badgeColor + '">' + badgeText + '</span></td>' +
-                        '</tr>';
-                }).join('');
-            } catch (err) {
-                console.error('Error cuentasPorCobrar:', err);
-                document.getElementById('cxcTablaBody').innerHTML = '<tr><td colspan="6" style="padding:24px;text-align:center;color:#dc2626;">Error al cargar datos</td></tr>';
-            }
-        }
 
 
         // ===== Exportación a PDF (HTML2PDF.js) =====
