@@ -685,14 +685,16 @@
                 document.getElementById('kpiFacturasMsg').textContent =
                     (d.ventasCompletadas || 0) + ' completadas, ' + (d.ventasPendientes || 0) + ' pendientes';
 
-                // KPI Principal: Total ingresos de proformas (Actividad de usuario)
-                const ingresosProforma = d.totalMontoProformas || 0;
-                document.getElementById('kpiTotalIngresos').textContent = 'S/ ' + Number(ingresosProforma).toLocaleString('es-PE', { minimumFractionDigits: 2 });
+                // KPI Principal: Ingresos Reales Acumulados (desde tabla VENTA)
+                const ingresosReales = parseFloat(d.totalVentasAcumuladas) || 0;
+                console.log('💰 [KPI] Actualizando Ingresos Totales:', ingresosReales);
+                document.getElementById('kpiTotalIngresos').textContent = 'S/ ' + ingresosReales.toLocaleString('es-PE', { minimumFractionDigits: 2 });
 
-                // Tendencia (Trend): Proformas del mes actual
-                if (d.ingresosProformasMes > 0) {
+                // Tendencia (Trend): Ventas del mes actual (reales)
+                const ventasMesActual = parseFloat(d.ventasMes) || 0;
+                if (ventasMesActual > 0) {
                     document.getElementById('kpiIngresosTrend').innerHTML =
-                        '<i class="bi bi-arrow-up-short"></i> S/ ' + Number(d.ingresosProformasMes).toLocaleString('es-PE', { minimumFractionDigits: 2 }) + ' este mes';
+                        '<i class="bi bi-arrow-up-short"></i> S/ ' + ventasMesActual.toLocaleString('es-PE', { minimumFractionDigits: 2 }) + ' este mes';
                 } else {
                     document.getElementById('kpiIngresosTrend').textContent = 'S/ 0.00 este mes';
                 }

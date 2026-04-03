@@ -72,6 +72,8 @@ CREATE TABLE USUARIO(
     Clave VARCHAR(255) NOT NULL,
     IdRol INT NOT NULL,
     Estado TINYINT(1) DEFAULT 1,
+    IntentosFallidos INT DEFAULT 0,
+    UltimoIntentoFallido DATETIME NULL,
     Telefono VARCHAR(20),
     Direccion VARCHAR(200),
     FechaRegistro DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -451,16 +453,16 @@ INSERT INTO PRODUCTO (Codigo, Nombre, Descripcion, Marca, Modelo, Tipo, UnidadMe
 -- 2.7 PROFORMA (10 registros)
 -- -----------------------------------------------
 INSERT INTO PROFORMA (Codigo, IdUsuario, IdCliente, IdEmpresa, FechaEmision, Referencia, ValidezOferta, TiempoEntrega, LugarEntrega, Garantia, FormaPago, PorcentajeIGV, SubTotal, TotalIGV, Total, Estado, Observaciones) VALUES
-('PRO-2025-001', 1, 1, 1, '2025-01-10', 'Cotización bombas para obra', 15, '5 días hábiles', 'Obra San Isidro', '12 meses', 'Contado', 18.00, 2050.00, 369.00, 2419.00, 'APROBADA', 'Cliente requiere entrega urgente'),
-('PRO-2025-002', 1, 2, 1, '2025-01-15', 'Sistema de bombeo para minería', 10, '10 días hábiles', 'Campamento minero Junín', '24 meses', '50% adelanto, 50% contra entrega', 18.00, 5000.00, 900.00, 5900.00, 'APROBADA', 'Incluye instalación'),
-('PRO-2025-003', 4, 3, 1, '2025-02-01', 'Electrobombas para riego', 10, '7 días hábiles', 'Fundo Ica', '12 meses', 'Crédito 30 días', 18.00, 1500.00, 270.00, 1770.00, 'PENDIENTE', NULL),
-('PRO-2025-004', 1, 4, 1, '2025-02-10', 'Bombas para parques', 15, '15 días hábiles', 'Parque Kennedy', '12 meses', 'Contado', 18.00, 3600.00, 648.00, 4248.00, 'APROBADA', 'Proyecto municipal'),
-('PRO-2025-005', 8, 5, 1, '2025-02-15', 'Sistema presurización hotel', 10, '8 días hábiles', 'Hotel Costa del Sol', '24 meses', '30% adelanto', 18.00, 4720.00, 849.60, 5569.60, 'PENDIENTE', NULL),
-('PRO-2025-006', 1, 6, 1, '2025-03-01', 'Bombas industriales textil', 10, '12 días hábiles', 'Planta San Cristobal', '12 meses', 'Crédito 45 días', 18.00, 3000.00, 540.00, 3540.00, 'APROBADA', 'Requiere certificado de calidad'),
-('PRO-2025-007', 4, 7, 1, '2025-03-10', 'Bombeo para pesquera', 15, '10 días hábiles', 'Puerto Salaverry', '18 meses', '50% adelanto', 18.00, 6200.00, 1116.00, 7316.00, 'RECHAZADA', 'Cliente optó por otra cotización'),
-('PRO-2025-008', 8, 8, 1, '2025-03-15', 'Bomba para cervecería', 10, '5 días hábiles', 'Planta Arequipa', '12 meses', 'Contado', 18.00, 920.00, 165.60, 1085.60, 'APROBADA', NULL),
-('PRO-2025-009', 1, 9, 1, '2025-04-01', 'Sistema hidroneumático condominio', 10, '15 días hábiles', 'Condominio Surco', '24 meses', 'Crédito 60 días', 18.00, 2800.00, 504.00, 3304.00, 'APROBADA', 'Incluye capacitación'),
-('PRO-2025-010', 4, 10, 1, '2025-04-10', 'Equipos laboratorio UNI', 15, '20 días hábiles', 'Lab. Hidráulica UNI', '12 meses', 'Orden de compra', 18.00, 1700.00, 306.00, 2006.00, 'PENDIENTE', 'Sujeto a presupuesto universitario');
+('PRO-2026-001', 1, 1, 1, '2026-04-01', 'Cotización bombas para obra', 15, '5 días hábiles', 'Obra San Isidro', '12 meses', 'Contado', 18.00, 1940.00, 349.20, 2289.20, 'APROBADA', 'Cliente requiere entrega urgente'),
+('PRO-2026-002', 1, 2, 1, '2026-04-02', 'Sistema de bombeo para minería', 10, '10 días hábiles', 'Campamento minero Junín', '24 meses', '50% adelanto, 50% contra entrega', 18.00, 5700.00, 1026.00, 6726.00, 'APROBADA', 'Incluye instalación'),
+('PRO-2026-003', 4, 3, 1, '2026-04-03', 'Electrobombas para riego', 10, '7 días hábiles', 'Fundo Ica', '12 meses', 'Crédito 30 días', 18.00, 1500.00, 270.00, 1770.00, 'PENDIENTE', NULL),
+('PRO-2026-004', 1, 4, 1, '2026-03-20', 'Bombas para parques', 15, '15 días hábiles', 'Parque Kennedy', '12 meses', 'Contado', 18.00, 3600.00, 648.00, 4248.00, 'APROBADA', 'Proyecto municipal'),
+('PRO-2026-005', 8, 5, 1, '2026-03-15', 'Sistema presurización hotel', 10, '8 días hábiles', 'Hotel Costa del Sol', '24 meses', '30% adelanto', 18.00, 4640.00, 835.20, 5475.20, 'PENDIENTE', NULL),
+('PRO-2026-006', 1, 6, 1, '2026-03-10', 'Bombas industriales textil', 10, '12 días hábiles', 'Planta San Cristobal', '12 meses', 'Crédito 45 días', 18.00, 2400.00, 432.00, 2832.00, 'APROBADA', 'Requiere certificado de calidad'),
+('PRO-2026-007', 4, 7, 1, '2026-02-15', 'Bombeo para pesquera', 15, '10 días hábiles', 'Puerto Salaverry', '18 meses', '50% adelanto', 18.00, 3600.00, 648.00, 4248.00, 'RECHAZADA', 'Cliente optó por otra cotización'),
+('PRO-2026-008', 8, 8, 1, '2026-02-10', 'Bomba para cervecería', 10, '5 días hábiles', 'Planta Arequipa', '12 meses', 'Contado', 18.00, 920.00, 165.60, 1085.60, 'APROBADA', NULL),
+('PRO-2026-009', 1, 9, 1, '2026-01-15', 'Sistema hidroneumático condominio', 10, '15 días hábiles', 'Condominio Surco', '24 meses', 'Crédito 60 días', 18.00, 2800.00, 504.00, 3304.00, 'APROBADA', 'Incluye capacitación'),
+('PRO-2026-010', 4, 10, 1, '2026-01-05', 'Equipos laboratorio UNI', 15, '20 días hábiles', 'Lab. Hidráulica UNI', '12 meses', 'Orden de compra', 18.00, 1700.00, 306.00, 2006.00, 'PENDIENTE', 'Sujeto a presupuesto universitario');
 
 -- -----------------------------------------------
 -- 2.8 DETALLE_PROFORMA (10 registros)
@@ -475,7 +477,10 @@ INSERT INTO DETALLE_PROFORMA (IdProforma, IdProducto, Cantidad, UnidadMedida, Pr
 (5, 6, 2.00, 'UNID', 920.00, 1840.00, 'Presurizadoras para pisos superiores'),
 (5, 9, 1.00, 'UNID', 2800.00, 2800.00, 'Sistema hidroneumático para lobby'),
 (6, 2, 2.00, 'UNID', 1200.00, 2400.00, 'Bombas para proceso de teñido'),
-(7, 3, 2.00, 'UNID', 1800.00, 3600.00, 'Bombas para descarga de embarcaciones');
+(7, 3, 2.00, 'UNID', 1800.00, 3600.00, 'Bombas para descarga de embarcaciones'),
+(8, 6, 1.00, 'UNID', 920.00, 920.00, 'Bomba para embotellado'),
+(9, 9, 1.00, 'UNID', 2800.00, 2800.00, 'Hidroneumático 500L'),
+(10, 1, 2.00, 'UNID', 850.00, 1700.00, 'Equipos para pruebas de laboratorio');
 
 -- -----------------------------------------------
 -- 2.9 CONDICIONES_PRODUCTO (10 registros)
@@ -496,16 +501,16 @@ INSERT INTO CONDICIONES_PRODUCTO (IdDetalleProforma, NombreCondicion, ValorCondi
 -- 2.10 FACTURA (10 registros) - SIN triggers aún
 -- -----------------------------------------------
 INSERT INTO FACTURA (Codigo, IdProforma, IdUsuario, IdCliente, IdEmpresa, FechaEmision, FechaVencimiento, SubTotal, TotalIGV, Total, Estado, FormaPago, Observaciones) VALUES
-('FAC-2025-001', 1, 1, 1, 1, '2025-01-20', '2025-02-19', 2050.00, 369.00, 2419.00, 'PAGADA', 'Contado', 'Pago al contado en oficina'),
-('FAC-2025-002', 2, 1, 2, 1, '2025-01-25', '2025-02-24', 5000.00, 900.00, 5900.00, 'PAGADA', 'Transferencia', 'Primer pago 50% recibido'),
-('FAC-2025-003', 4, 1, 4, 1, '2025-02-20', '2025-03-22', 3600.00, 648.00, 4248.00, 'PENDIENTE', 'Crédito 30 días', 'Factura municipal'),
-('FAC-2025-004', 6, 1, 6, 1, '2025-03-10', '2025-04-24', 3000.00, 540.00, 3540.00, 'PENDIENTE', 'Crédito 45 días', NULL),
-('FAC-2025-005', 8, 8, 8, 1, '2025-03-20', '2025-04-19', 920.00, 165.60, 1085.60, 'PAGADA', 'Contado', 'Pago inmediato'),
-('FAC-2025-006', 9, 1, 9, 1, '2025-04-10', '2025-06-09', 2800.00, 504.00, 3304.00, 'PENDIENTE', 'Crédito 60 días', 'Incluye instalación'),
-('FAC-2025-007', NULL, 1, 1, 1, '2025-04-15', '2025-05-15', 480.00, 86.40, 566.40, 'PAGADA', 'Contado', 'Venta directa sin proforma'),
-('FAC-2025-008', NULL, 4, 3, 1, '2025-04-20', '2025-05-20', 1500.00, 270.00, 1770.00, 'PENDIENTE', 'Crédito 30 días', 'Venta directa'),
-('FAC-2025-009', NULL, 1, 5, 1, '2025-05-01', '2025-05-31', 2100.00, 378.00, 2478.00, 'ANULADA', 'Transferencia', 'Factura anulada por error en datos'),
-('FAC-2025-010', NULL, 8, 10, 1, '2025-05-10', '2025-06-09', 850.00, 153.00, 1003.00, 'PENDIENTE', 'Orden de compra', 'Pendiente orden de compra UNI');
+('FAC-2026-001', 1, 1, 1, 1, '2026-04-01', '2026-05-01', 1940.00, 349.20, 2289.20, 'PAGADA', 'Contado', 'Pago al contado en oficina'),
+('FAC-2026-002', 2, 1, 2, 1, '2026-04-02', '2026-05-02', 5700.00, 1026.00, 6726.00, 'PAGADA', 'Transferencia', 'Primer pago 50% recibido'),
+('FAC-2026-003', 4, 1, 4, 1, '2026-03-20', '2026-04-19', 3600.00, 648.00, 4248.00, 'PENDIENTE', 'Crédito 30 días', 'Factura municipal'),
+('FAC-2026-004', 6, 1, 6, 1, '2026-03-10', '2026-04-09', 2400.00, 432.00, 2832.00, 'PENDIENTE', 'Crédito 45 días', NULL),
+('FAC-2026-005', 8, 8, 8, 1, '2026-02-10', '2026-03-12', 920.00, 165.60, 1085.60, 'PAGADA', 'Contado', 'Pago inmediato'),
+('FAC-2026-006', 9, 1, 9, 1, '2026-01-15', '2026-03-15', 2800.00, 504.00, 3304.00, 'PENDIENTE', 'Crédito 60 días', 'Incluye instalación'),
+('FAC-2026-007', NULL, 1, 1, 1, '2026-04-15', '2026-05-15', 480.00, 86.40, 566.40, 'PAGADA', 'Contado', 'Venta directa sin proforma'),
+('FAC-2026-008', NULL, 4, 3, 1, '2026-04-20', '2026-05-20', 1500.00, 270.00, 1770.00, 'PENDIENTE', 'Crédito 30 días', 'Venta directa'),
+('FAC-2026-009', NULL, 1, 5, 1, '2026-05-01', '2026-05-31', 2100.00, 378.00, 2478.00, 'ANULADA', 'Transferencia', 'Factura anulada por error en datos'),
+('FAC-2026-010', NULL, 8, 10, 1, '2026-05-10', '2026-06-09', 850.00, 153.00, 1003.00, 'PENDIENTE', 'Orden de compra', 'Pendiente orden de compra UNI');
 
 -- -----------------------------------------------
 -- 2.11 DETALLE_FACTURA (10 registros)
@@ -517,25 +522,26 @@ INSERT INTO DETALLE_FACTURA (IdFactura, IdProducto, Cantidad, UnidadMedida, Prec
 (2, 8, 1.00, 'UNID', 2100.00, 2100.00, 'Bomba aguas residuales', 4, 'ORIGINAL'),
 (3, 3, 2.00, 'UNID', 1800.00, 3600.00, 'Bombas para fuentes', 6, 'ORIGINAL'),
 (4, 2, 2.00, 'UNID', 1200.00, 2400.00, 'Bombas para teñido', 9, 'ORIGINAL'),
-(5, 6, 1.00, 'UNID', 920.00, 920.00, 'Presurizadora cervecería', NULL, 'ORIGINAL'),
-(6, 9, 1.00, 'UNID', 2800.00, 2800.00, 'Sistema hidroneumático', NULL, 'ORIGINAL'),
+(5, 6, 1.00, 'UNID', 920.00, 920.00, 'Presurizadora cervecería', 11, 'ORIGINAL'),
+(6, 9, 1.00, 'UNID', 2800.00, 2800.00, 'Sistema hidroneumático', 12, 'ORIGINAL'),
 (7, 4, 1.00, 'UNID', 480.00, 480.00, 'Electrobomba venta directa', NULL, 'ADICIONAL'),
-(8, 5, 2.00, 'UNID', 750.00, 1500.00, 'Electrobombas riego', NULL, 'ADICIONAL');
+(8, 5, 2.00, 'UNID', 750.00, 1500.00, 'Electrobombas riego', NULL, 'ADICIONAL'),
+(10, 1, 1.00, 'UNID', 850.00, 850.00, 'Bomba laboratorio', 13, 'ORIGINAL');
 
 -- -----------------------------------------------
 -- 2.12 VENTA (10 registros - vinculados a facturas)
 -- -----------------------------------------------
 INSERT INTO VENTA (IdFactura, FechaVenta, Total, Estado) VALUES
-(1, '2025-01-20', 2419.00, 'COMPLETADA'),
-(2, '2025-01-25', 5900.00, 'COMPLETADA'),
-(3, '2025-02-20', 4248.00, 'PENDIENTE'),
-(4, '2025-03-10', 3540.00, 'PENDIENTE'),
-(5, '2025-03-20', 1085.60, 'COMPLETADA'),
-(6, '2025-04-10', 3304.00, 'PENDIENTE'),
-(7, '2025-04-15', 566.40, 'COMPLETADA'),
-(8, '2025-04-20', 1770.00, 'PENDIENTE'),
-(9, '2025-05-01', 2478.00, 'ANULADA'),
-(10, '2025-05-10', 1003.00, 'PENDIENTE');
+(1, '2026-04-01', 2289.20, 'COMPLETADA'),
+(2, '2026-04-02', 6726.00, 'COMPLETADA'),
+(3, '2026-03-20', 4248.00, 'PENDIENTE'),
+(4, '2026-03-10', 2832.00, 'PENDIENTE'),
+(5, '2026-02-10', 1085.60, 'COMPLETADA'),
+(6, '2026-01-15', 3304.00, 'PENDIENTE'),
+(7, '2026-04-15', 566.40, 'COMPLETADA'),
+(8, '2026-04-20', 1770.00, 'PENDIENTE'),
+(9, '2026-05-01', 2478.00, 'ANULADA'),
+(10, '2026-05-10', 1003.00, 'PENDIENTE');
 
 -- -----------------------------------------------
 -- 2.14 EMPLEADO — Personal real de CARSIL

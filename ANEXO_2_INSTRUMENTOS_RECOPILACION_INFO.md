@@ -966,6 +966,40 @@ _________________________________________________________________
 
 ---
 
+## 📊 MATRIZ DE RIESGOS PROFESIONAL (INHERENTE VS. RESIDUAL)
+
+**Objetivo**: Evaluar las amenazas y vulnerabilidades identificadas bajo la metodología de **Riesgo Inherente** (estado actual) y **Riesgo Residual** (estado tras implementar controles de seguridad).
+
+### Metodología de Evaluación:
+- **P (Probabilidad)**: 1 (Muy Baja) a 5 (Muy Alta)
+- **I (Impacto)**: 1 (Insignificante) a 5 (Catastrófico)
+- **Nivel de Riesgo**: P x I (Verde: Bajo < 8, Amarillo: Medio 9-12, Naranja: Alto 15-16, Rojo: Crítico > 20)
+
+| Activos | Amenaza / Vulnerabilidad | P | I | **R. Inh.** | Controles Sugeridos | P(r) | I(r) | **R. Res.** |
+| :--- | :--- | :---: | :---: | :---: | :--- | :---: | :---: | :---: |
+| **B.D. Clientes** | A-01 / V-01 (Inyección Web) | 4 | 5 | **20 (🔴)** | Implementar SSL/HTTPS y sanitización de inputs | 1 | 5 | **5 (🟢)** |
+| **Credenciales** | A-09 / V-09 (Fuerza Bruta) | 5 | 4 | **20 (🔴)** | **Bloqueo tras 3 intentos (IMPLEMENTADO)** | 1 | 4 | **4 (🟢)** |
+| **Módulo Facturas**| A-04 / V-04 (Error de datos) | 5 | 3 | **15 (🟠)** | Validaciones con expresiones regulares (Regex) | 2 | 3 | **6 (🟢)** |
+| **Datos Empleados**| A-05 / V-05 (Phishing) | 3 | 5 | **15 (🟠)** | Cifrado de datos sensibles (AES-256 / Hash) | 1 | 5 | **5 (🟢)** |
+| **B.D. Auditoría** | A-08 / V-08 (Malos permisos) | 3 | 5 | **15 (🟠)** | Gestión de permisos por roles (RBAC) | 1 | 5 | **5 (🟢)** |
+| **Catálogo Prod.** | A-02 / V-02 (Alteración Catálogo)| 3 | 4 | **12 (🟡)** | Logs automáticos y registro de auditoría | 1 | 4 | **4 (🟢)** |
+| **Asistencia** | A-06 / V-06 (Modif. Asistencia) | 4 | 3 | **12 (🟡)** | Bloqueo de edición manual y firmas digitales | 2 | 3 | **6 (🟢)** |
+| **Infraestructura** | A-03 / V-03 (Caída Servidor) | 2 | 5 | **10 (🟡)** | Backups automáticos y hosting escalable | 1 | 5 | **5 (🟢)** |
+| **Reportes Corp.** | A-10 / V-10 (Reportes falsos) | 3 | 3 | **9 (🟡)** | Implementar FKs y restricciones de integridad | 1 | 3 | **3 (🟢)** |
+| **Motor Nómina** | A-07 / V-07 (Falla Algoritmos) | 2 | 4 | **8 (🟢)** | Refactorización de lógica a modelos dinámicos | 1 | 4 | **4 (🟢)** |
+
+### 🗺️ Mapa de Calor - Estado Residual (Post-Mitigación)
+
+Esta matriz representa la ubicación de los riesgos **después** de aplicar los controles sugeridos. Se observa una transición masiva de zonas Rojas/Naranjas a zonas Verdes.
+
+| P \ I | 1 (Mínimo) | 2 (Menor) | 3 (Moderado) | 4 (Mayor) | 5 (Catastrófico) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **3 (Media)** | 🟢 3 | 🟢 6 | 🟡 9 (R-10) | 🟠 12 (R-02) | 🟠 15 (R-05, R-08) |
+| **2 (Baja)** | 🟢 2 | 🟢 4 | 🟢 6 | 🟡 8 (R-07) | 🟡 10 (R-03) |
+| **1 (Muy Baja)**| 🟢 1 | 🟢 2 | 🟢 3 | 🟢 4 | 🟢 5 |
+
+---
+
 ## 📋 VALIDACIÓN POR JUECES EXPERTOS
 
 ### 🎯 METODOLOGÍA DE VALIDACIÓN

@@ -15,6 +15,9 @@ exports.procesarLogin = async (req, res) => {
     try {
         const usuario = await Usuario.autenticar(correo, clave);
         if (usuario) {
+            // Resetear intentos fallidos al iniciar sesión con éxito
+            await Usuario.resetearIntentos(usuario.IdUsuario).catch(e => console.error('Error al resetear intentos:', e));
+
             req.session.regenerate((err) => {
                 if (err) {
                     console.error('Error al regenerar sesion:', err);
@@ -30,7 +33,7 @@ exports.procesarLogin = async (req, res) => {
                         return res.render('login/login', { error: 'Error interno del servidor.' });
                     }
                     
-                    // Registrar log DESPUES de que la sesion esta establecida para que no salga 'Anonimo'
+                    // Registrar log DESPUÉS de que la sesion esta establecida para que no salga 'Anonimo'
                     await log(req, 'AUTH', 'LOGIN', `Inicio de sesion exitoso: ${correo}`);
 
                     // Manejar cookie de "Recordarme"
@@ -52,14 +55,44 @@ exports.procesarLogin = async (req, res) => {
                 });
             });
         } else {
+            // Si el correo existe pero la clave es incorrecta, incrementar intentos
+            await Usuario.incrementarIntentos(correo).catch(e => console.error('Error al incrementar intentos:', e));
+            
+            // Verificar si el usuario se acaba de bloquear
+            const bloqueado = await Usuario.verificarBloqueo(correo);
+            const msgError = bloqueado 
+                ? 'Ha excedido el número de intentos permitidos (3). Por favor, espere 10 minutos para intentar nuevamente.' 
+                : 'Correo o contraseña incorrectos.';
+
             const rememberEmail = req.cookies.rememberEmail || '';
             await log(req, 'AUTH', 'LOGIN_FALLIDO', `Intento de acceso fallido: ${correo}`);
-            res.render('login/login', { error: 'Correo o contrasena incorrectos.', rememberEmail });
+            res.render('login/login', { error: msgError, rememberEmail });
         }
     } catch (error) {
-        console.error('Error en el login:', error);
+        if (error.message === 'BLOQUEO_TEMPORAL') {
+            const rememberEmail = req.cookies.rememberEmail || '';
+            return res.render('login/login', { 
+                error: 'Ha excedido el número de intentos permitidos (3). Por favor, espere 10 minutos para intentar nuevamente.', 
+                rememberEmail 
+            });
+        }
+
+        if (error.message === 'CUENTA_INACTIVA') {
+            const rememberEmail = req.cookies.rememberEmail || '';
+            return res.render('login/login', { error: 'Esta cuenta está desactivada. Por favor, contacte al administrador.', rememberEmail });
+        }
+        
+        if (error.message === 'DATABASE_UPDATE_REQUIRED') {
+            const rememberEmail = req.cookies.rememberEmail || '';
+            return res.render('login/login', { 
+                error: '⚠️ El sistema requiere una actualización de seguridad en la base de datos para habilitar el control de intentos. Por favor, ejecute el script SQL proporcionado o contacte al administrador.', 
+                rememberEmail 
+            });
+        }
+        
+        console.error('Error crítico en el login:', error);
         const rememberEmail = req.cookies.rememberEmail || '';
-        res.render('login/login', { error: 'Error interno del servidor.', rememberEmail });
+        res.render('login/login', { error: 'Error interno del servidor. Por favor, intente más tarde o verifique su conexión.', rememberEmail });
     }
 };
 

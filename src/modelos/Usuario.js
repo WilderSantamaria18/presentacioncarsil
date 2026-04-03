@@ -139,6 +139,56 @@ class Usuario {
         }
     }
 
+    static async incrementarIntentos(correo) {
+        try {
+            const sql = `
+                UPDATE USUARIO 
+                SET IntentosFallidos = IntentosFallidos + 1, 
+                    UltimoIntentoFallido = NOW()
+                WHERE Correo = ?
+            `;
+            await db.query(sql, [correo]);
+        } catch (error) {
+            console.error('Error al incrementar intentos:', error);
+            throw error;
+        }
+    }
+
+    static async resetearIntentos(idUsuario) {
+        try {
+            const sql = 'UPDATE USUARIO SET IntentosFallidos = 0, UltimoIntentoFallido = NULL WHERE IdUsuario = ?';
+            await db.query(sql, [idUsuario]);
+        } catch (error) {
+            console.error('Error al resetear intentos:', error);
+            throw error;
+        }
+    }
+
+    static async verificarBloqueo(correo) {
+        try {
+            const [resultados] = await db.query('SELECT IntentosFallidos, UltimoIntentoFallido, Estado FROM USUARIO WHERE Correo = ?', [correo]);
+            if (resultados.length > 0) {
+                const u = resultados[0];
+                
+                // Si ya estaba inactivo por administrador, se queda así
+                if (u.Estado === 0) return true;
+
+                // Bloqueo temporal por intentos (3 intentos y < 10 min)
+                if (u.IntentosFallidos >= 3 && u.UltimoIntentoFallido) {
+                    const ahora = new Date();
+                    const ultimoFallo = new Date(u.UltimoIntentoFallido);
+                    const diferenciaMinutos = (ahora - ultimoFallo) / (1000 * 60);
+                    
+                    if (diferenciaMinutos < 10) return true;
+                }
+            }
+            return false;
+        } catch (error) {
+            console.error('Error al verificar bloqueo:', error);
+            return false;
+        }
+    }
+
     // Obtener todos los usuarios activos
     static async getAllActive() {
         try {
@@ -169,6 +219,35 @@ class Usuario {
 
     static async autenticar(correo, clave) {
         try {
+            // Primero verificar si el usuario está bloqueado o inactivo
+            const sqlCheck = `SELECT IntentosFallidos, Estado FROM USUARIO WHERE Correo = ?`;
+            let check;
+            try {
+                [check] = await db.query(sqlCheck, [correo]);
+            } catch (err) {
+                if (err.code === 'ER_BAD_FIELD_ERROR' || err.errno === 1054) {
+                    console.error('ERROR: Base de datos desactualizada. Ejecute SQL de seguridad.', err.sqlMessage);
+                    throw new Error('DATABASE_UPDATE_REQUIRED');
+                }
+                throw err;
+            }
+            
+            if (check.length > 0) {
+                if (check[0].Estado === 0) {
+                    throw new Error('CUENTA_INACTIVA');
+                }
+                
+                if (check[0].IntentosFallidos >= 3 && check[0].UltimoIntentoFallido) {
+                    const ahora = new Date();
+                    const ultimoFallo = new Date(check[0].UltimoIntentoFallido);
+                    const diferenciaMinutos = (ahora - ultimoFallo) / (1000 * 60);
+
+                    if (diferenciaMinutos < 10) {
+                        throw new Error('BLOQUEO_TEMPORAL');
+                    }
+                }
+            }
+
             const sql = `
                 SELECT u.*, r.Descripcion as RolNombre 
                 FROM USUARIO u

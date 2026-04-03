@@ -301,7 +301,8 @@ class ReporteController {
             const [totalVentas] = await conexion.query(`SELECT COUNT(*) as total FROM VENTA v ${whereClauseVenta || 'WHERE 1=1'} AND v.Estado != 'ANULADA'`);
 
             // Ventas del mes actual (ventas reales) independientemente del filtro general, para el "Trend"
-            const [ventasMes] = await conexion.query(`
+            // Ventas del mes actual (ventas reales)
+            const [ventasMesResult] = await conexion.query(`
                 SELECT 
                     COALESCE(SUM(v.Total), 0) as ventas_mes,
                     COUNT(*) as cantidad_ventas_mes
@@ -310,17 +311,26 @@ class ReporteController {
                 AND YEAR(v.FechaVenta) = YEAR(CURDATE())
                 AND v.Estado != 'ANULADA'
             `);
-            console.log('Ventas del mes:', ventasMes[0].ventas_mes);
+            const ventasMesVal = parseFloat(ventasMesResult[0].ventas_mes) || 0;
+            console.log('✓ Ventas del mes calculadas:', ventasMesVal);
 
-            // Ventas completadas vs pendientes (filtradas)
-            const [estadisticasVentas] = await conexion.query(`
+            // Ventas acumuladas totales (filtradas por periodo)
+            const sqlEstadisticasVenta = `
                 SELECT 
                     COUNT(CASE WHEN v.Estado = 'COMPLETADA' THEN 1 END) as completadas,
                     COUNT(CASE WHEN v.Estado != 'COMPLETADA' AND v.Estado != 'ANULADA' THEN 1 END) as pendientes,
-                    COALESCE(SUM(CASE WHEN v.Estado = 'COMPLETADA' THEN v.Total END), 0) as total_completadas
+                    COALESCE(SUM(CAST(v.Total AS DECIMAL(12,2))), 0) as total_acumulado_ventas
                 FROM VENTA v
-                ${whereClauseVenta || 'WHERE 1=1'} AND v.Estado != 'ANULADA'
-            `);
+                ${whereClauseVenta ? whereClauseVenta + ' AND' : 'WHERE'} v.Estado != 'ANULADA'
+            `;
+            const [estadisticasVentas] = await conexion.query(sqlEstadisticasVenta);
+            const totalAcumuladoVal = parseFloat(estadisticasVentas[0].total_acumulado_ventas) || 0;
+            
+            console.log('✓ [DEBUG] Cálculo Acumulado Venta:', {
+                sql: sqlEstadisticasVenta.trim(),
+                valorRetornado: estadisticasVentas[0].total_acumulado_ventas,
+                valorParseado: totalAcumuladoVal
+            });
 
             // Tasa de conversión (proformas que se convirtieron en ventas)
             const [conversionData] = await conexion.query(`
@@ -348,7 +358,7 @@ class ReporteController {
                 ventas: {
                     total: totalVentas[0].total,
                     completadas: estadisticasVentas[0].completadas,
-                    montoFacturado: estadisticasVentas[0].total_completadas
+                    montoFacturado: estadisticasVentas[0].total_acumulado_ventas
                 },
                 conversion: tasaConversion
             });
@@ -367,11 +377,11 @@ class ReporteController {
 
                     // Métricas de ventas reales (Facturación)
                     totalVentas: totalVentas[0].total,
-                    ventasMes: ventasMes[0].ventas_mes || 0,
-                    cantidadVentasMes: ventasMes[0].cantidad_ventas_mes || 0,
+                    ventasMes: ventasMesVal,
+                    cantidadVentasMes: ventasMesResult[0].cantidad_ventas_mes || 0,
                     ventasCompletadas: estadisticasVentas[0].completadas || 0,
                     ventasPendientes: estadisticasVentas[0].pendientes || 0,
-                    totalVentasCompletadas: estadisticasVentas[0].total_completadas || 0,
+                    totalVentasAcumuladas: totalAcumuladoVal,
 
                     // Tasa de conversión
                     tasaConversion: tasaConversion
