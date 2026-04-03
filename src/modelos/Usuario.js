@@ -220,7 +220,7 @@ class Usuario {
     static async autenticar(correo, clave) {
         try {
             // Primero verificar si el usuario está bloqueado o inactivo
-            const sqlCheck = `SELECT IntentosFallidos, Estado FROM USUARIO WHERE Correo = ?`;
+            const sqlCheck = `SELECT IntentosFallidos, UltimoIntentoFallido, Estado FROM USUARIO WHERE Correo = ?`;
             let check;
             try {
                 [check] = await db.query(sqlCheck, [correo]);

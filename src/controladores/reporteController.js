@@ -319,12 +319,22 @@ class ReporteController {
                 SELECT 
                     COUNT(CASE WHEN v.Estado = 'COMPLETADA' THEN 1 END) as completadas,
                     COUNT(CASE WHEN v.Estado != 'COMPLETADA' AND v.Estado != 'ANULADA' THEN 1 END) as pendientes,
-                    COALESCE(SUM(CAST(v.Total AS DECIMAL(12,2))), 0) as total_acumulado_ventas
+                    COALESCE(SUM(v.Total), 0) as total_acumulado_ventas
                 FROM VENTA v
                 ${whereClauseVenta ? whereClauseVenta + ' AND' : 'WHERE'} v.Estado != 'ANULADA'
             `;
             const [estadisticasVentas] = await conexion.query(sqlEstadisticasVenta);
-            const totalAcumuladoVal = parseFloat(estadisticasVentas[0].total_acumulado_ventas) || 0;
+            
+            // Forzar conversión a número para evitar problemas con tipos DECIMAL de MySQL
+            const totalAcumuladoVal = Number(estadisticasVentas[0].total_acumulado_ventas) || 0;
+            const completadasVal = parseInt(estadisticasVentas[0].completadas) || 0;
+            const pendientesVal = parseInt(estadisticasVentas[0].pendientes) || 0;
+
+            console.log('✅ [KPI] Datos Venta Calculados:', {
+                totalAcumulado: totalAcumuladoVal,
+                completadas: completadasVal,
+                pendientes: pendientesVal
+            });
             
             console.log('✓ [DEBUG] Cálculo Acumulado Venta:', {
                 sql: sqlEstadisticasVenta.trim(),
@@ -379,8 +389,8 @@ class ReporteController {
                     totalVentas: totalVentas[0].total,
                     ventasMes: ventasMesVal,
                     cantidadVentasMes: ventasMesResult[0].cantidad_ventas_mes || 0,
-                    ventasCompletadas: estadisticasVentas[0].completadas || 0,
-                    ventasPendientes: estadisticasVentas[0].pendientes || 0,
+                    ventasCompletadas: completadasVal,
+                    ventasPendientes: pendientesVal,
                     totalVentasAcumuladas: totalAcumuladoVal,
 
                     // Tasa de conversión
@@ -554,46 +564,17 @@ class ReporteController {
 
             console.log('Ejecutando consulta para ventas por mes:', sql);
             const [resultados] = await conexion.query(sql);
-            console.log('Resultados ventas por mes:', JSON.stringify(resultados, null, 2));
-
-            // Si no hay resultados, devolvemos un array vacío
-            if (resultados.length === 0) {
-                console.log('No hay datos de ventas agrupados por mes. Generando datos de ejemplo...');
-
-                // Intentar obtener datos sin agrupar para diagnosticar
-                const [todosRegistros] = await conexion.query('SELECT * FROM VENTA LIMIT 20');
-                console.log('Registros en VENTA (sin agrupar):', JSON.stringify(todosRegistros, null, 2));
-
-                // Verificar si hay problema con el formato de fechas
-                const [verificacionFechas] = await conexion.query("SELECT IdVenta, FechaVenta, DATE_FORMAT(FechaVenta, '%Y-%m') as mes_formateado FROM VENTA LIMIT 10");
-                console.log('Verificación de formato de fechas:', JSON.stringify(verificacionFechas, null, 2));
-
-                // Crear algunos datos de ejemplo para mostrar el gráfico
-                const datosPrueba = [
-                    { mes: '2025-01', cantidad: 0, total_ventas: 0 },
-                    { mes: '2025-02', cantidad: 0, total_ventas: 0 },
-                    { mes: '2025-03', cantidad: 0, total_ventas: 0 },
-                    { mes: '2025-04', cantidad: 0, total_ventas: 0 },
-                    { mes: '2025-05', cantidad: 0, total_ventas: 0 },
-                    { mes: '2025-06', cantidad: 0, total_ventas: 0 },
-                    { mes: '2025-07', cantidad: 0, total_ventas: 0 },
-                ];
-
-                console.log('=== FIN DIAGNÓSTICO VENTAS (SIN DATOS) ===');
-
-                res.json({
-                    success: true,
-                    data: datosPrueba,
-                    message: 'No hay datos reales de ventas. Se muestran datos vacíos para el gráfico.'
-                });
-                return;
-            }
-
-            console.log('=== FIN DIAGNÓSTICO VENTAS (CON DATOS) ===');
+            
+            // Normalizar resultados para asegurar que los montos sean números
+            const datosNormalizados = resultados.map(r => ({
+                mes: r.mes,
+                cantidad: parseInt(r.cantidad) || 0,
+                total_ventas: Number(r.total_ventas) || 0
+            }));
 
             res.json({
                 success: true,
-                data: resultados
+                data: datosNormalizados
             });
         } catch (error) {
             console.error('Error en ventasPorMes:', error);
@@ -755,12 +736,18 @@ class ReporteController {
 
             console.log('Ejecutando consulta para top clientes ventas');
             const [resultados] = await conexion.query(sql);
-            console.log('Resultados top clientes ventas:', JSON.stringify(resultados, null, 2));
-            console.log('=== FIN DIAGNÓSTICO TOP CLIENTES VENTAS (CON DATOS) ===');
+            
+            // Normalizar resultados para asegurar tipos de datos correctos
+            const datosNormalizados = resultados.map(r => ({
+                RazonSocial: r.RazonSocial,
+                total_ventas: parseInt(r.total_ventas) || 0,
+                total_monto: Number(r.total_monto) || 0,
+                promedio_venta: Number(r.promedio_venta) || 0
+            }));
 
             res.json({
                 success: true,
-                data: resultados
+                data: datosNormalizados
             });
         } catch (error) {
             console.error('Error en topClientesVentas:', error);
