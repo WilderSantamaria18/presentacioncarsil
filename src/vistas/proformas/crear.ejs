@@ -746,10 +746,10 @@
                                                                                 <% } %>
                                                                 </select>
                                                             </td>
-                                                            <td><input type="number" step="0.01"
+                                                            <td><input type="number" step="1"
                                                                     name="detalle[0][Cantidad]"
                                                                     class="pf-table-input text-end" placeholder="0"
-                                                                    min="0.01" required></td>
+                                                                    min="1" required></td>
                                                             <td style="text-align:center;"><span
                                                                     class="pf-unit-badge unidad-label">UNID</span><input
                                                                     type="hidden" name="detalle[0][UnidadMedida]"
@@ -948,7 +948,14 @@
 
 
             function calcularFila(row) {
-                const cant = parseFloat(row.querySelector('input[name*="[Cantidad]"]').value) || 0;
+                const cantInput = row.querySelector('input[name*="[Cantidad]"]');
+                let cant = parseFloat(cantInput.value) || 0;
+                
+                if (!Number.isInteger(cant)) {
+                    cant = Math.floor(cant);
+                    cantInput.value = cant;
+                }
+                
                 const precio = parseFloat(row.querySelector('input[name*="[PrecioUnitario]"]').value) || 0;
                 row.querySelector('input[name*="[Total]"]').value = (cant * precio).toFixed(2);
                 recalcularTotales();
@@ -978,7 +985,7 @@
                 const row = document.createElement('tr');
                 row.innerHTML = `
                     <td style="padding-left:1.5rem;"><select name="detalle[${rowIdx}][IdProducto]" class="pf-table-input pf-select producto-select" required><option value="">Buscar o seleccionar...</option>${opcionesProductos}</select></td>
-                    <td><input type="number" step="0.01" name="detalle[${rowIdx}][Cantidad]" class="pf-table-input text-end" placeholder="0" min="0.01" required></td>
+                    <td><input type="number" step="1" name="detalle[${rowIdx}][Cantidad]" class="pf-table-input text-end" placeholder="0" min="1" required></td>
                     <td style="text-align:center;"><span class="pf-unit-badge unidad-label">UNID</span><input type="hidden" name="detalle[${rowIdx}][UnidadMedida]" value="UNID"></td>
                     <td><input type="number" step="0.01" name="detalle[${rowIdx}][PrecioUnitario]" class="pf-table-input text-end" placeholder="0.00" min="0" required></td>
                     <td><input type="number" step="0.01" name="detalle[${rowIdx}][Total]" class="pf-table-input total-field text-end" placeholder="0.00" readonly></td>

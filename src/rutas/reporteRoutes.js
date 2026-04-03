@@ -20,6 +20,7 @@ router.get('/api/proformas-por-cliente', ReporteController.proformasPorCliente);
 // APIs para datos de ventas (nuevos endpoints)
 router.get('/api/ventas-por-mes', ReporteController.ventasPorMes);
 router.get('/api/top-clientes-ventas', ReporteController.topClientesVentas);
+router.get('/api/comparativa-mensual', ReporteController.obtenerComparativaMensual);
 
 // Endpoint de diagnóstico
 router.get('/api/diagnostico-venta', ReporteController.diagnosticoVenta);

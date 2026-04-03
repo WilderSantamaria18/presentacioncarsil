@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const Notificacion = require('../modelos/Notificacion');
+const { log } = require('../middleware/auditoria');
 
 // Verificar que el usuario esta autenticado
 function verificarAuth(req, res, next) {
@@ -55,6 +56,7 @@ router.get('/api/notificaciones/count', verificarAuth, async (req, res) => {
 router.post('/api/notificaciones/leer/:id', verificarAuth, async (req, res) => {
     try {
         await Notificacion.marcarLeida(req.params.id);
+        await log(req, 'NOTIFICACIONES', 'ACTUALIZAR', `Marcó notificación ID ${req.params.id} como leída`);
         res.json({ ok: true });
     } catch (error) {
         console.error('Error al marcar notificacion:', error);
@@ -66,6 +68,7 @@ router.post('/api/notificaciones/leer/:id', verificarAuth, async (req, res) => {
 router.post('/api/notificaciones/leer-todas', verificarAuth, async (req, res) => {
     try {
         await Notificacion.marcarTodasLeidas();
+        await log(req, 'NOTIFICACIONES', 'ACTUALIZAR', 'Marcó todas las notificaciones como leídas');
         res.json({ ok: true });
     } catch (error) {
         console.error('Error al marcar notificaciones:', error);

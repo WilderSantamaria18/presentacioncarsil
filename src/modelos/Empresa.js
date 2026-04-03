@@ -16,11 +16,13 @@ class Empresa {
                 TextoPresentacion: data.TextoPresentacion || null,
                 CuentaBancaria: data.CuentaBancaria || null,
                 NombreCuentaBancaria: data.NombreCuentaBancaria || null,
+                CuentaBancaria2: data.CuentaBancaria2 || null,
+                NombreCuentaBancaria2: data.NombreCuentaBancaria2 || null,
                 Estado: data.Estado !== undefined ? data.Estado : 1
             };
 
             const [result] = await db.execute(
-                `INSERT INTO EMPRESA (Nombre, RUC, Direccion, Telefono, Celular, Email, Logo, TextoPresentacion, CuentaBancaria, NombreCuentaBancaria, Estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                `INSERT INTO EMPRESA (Nombre, RUC, Direccion, Telefono, Celular, Email, Logo, TextoPresentacion, CuentaBancaria, NombreCuentaBancaria, CuentaBancaria2, NombreCuentaBancaria2, Estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
                 [
                     campos.Nombre,
                     campos.RUC,
@@ -32,6 +34,8 @@ class Empresa {
                     campos.TextoPresentacion,
                     campos.CuentaBancaria,
                     campos.NombreCuentaBancaria,
+                    campos.CuentaBancaria2,
+                    campos.NombreCuentaBancaria2,
                     campos.Estado
                 ]
             );
@@ -96,6 +100,8 @@ class Empresa {
             if (data.TextoPresentacion !== undefined) campos.TextoPresentacion = data.TextoPresentacion || null;
             if (data.CuentaBancaria !== undefined) campos.CuentaBancaria = data.CuentaBancaria || null;
             if (data.NombreCuentaBancaria !== undefined) campos.NombreCuentaBancaria = data.NombreCuentaBancaria || null;
+            if (data.CuentaBancaria2 !== undefined) campos.CuentaBancaria2 = data.CuentaBancaria2 || null;
+            if (data.NombreCuentaBancaria2 !== undefined) campos.NombreCuentaBancaria2 = data.NombreCuentaBancaria2 || null;
             if (data.Estado !== undefined) campos.Estado = data.Estado;
             
             // Solo incluir Logo si realmente hay un archivo nuevo

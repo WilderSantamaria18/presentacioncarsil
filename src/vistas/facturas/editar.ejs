@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 
 <head>
@@ -451,8 +451,8 @@
                                                                                                                 <input
                                                                                                                     type="number"
                                                                                                                     class="w-full rounded-md border-slate-300 dark:border-slate-600 dark:bg-slate-700 text-sm py-1 px-2 focus:ring-primary text-center cantidad-input"
-                                                                                                                    min="0.01"
-                                                                                                                    step="0.01"
+                                                                                                                    min="1"
+                                                                                                                    step="1"
                                                                                                                     value="<%= detalle.Cantidad %>"
                                                                                                                     data-detalle-id="<%= detalle.IdDetalleFactura %>">
                                                                                                                 <% } %>
@@ -734,7 +734,7 @@
                             <td class="px-6 py-4">
                                 <input type="number"
                                     class="w-full rounded-md border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm py-1 px-2 text-center cantidad-nueva focus:ring-primary"
-                                    min="0.01" step="0.01" value="1" data-nuevo-id="${nuevoId}" required>
+                                    min="1" step="1" value="1" data-nuevo-id="${nuevoId}" required>
                             </td>
                             <td
                                 class="px-6 py-4 text-sm text-slate-600 dark:text-slate-400 text-center font-medium unidad-display">
@@ -787,7 +787,14 @@
             function calcularTotalNuevoProducto(nuevoId) {
                 const fila = document.querySelector(`[data-nuevo-id="${nuevoId}"]`);
                 if (!fila) return;
-                const cant = parseFloat(fila.querySelector('.cantidad-nueva').value) || 0;
+                const cantInput = fila.querySelector('.cantidad-nueva');
+                let cant = parseFloat(cantInput.value) || 0;
+
+                if (!Number.isInteger(cant)) {
+                    cant = Math.floor(cant);
+                    cantInput.value = cant;
+                }
+
                 const prec = parseFloat(fila.querySelector('.precio-nuevo').value) || 0;
                 const total = cant * prec;
                 fila.querySelector('.total-producto').textContent = formatter.format(total).replace('PEN',
@@ -799,7 +806,14 @@
                 const fila = document.querySelector(`[data-detalle-id="${detalleId}"]`);
                 if (!fila) return;
 
-                const cant = parseFloat(fila.querySelector('.cantidad-input').value) || 0;
+                const cantInput = fila.querySelector('.cantidad-input');
+                let cant = parseFloat(cantInput.value) || 0;
+
+                if (!Number.isInteger(cant)) {
+                    cant = Math.floor(cant);
+                    cantInput.value = cant;
+                }
+
                 const prec = parseFloat(fila.querySelector('.precio-input').value) || 0;
                 const total = cant * prec;
 

@@ -65,6 +65,8 @@ const empresaController = {
                 TextoPresentacion: req.body.TextoPresentacion || null,
                 CuentaBancaria: req.body.CuentaBancaria || null,
                 NombreCuentaBancaria: req.body.NombreCuentaBancaria || null,
+                CuentaBancaria2: req.body.CuentaBancaria2 || null,
+                NombreCuentaBancaria2: req.body.NombreCuentaBancaria2 || null,
                 Estado: req.body.Estado !== undefined ? req.body.Estado : 1
             };
 
@@ -114,6 +116,8 @@ const empresaController = {
             if (req.body.TextoPresentacion !== undefined) data.TextoPresentacion = req.body.TextoPresentacion;
             if (req.body.CuentaBancaria !== undefined) data.CuentaBancaria = req.body.CuentaBancaria;
             if (req.body.NombreCuentaBancaria !== undefined) data.NombreCuentaBancaria = req.body.NombreCuentaBancaria;
+            if (req.body.CuentaBancaria2 !== undefined) data.CuentaBancaria2 = req.body.CuentaBancaria2;
+            if (req.body.NombreCuentaBancaria2 !== undefined) data.NombreCuentaBancaria2 = req.body.NombreCuentaBancaria2;
             if (req.body.Estado !== undefined) data.Estado = req.body.Estado;
 
             // Solo incluir el logo si se subió un archivo nuevo

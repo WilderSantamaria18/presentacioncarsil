@@ -209,6 +209,12 @@ class FacturaController {
                 empresa: safeEmpresa,
                 user: req.session.usuario
             });
+
+            // Registrar auditoría si es una impresión
+            if (req.query.print === 'true' || req.query.print === true) {
+                await log(req, 'FACTURAS', 'IMPRIMIR', `Generó vista de impresión para la factura: ${factura.Codigo}`);
+            }
+
             return;
 
         } catch (error) {
@@ -513,6 +519,8 @@ class FacturaController {
 
             const idFactura = await this.facturaModel.crearDesdeProforma(idProforma, idUsuario);
 
+            await log(req, 'FACTURAS', 'CREAR', `Generó factura ID ${idFactura} automáticamente desde Proforma ID ${idProforma}`);
+
             if (req.headers['content-type'] && req.headers['content-type'].includes('application/json')) {
                 res.json({
                     success: true,
@@ -713,6 +721,8 @@ class FacturaController {
 
             const nuevaFacturaId = await this.facturaModel.crear(facturaData, detallesFactura);
 
+            await log(req, 'FACTURAS', 'CREAR', `Registró nueva factura ID ${nuevaFacturaId} desde Proforma ID ${idProforma} con posibles productos adicionales por S/ ${totalFinal.toFixed(2)}`);
+
             res.redirect(`/facturas/${nuevaFacturaId}?success=${encodeURIComponent('Factura creada exitosamente con productos adicionales')}`);
 
         } catch (error) {
@@ -825,6 +835,8 @@ class FacturaController {
             const datosFactura = { ...resultado.factura, Estado: estado };
             const actualizado = await this.facturaModel.actualizarSoloFactura(idFactura, datosFactura);
 
+            await log(req, 'FACTURAS', 'CAMBIO_ESTADO', `Cambio el estado de la factura ID ${idFactura} de ${resultado.factura.Estado} a ${estado}`);
+
             // Log detail
             console.log(`Resultado actualización: ${actualizado}`);
 
@@ -901,6 +913,8 @@ class FacturaController {
 
             await this.facturaModel.actualizarSoloFactura(idFactura, facturaObj);
 
+            await log(req, 'FACTURAS', 'ACTUALIZAR', `Agregó un nuevo producto al detalle de la factura ID ${idFactura}. Nuevo total: S/ ${totalFinal.toFixed(2)}`);
+
             if (req.xhr || (req.headers['content-type'] && req.headers['content-type'].includes('application/json'))) {
                 res.json({
                     success: true,
@@ -969,6 +983,8 @@ class FacturaController {
                 await this.facturaModel.actualizarSoloFactura(idFactura, facturaObj);
             }
 
+            await log(req, 'FACTURAS', 'ACTUALIZAR', `Eliminó el ítem ID ${idDetalle} de la factura ID ${idFactura}. Nuevo total: S/ ${totalFinal.toFixed(2)}`);
+
             if (req.xhr || (req.headers['content-type'] && req.headers['content-type'].includes('application/json'))) {
                 res.json({
                     success: true,
@@ -1034,6 +1050,7 @@ class FacturaController {
             const resultadoEmail = await emailService.enviarFactura(factura, detalles, cliente, empresa);
 
             if (resultadoEmail.exito) {
+                await log(req, 'FACTURAS', 'EMAIL', `Envió factura ${factura.Serie || ''}-${factura.Numero || ''} por correo a ${cliente.Email}`);
                 res.json({
                     success: true,
                     message: resultadoEmail.mensaje

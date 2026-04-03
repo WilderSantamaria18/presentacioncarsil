@@ -138,6 +138,8 @@ const pagoController = {
                 Descuentos || 0
             ]);
             
+            await log(req, 'PAGOS', 'CALCULAR', `Calculó el pago semanal para el empleado ID ${IdEmpleado} (Semana ${Semana}, Año ${Anio})`);
+            
             req.flash('success', `Pago semanal calculado correctamente. Horas: ${resultado[0]?.HorasCalculadas || 0}h, Sueldo: S/ ${resultado[0]?.SueldoCalculado || 0}`);
             res.redirect('/pagos/listar');
         } catch (error) {

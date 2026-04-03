@@ -1266,7 +1266,7 @@
                                     ${productosDisponibles.map(x => `<option value="${x.IdProducto}" data-precio="${x.PrecioUnitario}" data-unidad="${x.UnidadMedida}" ${p.IdProducto == x.IdProducto ? 'selected' : ''}>${x.Nombre}</option>`).join('')}
                                 </select>
                             </td>
-                            <td><input type="number" class="pf-add-input text-end cantidad-input" min="0.01" step="0.01" data-index="${i}" value="${p.Cantidad}"></td>
+                            <td><input type="number" class="pf-add-input text-end cantidad-input" min="1" step="1" data-index="${i}" value="${p.Cantidad}"></td>
                             <td style="text-align:center;"><span class="badge bg-light text-secondary" style="font-size:0.65rem;font-weight:700;">${p.UnidadMedida}</span></td>
                             <td><input type="number" class="pf-add-input text-end precio-input" min="0" step="0.01" data-index="${i}" value="${p.PrecioUnitario}"></td>
                             <td style="text-align:right;"><strong class="total-display pf-table-bold">S/ ${p.Total.toFixed(2)}</strong></td>
@@ -1298,7 +1298,12 @@
                 document.querySelectorAll('.cantidad-input').forEach(inp => {
                     inp.addEventListener('input', function () {
                         const i = parseInt(this.dataset.index);
-                        productosAdicionales[i].Cantidad = parseFloat(this.value) || 0;
+                        let val = parseFloat(this.value) || 0;
+                        if (!Number.isInteger(val)) {
+                            val = Math.floor(val);
+                            this.value = val;
+                        }
+                        productosAdicionales[i].Cantidad = val;
                         calcularTotal(i);
                     });
                 });

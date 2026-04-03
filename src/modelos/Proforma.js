@@ -261,7 +261,7 @@ class Proforma {
                         const valoresDetalle = [
                             idProforma,
                             item.IdProducto,
-                            item.Cantidad,
+                            Math.floor(item.Cantidad || 0),
                             item.UnidadMedida || 'UNID',
                             item.PrecioUnitario,
                             item.Total || (item.Cantidad * item.PrecioUnitario),
@@ -384,7 +384,7 @@ class Proforma {
                         const valoresDetalle = [
                             id,
                             item.IdProducto,
-                            item.Cantidad,
+                            Math.floor(item.Cantidad || 0),
                             item.UnidadMedida || 'UNID',
                             item.PrecioUnitario,
                             item.Total || (item.Cantidad * item.PrecioUnitario),

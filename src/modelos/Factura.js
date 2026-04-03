@@ -203,7 +203,7 @@ class Factura {
             if (detalles && detalles.length > 0 && (!datosFactura.SubTotal || datosFactura.SubTotal === 0)) {
                 subTotal = 0;
                 detalles.forEach(detalle => {
-                    const cantidad = parseFloat(detalle.Cantidad || 0);
+                    const cantidad = Math.floor(parseFloat(detalle.Cantidad || 0));
                     const precio = parseFloat(detalle.PrecioUnitario || 0);
                     const totalDetalle = cantidad * precio;
                     subTotal += totalDetalle;
@@ -270,7 +270,7 @@ class Factura {
                         const result = await connection.execute(queryDetalle, [
                             idFactura,
                             detalle.IdProducto,
-                            detalle.Cantidad || 1,
+                            Math.floor(detalle.Cantidad || 1),
                             detalle.UnidadMedida || 'UNID',
                             detalle.PrecioUnitario || 0,
                             detalle.Total || 0,
@@ -372,7 +372,7 @@ class Factura {
                     await connection.execute(queryDetalle, [
                         idFactura,
                         detalle.IdProducto,
-                        detalle.Cantidad,
+                        Math.floor(detalle.Cantidad || 0),
                         detalle.UnidadMedida || 'UNID',
                         detalle.PrecioUnitario,
                         detalle.Total,
@@ -623,7 +623,7 @@ class Factura {
             // Convertir productos a detalles de factura
             const detalles = detalle.map(producto => ({
                 IdProducto: producto.IdProducto,
-                Cantidad: producto.Cantidad,
+                Cantidad: Math.floor(producto.Cantidad || 0),
                 UnidadMedida: producto.UnidadMedida || 'UNID',
                 PrecioUnitario: producto.PrecioUnitario,
                 Total: producto.Total || (producto.Cantidad * producto.PrecioUnitario),
@@ -636,7 +636,7 @@ class Factura {
             // MODIFICAR: Convertir productos a detalles de factura con TipoDetalle
             const detallesConTipo = detalle.map(producto => ({
                 IdProducto: producto.IdProducto,
-                Cantidad: producto.Cantidad,
+                Cantidad: Math.floor(producto.Cantidad || 0),
                 UnidadMedida: producto.UnidadMedida || 'UNID',
                 PrecioUnitario: producto.PrecioUnitario,
                 Total: producto.Total || (producto.Cantidad * producto.PrecioUnitario),
@@ -758,7 +758,7 @@ class Factura {
             );
 
             const unidadMedida = producto.length > 0 ? producto[0].UnidadMedida : 'UNID';
-            const total = parseFloat(Cantidad) * parseFloat(PrecioUnitario);
+            const total = Math.floor(parseFloat(Cantidad || 0)) * parseFloat(PrecioUnitario || 0);
 
             // Insertar el producto adicional
             // Intentar insertar incluyendo columnas nuevas (TipoDetalle, IdDetalleProforma).

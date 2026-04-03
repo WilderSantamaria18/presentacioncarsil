@@ -288,6 +288,11 @@ exports.detail = async (req, res) => {
             messages: req.flash()
         });
 
+        // Registrar auditoría si es una impresión
+        if (req.query.print === 'true' || req.query.print === true) {
+            await log(req, 'PROFORMAS', 'IMPRIMIR', `Generó vista de impresión para la proforma: ${proforma.Codigo}`);
+        }
+
     } catch (error) {
         console.error('Error en proformaController.detail:', error);
         req.flash('error', 'Error al obtener el detalle de la proforma: ' + error.message);
@@ -415,6 +420,7 @@ exports.enviarEmail = async (req, res) => {
         );
 
         if (resultadoEnvio.exito) {
+            await log(req, 'PROFORMAS', 'EMAIL', `Envió proforma ${proformaObj.Codigo} por correo a ${clienteObj.Email || proformaObj.ClienteEmail}`);
             res.json({
                 success: true,
                 message: 'Proforma enviada exitosamente por correo electrónico'

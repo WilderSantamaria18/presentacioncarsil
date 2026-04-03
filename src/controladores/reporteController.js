@@ -1,5 +1,6 @@
 const Proforma = require('../modelos/Proforma');
 const Cliente = require('../modelos/Cliente');
+const Empresa = require('../modelos/Empresa');
 const conexion = require('../bd/conexion');
 
 class ReporteController {
@@ -11,8 +12,12 @@ class ReporteController {
             // Verificar y actualizar proformas vencidas antes de mostrar el dashboard
             await Proforma.verificarProformasVencidas();
 
+            // Obtener datos de la empresa para la cabecera del reporte
+            const empresa = await Empresa.getById(1); // Asumimos ID 1 como principal
+
             res.render('reportes/dashboard', {
-                user: req.session.usuario
+                user: req.session.usuario,
+                empresa: empresa || {}
             });
         } catch (error) {
             console.error('Error al mostrar reportes:', error);
@@ -47,7 +52,7 @@ class ReporteController {
                     COUNT(*) as cantidad,
                     SUM(COALESCE(Total, 0)) as total_ventas
                 FROM PROFORMA 
-                ${whereClause}
+                ${whereClause || 'WHERE 1=1'} AND Estado NOT IN ('ANULADA', 'RECHAZADA')
                 GROUP BY DATE_FORMAT(FechaEmision, '%Y-%m')
                 ORDER BY mes ASC
             `;
@@ -64,7 +69,7 @@ class ReporteController {
                         COUNT(*) as cantidad,
                         SUM(COALESCE(Total, 0)) as total_ventas
                     FROM FACTURA 
-                    ${whereClause}
+                    ${whereClause || 'WHERE 1=1'} AND Estado != 'ANULADA'
                     GROUP BY DATE_FORMAT(FechaEmision, '%Y-%m')
                     ORDER BY mes ASC
                 `;
@@ -167,7 +172,7 @@ class ReporteController {
                     ROUND(AVG(p.Total), 2) as promedio_venta
                 FROM CLIENTE c
                 INNER JOIN PROFORMA p ON c.IdCliente = p.IdCliente
-                ${whereClause}
+                ${whereClause || 'WHERE 1=1'} AND p.Estado NOT IN ('ANULADA', 'RECHAZADA')
                 GROUP BY c.IdCliente, c.RazonSocial
                 ORDER BY total_proformas DESC
                 LIMIT 10
@@ -223,8 +228,26 @@ class ReporteController {
             // === MÉTRICAS DE PROFORMAS (posibles ventas) ===
 
             // Total de proformas
-            const [totalProformas] = await conexion.query(`SELECT COUNT(*) as total FROM PROFORMA p ${whereClauseProforma}`);
+            const [totalProformas] = await conexion.query(`SELECT COUNT(*) as total FROM PROFORMA p ${whereClauseProforma || 'WHERE 1=1'} AND p.Estado NOT IN ('ANULADA', 'RECHAZADA')`);
             console.log('Total proformas:', totalProformas[0].total);
+
+            // Sumatoria de montos de proformas filtradas por periodo
+            const [totalMontoProformasResult] = await conexion.query(`
+                SELECT COALESCE(SUM(p.Total), 0) as total 
+                FROM PROFORMA p 
+                ${whereClauseProforma || 'WHERE 1=1'} AND p.Estado NOT IN ('ANULADA', 'RECHAZADA')
+            `);
+            const totalMontoProformas = totalMontoProformasResult[0].total;
+
+            // Sumatoria de proformas de este mes actual (para tendencia)
+            const [ingresosProformasMesResult] = await conexion.query(`
+                SELECT COALESCE(SUM(p.Total), 0) as total 
+                FROM PROFORMA p 
+                WHERE MONTH(p.FechaEmision) = MONTH(CURDATE()) 
+                AND YEAR(p.FechaEmision) = YEAR(CURDATE())
+                AND p.Estado NOT IN ('ANULADA', 'RECHAZADA')
+            `);
+            const ingresosProformasMes = ingresosProformasMesResult[0].total;
 
             // Proformas por estado
             const [estadisticasProformas] = await conexion.query(`
@@ -244,7 +267,7 @@ class ReporteController {
             const proformasConvertidas = estadisticasProformas.find(e => e.Estado === 'CONVERTIDA')?.cantidad || 0;
 
             // Valor promedio de proformas
-            const [promedioProformas] = await conexion.query(`SELECT ROUND(AVG(p.Total), 2) as promedio FROM PROFORMA p ${whereClauseProforma}`);
+            const [promedioProformas] = await conexion.query(`SELECT ROUND(AVG(p.Total), 2) as promedio FROM PROFORMA p ${whereClauseProforma || 'WHERE 1=1'} AND p.Estado NOT IN ('ANULADA', 'RECHAZADA')`);
             console.log('Promedio proformas:', promedioProformas[0].promedio);
 
             // === MÉTRICAS DE VENTAS REALES (desde facturas) ===
@@ -275,7 +298,7 @@ class ReporteController {
             }
 
             // Total de ventas reales (filtrado)
-            const [totalVentas] = await conexion.query(`SELECT COUNT(*) as total FROM VENTA v ${whereClauseVenta}`);
+            const [totalVentas] = await conexion.query(`SELECT COUNT(*) as total FROM VENTA v ${whereClauseVenta || 'WHERE 1=1'} AND v.Estado != 'ANULADA'`);
 
             // Ventas del mes actual (ventas reales) independientemente del filtro general, para el "Trend"
             const [ventasMes] = await conexion.query(`
@@ -285,6 +308,7 @@ class ReporteController {
                 FROM VENTA v
                 WHERE MONTH(v.FechaVenta) = MONTH(CURDATE()) 
                 AND YEAR(v.FechaVenta) = YEAR(CURDATE())
+                AND v.Estado != 'ANULADA'
             `);
             console.log('Ventas del mes:', ventasMes[0].ventas_mes);
 
@@ -292,20 +316,21 @@ class ReporteController {
             const [estadisticasVentas] = await conexion.query(`
                 SELECT 
                     COUNT(CASE WHEN v.Estado = 'COMPLETADA' THEN 1 END) as completadas,
-                    COUNT(CASE WHEN v.Estado != 'COMPLETADA' THEN 1 END) as pendientes,
+                    COUNT(CASE WHEN v.Estado != 'COMPLETADA' AND v.Estado != 'ANULADA' THEN 1 END) as pendientes,
                     COALESCE(SUM(CASE WHEN v.Estado = 'COMPLETADA' THEN v.Total END), 0) as total_completadas
                 FROM VENTA v
-                ${whereClauseVenta}
+                ${whereClauseVenta || 'WHERE 1=1'} AND v.Estado != 'ANULADA'
             `);
 
             // Tasa de conversión (proformas que se convirtieron en ventas)
             const [conversionData] = await conexion.query(`
                 SELECT 
                     COUNT(DISTINCT p.IdProforma) as proformas_con_ventas,
-                    (SELECT COUNT(*) FROM PROFORMA) as total_proformas
+                    (SELECT COUNT(*) FROM PROFORMA WHERE Estado NOT IN ('ANULADA', 'RECHAZADA')) as total_proformas
                 FROM PROFORMA p
                 INNER JOIN FACTURA f ON p.IdProforma = f.IdProforma
                 INNER JOIN VENTA v ON f.IdFactura = v.IdFactura
+                WHERE v.Estado != 'ANULADA' AND p.Estado NOT IN ('ANULADA', 'RECHAZADA')
             `);
 
             const tasaConversion = conversionData[0].total_proformas > 0 ?
@@ -314,6 +339,7 @@ class ReporteController {
             console.log('Estadísticas compiladas:', {
                 proformas: {
                     total: totalProformas[0].total,
+                    montoTotal: totalMontoProformas,
                     pendientes: proformasPendientes,
                     aprobadas: proformasAprobadas,
                     vencidas: proformasVencidas,
@@ -322,7 +348,7 @@ class ReporteController {
                 ventas: {
                     total: totalVentas[0].total,
                     completadas: estadisticasVentas[0].completadas,
-                    pendientes: estadisticasVentas[0].pendientes
+                    montoFacturado: estadisticasVentas[0].total_completadas
                 },
                 conversion: tasaConversion
             });
@@ -330,14 +356,16 @@ class ReporteController {
             res.json({
                 success: true,
                 data: {
-                    // Métricas de proformas (posibles ventas)
+                    // Métricas de proformas (Actividad solicitada)
                     totalProformas: totalProformas[0].total,
+                    totalMontoProformas: totalMontoProformas,
+                    ingresosProformasMes: ingresosProformasMes,
                     proformasPendientes: proformasPendientes,
                     proformasAprobadas: proformasAprobadas,
                     proformasVencidas: proformasVencidas,
                     promedioProformas: promedioProformas[0].promedio || 0,
 
-                    // Métricas de ventas reales
+                    // Métricas de ventas reales (Facturación)
                     totalVentas: totalVentas[0].total,
                     ventasMes: ventasMes[0].ventas_mes || 0,
                     cantidadVentasMes: ventasMes[0].cantidad_ventas_mes || 0,
@@ -381,7 +409,7 @@ class ReporteController {
                     SUM(p.Total) as total_ventas
                 FROM CLIENTE c
                 INNER JOIN PROFORMA p ON c.IdCliente = p.IdCliente
-                ${whereClause}
+                ${whereClause || 'WHERE 1=1'} AND p.Estado NOT IN ('ANULADA', 'RECHAZADA')
                 GROUP BY c.IdCliente, c.RazonSocial
                 ORDER BY cantidad DESC
                 LIMIT 8
@@ -509,6 +537,7 @@ class ReporteController {
                     COUNT(*) as cantidad,
                     SUM(Total) as total_ventas
                 FROM VENTA 
+                WHERE Estado != 'ANULADA'
                 GROUP BY DATE_FORMAT(FechaVenta, '%Y-%m')
                 ORDER BY mes ASC
             `;
@@ -658,6 +687,7 @@ class ReporteController {
                             FROM CLIENTE c
                             INNER JOIN FACTURA f ON c.IdCliente = f.IdCliente
                             INNER JOIN VENTA v ON f.IdFactura = v.IdFactura
+                            WHERE v.Estado != 'ANULADA'
                             GROUP BY c.IdCliente, c.RazonSocial
                             ORDER BY total_monto DESC
                             LIMIT 10
@@ -707,7 +737,7 @@ class ReporteController {
                 FROM CLIENTE c
                 INNER JOIN FACTURA f ON c.IdCliente = f.IdCliente
                 INNER JOIN VENTA v ON f.IdFactura = v.IdFactura
-                ${whereClause}
+                ${whereClause || 'WHERE 1=1'} AND v.Estado != 'ANULADA'
                 GROUP BY c.IdCliente, c.RazonSocial
                 ORDER BY total_monto DESC
                 LIMIT 10
@@ -914,6 +944,19 @@ class ReporteController {
     // API: Cuentas por Cobrar - Facturas pendientes y vencidas agrupadas por cliente
     static async cuentasPorCobrar(req, res) {
         try {
+            const periodo = req.query.periodo || 'todo';
+            let wherePeriodo = '';
+
+            if (periodo === 'mes') {
+                wherePeriodo = 'AND MONTH(FechaEmision) = MONTH(CURDATE()) AND YEAR(FechaEmision) = YEAR(CURDATE())';
+            } else if (periodo === 'trimestre') {
+                wherePeriodo = 'AND FechaEmision >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH)';
+            } else if (periodo === 'semestre') {
+                wherePeriodo = 'AND FechaEmision >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)';
+            } else if (periodo === 'anio') {
+                wherePeriodo = 'AND YEAR(FechaEmision) = YEAR(CURDATE())';
+            }
+
             // Resumen general
             const [resumen] = await conexion.query(`
                 SELECT 
@@ -924,7 +967,7 @@ class ReporteController {
                     COUNT(CASE WHEN FechaVencimiento >= CURDATE() THEN 1 END) as totalPendientes,
                     COALESCE(SUM(CASE WHEN FechaVencimiento >= CURDATE() THEN Total END), 0) as montoPendiente
                 FROM FACTURA
-                WHERE Estado NOT IN ('PAGADA', 'ANULADA')
+                WHERE Estado NOT IN ('PAGADA', 'ANULADA') ${wherePeriodo}
             `);
 
             // Detalle por cliente
@@ -938,7 +981,7 @@ class ReporteController {
                     COALESCE(SUM(CASE WHEN f.FechaVencimiento < CURDATE() THEN f.Total END), 0) as montoVencido
                 FROM FACTURA f
                 INNER JOIN CLIENTE c ON f.IdCliente = c.IdCliente
-                WHERE f.Estado NOT IN ('PAGADA', 'ANULADA')
+                WHERE f.Estado NOT IN ('PAGADA', 'ANULADA') ${wherePeriodo.replace('FechaEmision', 'f.FechaEmision')}
                 GROUP BY c.IdCliente, c.RazonSocial
                 ORDER BY montoTotal DESC
             `);
@@ -959,7 +1002,7 @@ class ReporteController {
                     END as diasVencido
                 FROM FACTURA f
                 INNER JOIN CLIENTE c ON f.IdCliente = c.IdCliente
-                WHERE f.Estado NOT IN ('PAGADA', 'ANULADA')
+                WHERE f.Estado NOT IN ('PAGADA', 'ANULADA') ${wherePeriodo.replace('FechaEmision', 'f.FechaEmision')}
                 ORDER BY f.FechaVencimiento ASC
                 LIMIT 50
             `);
@@ -978,6 +1021,79 @@ class ReporteController {
                 success: false,
                 message: 'Error al obtener cuentas por cobrar: ' + error.message
             });
+        }
+    }
+    // NUEVO: Obtener comparativa mensual de Proformas Aprobadas vs Ventas Reales
+    static async obtenerComparativaMensual(req, res) {
+        try {
+            const periodo = req.query.periodo || 'todo';
+            let whereClauseProforma = '';
+            let whereClauseVenta = '';
+
+            if (periodo === 'mes') {
+                whereClauseProforma = 'WHERE MONTH(FechaEmision) = MONTH(CURDATE()) AND YEAR(FechaEmision) = YEAR(CURDATE())';
+                whereClauseVenta = 'WHERE MONTH(FechaVenta) = MONTH(CURDATE()) AND YEAR(FechaVenta) = YEAR(CURDATE())';
+            } else if (periodo === 'trimestre') {
+                whereClauseProforma = 'WHERE FechaEmision >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH)';
+                whereClauseVenta = 'WHERE FechaVenta >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH)';
+            } else if (periodo === 'semestre') {
+                whereClauseProforma = 'WHERE FechaEmision >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)';
+                whereClauseVenta = 'WHERE FechaVenta >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)';
+            } else if (periodo === 'anio') {
+                whereClauseProforma = 'WHERE YEAR(FechaEmision) = YEAR(CURDATE())';
+                whereClauseVenta = 'WHERE YEAR(FechaVenta) = YEAR(CURDATE())';
+            }
+
+            // 1. Obtener proformas aprobadas por mes
+            const sqlProformas = `
+                SELECT 
+                    DATE_FORMAT(FechaEmision, '%Y-%m') as mes,
+                    COUNT(*) as cantidad_aprobadas
+                FROM PROFORMA
+                ${whereClauseProforma || 'WHERE 1=1'} AND Estado IN ('APROBADA', 'CONVERTIDA')
+                GROUP BY mes
+                ORDER BY mes ASC
+            `;
+
+            // 2. Obtener ventas por mes
+            const sqlVentas = `
+                SELECT 
+                    DATE_FORMAT(FechaVenta, '%Y-%m') as mes,
+                    COUNT(*) as cantidad_ventas,
+                    SUM(COALESCE(Total, 0)) as total_monto
+                FROM VENTA
+                ${whereClauseVenta || 'WHERE 1=1'} AND Estado != 'ANULADA'
+                GROUP BY mes
+                ORDER BY mes ASC
+            `;
+
+            const [resProformas] = await conexion.query(sqlProformas);
+            const [resVentas] = await conexion.query(sqlVentas);
+
+            // Combinar resultados por mes
+            const mesesSet = new Set([
+                ...resProformas.map(p => p.mes),
+                ...resVentas.map(v => v.mes)
+            ]);
+
+            const comparativa = Array.from(mesesSet).sort().map(mes => {
+                const p = resProformas.find(item => item.mes === mes);
+                const v = resVentas.find(item => item.mes === mes);
+                return {
+                    mes,
+                    proformas_aprobadas: p ? parseInt(p.cantidad_aprobadas) : 0,
+                    ventas_realizadas: v ? parseInt(v.cantidad_ventas) : 0,
+                    total_ingresos: v ? parseFloat(v.total_monto) : 0
+                };
+            });
+
+            res.json({
+                success: true,
+                data: comparativa
+            });
+        } catch (error) {
+            console.error('Error en obtenerComparativaMensual:', error);
+            res.status(500).json({ success: false, message: error.message });
         }
     }
 }

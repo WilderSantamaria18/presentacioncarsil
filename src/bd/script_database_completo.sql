@@ -91,6 +91,8 @@ CREATE TABLE EMPRESA(
     TextoPresentacion VARCHAR(500) DEFAULT 'En atención a vuestra solicitud, tenemos el agrado de cotizarles lo siguiente:',
     CuentaBancaria VARCHAR(100),
     NombreCuentaBancaria VARCHAR(100),
+    CuentaBancaria2 VARCHAR(100),
+    NombreCuentaBancaria2 VARCHAR(100),
     Estado TINYINT(1) DEFAULT 1,
     FechaRegistro DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -412,8 +414,8 @@ INSERT INTO USUARIO (Nombres, Apellidos, TipoDocumento, NumeroDocumento, Correo,
 -- -----------------------------------------------
 -- 2.4 EMPRESA — Datos reales de CARSIL (registro único)
 -- -----------------------------------------------
-INSERT INTO EMPRESA (Nombre, RUC, Direccion, Telefono, Celular, Email, CuentaBancaria, NombreCuentaBancaria, TextoPresentacion) VALUES
-('CARSIL Bombas Hidráulicas S.A.C.', '20601234571', 'Av. Industrial 456, Zona Industrial, Ate, Lima', '014567890', '987321654', 'ventas@carsil.com.pe', '19100459031095', 'CARSIL S.A.C. - Cta. Corriente BCP', 'En atención a su amable solicitud, tenemos el agrado de presentarles la siguiente cotización de equipos hidráulicos y servicios especializados:');
+INSERT INTO EMPRESA (Nombre, RUC, Direccion, Telefono, Celular, Email, CuentaBancaria, NombreCuentaBancaria, CuentaBancaria2, NombreCuentaBancaria2, TextoPresentacion) VALUES
+('CARSIL Bombas Hidráulicas S.A.C.', '20601234571', 'Av. Industrial 456, Zona Industrial, Ate, Lima', '014567890', '987321654', 'ventas@carsil.com.pe', '19100459031095', 'CARSIL S.A.C. - Cta. Corriente BCP', '00113622940100', 'CARSIL S.A.C. - BBVA', 'En atención a su amable solicitud, tenemos el agrado de presentarles la siguiente cotización de equipos hidráulicos y servicios especializados:');
 
 -- -----------------------------------------------
 -- 2.5 CLIENTE (10 registros)

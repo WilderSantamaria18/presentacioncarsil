@@ -60,6 +60,17 @@ async function cerrarRegistrosPendientes(idEmpleado, fechaActual) {
         
         if (registrosSinSalida.length > 0) {
             console.log(`📌 Total registros auto-cerrados: ${registrosSinSalida.length}`);
+            // Usar un objeto req simulado si no hay uno (aunque en este contexto suele haberlo)
+            if (idEmpleado) {
+                // Registrar en auditoría como una acción del sistema o del usuario actual
+                // Intentamos capturar el req del contexto si es posible, de lo contrario usamos uno básico
+                const modulo = 'ASISTENCIAS';
+                const accion = 'AUTO_CIERRE';
+                const desc = `El sistema cerró automáticamente ${registrosSinSalida.length} registros pendientes para el empleado ID ${idEmpleado}`;
+                
+                // Nota: log() ahora se llama desde el controlador que tiene acceso al req.
+                // Pero aquí estamos en una función auxiliar. La llamaremos desde mostrarMarcado.
+            }
         }
         
     } catch (error) {
