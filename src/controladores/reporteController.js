@@ -200,183 +200,113 @@ class ReporteController {
             console.log('Obteniendo KPIs separando proformas de ventas...');
             const periodo = req.query.periodo || 'todo';
             let whereClauseProforma = '';
-            let whereClauseVenta = '';
             let whereClauseFactura = '';
 
-            // Generar condición de filtro de fechas según periodo
             if (periodo === 'mes') {
                 whereClauseProforma = 'WHERE MONTH(p.FechaEmision) = MONTH(CURDATE()) AND YEAR(p.FechaEmision) = YEAR(CURDATE())';
-                whereClauseVenta = 'WHERE MONTH(v.FechaVenta) = MONTH(CURDATE()) AND YEAR(v.FechaVenta) = YEAR(CURDATE())';
                 whereClauseFactura = 'WHERE MONTH(f.FechaEmision) = MONTH(CURDATE()) AND YEAR(f.FechaEmision) = YEAR(CURDATE())';
             } else if (periodo === 'trimestre') {
                 whereClauseProforma = 'WHERE p.FechaEmision >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH)';
-                whereClauseVenta = 'WHERE v.FechaVenta >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH)';
                 whereClauseFactura = 'WHERE f.FechaEmision >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH)';
             } else if (periodo === 'semestre') {
                 whereClauseProforma = 'WHERE p.FechaEmision >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)';
-                whereClauseVenta = 'WHERE v.FechaVenta >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)';
                 whereClauseFactura = 'WHERE f.FechaEmision >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)';
             } else if (periodo === 'anio') {
                 whereClauseProforma = 'WHERE YEAR(p.FechaEmision) = YEAR(CURDATE())';
-                whereClauseVenta = 'WHERE YEAR(v.FechaVenta) = YEAR(CURDATE())';
                 whereClauseFactura = 'WHERE YEAR(f.FechaEmision) = YEAR(CURDATE())';
             }
 
-            // Verificar y actualizar proformas vencidas
             await Proforma.verificarProformasVencidas();
 
-            // === MÉTRICAS DE PROFORMAS (posibles ventas) ===
-
-            // Total de proformas
-            const [totalProformas] = await conexion.query(`SELECT COUNT(*) as total FROM PROFORMA p ${whereClauseProforma || 'WHERE 1=1'} AND p.Estado NOT IN ('ANULADA', 'RECHAZADA')`);
-            console.log('Total proformas:', totalProformas[0].total);
-
-            // Sumatoria de montos de proformas filtradas por periodo
-            const [totalMontoProformasResult] = await conexion.query(`
-                SELECT COALESCE(SUM(p.Total), 0) as total 
-                FROM PROFORMA p 
+            const [totalProformas] = await conexion.query(`
+                SELECT COUNT(*) as total
+                FROM PROFORMA p
                 ${whereClauseProforma || 'WHERE 1=1'} AND p.Estado NOT IN ('ANULADA', 'RECHAZADA')
             `);
-            const totalMontoProformas = totalMontoProformasResult[0].total;
 
-            // Sumatoria de proformas de este mes actual (para tendencia)
-            const [ingresosProformasMesResult] = await conexion.query(`
-                SELECT COALESCE(SUM(p.Total), 0) as total 
-                FROM PROFORMA p 
-                WHERE MONTH(p.FechaEmision) = MONTH(CURDATE()) 
-                AND YEAR(p.FechaEmision) = YEAR(CURDATE())
-                AND p.Estado NOT IN ('ANULADA', 'RECHAZADA')
+            const [totalMontoProformasResult] = await conexion.query(`
+                SELECT COALESCE(SUM(p.Total), 0) as total
+                FROM PROFORMA p
+                ${whereClauseProforma || 'WHERE 1=1'} AND p.Estado NOT IN ('ANULADA', 'RECHAZADA')
             `);
-            const ingresosProformasMes = ingresosProformasMesResult[0].total;
+            const totalMontoProformas = Number(totalMontoProformasResult[0].total) || 0;
 
-            // Proformas por estado
+            const [ingresosProformasMesResult] = await conexion.query(`
+                SELECT COALESCE(SUM(p.Total), 0) as total
+                FROM PROFORMA p
+                WHERE MONTH(p.FechaEmision) = MONTH(CURDATE())
+                  AND YEAR(p.FechaEmision) = YEAR(CURDATE())
+                  AND p.Estado NOT IN ('ANULADA', 'RECHAZADA')
+            `);
+            const ingresosProformasMes = Number(ingresosProformasMesResult[0].total) || 0;
+
             const [estadisticasProformas] = await conexion.query(`
-                SELECT 
+                SELECT
                     p.Estado,
                     COUNT(*) as cantidad,
                     SUM(p.Total) as total_monto
                 FROM PROFORMA p
-                ${whereClauseProforma}
+                ${whereClauseProforma || 'WHERE 1=1'}
                 GROUP BY p.Estado
             `);
 
-            // Procesar estadísticas de proformas
             const proformasPendientes = estadisticasProformas.find(e => e.Estado === 'PENDIENTE')?.cantidad || 0;
             const proformasAprobadas = estadisticasProformas.find(e => e.Estado === 'APROBADA')?.cantidad || 0;
             const proformasVencidas = estadisticasProformas.find(e => e.Estado === 'VENCIDA')?.cantidad || 0;
-            const proformasConvertidas = estadisticasProformas.find(e => e.Estado === 'CONVERTIDA')?.cantidad || 0;
 
-            // Valor promedio de proformas
-            const [promedioProformas] = await conexion.query(`SELECT ROUND(AVG(p.Total), 2) as promedio FROM PROFORMA p ${whereClauseProforma || 'WHERE 1=1'} AND p.Estado NOT IN ('ANULADA', 'RECHAZADA')`);
-            console.log('Promedio proformas:', promedioProformas[0].promedio);
-
-            // === MÉTRICAS DE VENTAS REALES (desde facturas) ===
-
-            // Verificar si hay datos en VENTA, si no hay, intentar inicializarlos desde FACTURA
-            const [verificacionVenta] = await conexion.query('SELECT COUNT(*) as total FROM VENTA v');
-            console.log('Total registros en VENTA:', verificacionVenta[0].total);
-
-            if (verificacionVenta[0].total === 0) {
-                console.log('Inicializando registros de VENTA desde FACTURA...');
-                const [facturas] = await conexion.query('SELECT COUNT(*) as total FROM FACTURA f');
-
-                if (facturas[0].total > 0) {
-                    // Insertar registros en VENTA basados en las facturas existentes
-                    await conexion.query(`
-                        INSERT INTO VENTA (IdFactura, FechaVenta, Total, Estado)
-                        SELECT 
-                            f.IdFactura, 
-                            f.FechaEmision, 
-                            f.Total, 
-                            CASE WHEN f.Estado = 'PAGADA' THEN 'COMPLETADA' ELSE f.Estado END
-                        FROM FACTURA f
-                        LEFT JOIN VENTA v ON f.IdFactura = v.IdFactura
-                        WHERE v.IdVenta IS NULL
-                    `);
-                    console.log('Registros de VENTA inicializados desde FACTURA');
-                }
-            }
-
-            // Total de ventas reales (filtrado)
-            const [totalVentas] = await conexion.query(`SELECT COUNT(*) as total FROM VENTA v ${whereClauseVenta || 'WHERE 1=1'} AND v.Estado != 'ANULADA'`);
-
-            // Ventas del mes actual (ventas reales) independientemente del filtro general, para el "Trend"
-            // Ventas del mes actual (ventas reales)
-            const [ventasMesResult] = await conexion.query(`
-                SELECT 
-                    COALESCE(SUM(v.Total), 0) as ventas_mes,
-                    COUNT(*) as cantidad_ventas_mes
-                FROM VENTA v
-                WHERE MONTH(v.FechaVenta) = MONTH(CURDATE()) 
-                AND YEAR(v.FechaVenta) = YEAR(CURDATE())
-                AND v.Estado != 'ANULADA'
+            const [promedioProformas] = await conexion.query(`
+                SELECT ROUND(AVG(p.Total), 2) as promedio
+                FROM PROFORMA p
+                ${whereClauseProforma || 'WHERE 1=1'} AND p.Estado NOT IN ('ANULADA', 'RECHAZADA')
             `);
-            const ventasMesVal = parseFloat(ventasMesResult[0].ventas_mes) || 0;
-            console.log('✓ Ventas del mes calculadas:', ventasMesVal);
 
-            // Ventas acumuladas totales (filtradas por periodo)
-            const sqlEstadisticasVenta = `
-                SELECT 
-                    COUNT(CASE WHEN v.Estado = 'COMPLETADA' THEN 1 END) as completadas,
-                    COUNT(CASE WHEN v.Estado != 'COMPLETADA' AND v.Estado != 'ANULADA' THEN 1 END) as pendientes,
-                    COALESCE(SUM(v.Total), 0) as total_acumulado_ventas
-                FROM VENTA v
-                ${whereClauseVenta ? whereClauseVenta + ' AND' : 'WHERE'} v.Estado != 'ANULADA'
-            `;
-            const [estadisticasVentas] = await conexion.query(sqlEstadisticasVenta);
-            
-            // Forzar conversión a número para evitar problemas con tipos DECIMAL de MySQL
+            // Las ventas reales del reporte salen directamente de FACTURA.
+            const [totalVentas] = await conexion.query(`
+                SELECT COUNT(*) as total
+                FROM FACTURA f
+                ${whereClauseFactura || 'WHERE 1=1'} AND f.Estado != 'ANULADA'
+            `);
+
+            const [ventasMesResult] = await conexion.query(`
+                SELECT
+                    COALESCE(SUM(f.Total), 0) as ventas_mes,
+                    COUNT(*) as cantidad_ventas_mes
+                FROM FACTURA f
+                WHERE MONTH(f.FechaEmision) = MONTH(CURDATE())
+                  AND YEAR(f.FechaEmision) = YEAR(CURDATE())
+                  AND f.Estado != 'ANULADA'
+            `);
+            const ventasMesVal = Number(ventasMesResult[0].ventas_mes) || 0;
+
+            const [estadisticasVentas] = await conexion.query(`
+                SELECT
+                    COUNT(CASE WHEN f.Estado = 'PAGADA' THEN 1 END) as completadas,
+                    COUNT(CASE WHEN f.Estado != 'PAGADA' AND f.Estado != 'ANULADA' THEN 1 END) as pendientes,
+                    COALESCE(SUM(f.Total), 0) as total_acumulado_ventas
+                FROM FACTURA f
+                ${whereClauseFactura ? whereClauseFactura + ' AND' : 'WHERE'} f.Estado != 'ANULADA'
+            `);
+
             const totalAcumuladoVal = Number(estadisticasVentas[0].total_acumulado_ventas) || 0;
-            const completadasVal = parseInt(estadisticasVentas[0].completadas) || 0;
-            const pendientesVal = parseInt(estadisticasVentas[0].pendientes) || 0;
+            const completadasVal = parseInt(estadisticasVentas[0].completadas, 10) || 0;
+            const pendientesVal = parseInt(estadisticasVentas[0].pendientes, 10) || 0;
 
-            console.log('✅ [KPI] Datos Venta Calculados:', {
-                totalAcumulado: totalAcumuladoVal,
-                completadas: completadasVal,
-                pendientes: pendientesVal
-            });
-            
-            console.log('✓ [DEBUG] Cálculo Acumulado Venta:', {
-                sql: sqlEstadisticasVenta.trim(),
-                valorRetornado: estadisticasVentas[0].total_acumulado_ventas,
-                valorParseado: totalAcumuladoVal
-            });
-
-            // Tasa de conversión (proformas que se convirtieron en ventas)
             const [conversionData] = await conexion.query(`
-                SELECT 
+                SELECT
                     COUNT(DISTINCT p.IdProforma) as proformas_con_ventas,
                     (SELECT COUNT(*) FROM PROFORMA WHERE Estado NOT IN ('ANULADA', 'RECHAZADA')) as total_proformas
                 FROM PROFORMA p
                 INNER JOIN FACTURA f ON p.IdProforma = f.IdProforma
-                INNER JOIN VENTA v ON f.IdFactura = v.IdFactura
-                WHERE v.Estado != 'ANULADA' AND p.Estado NOT IN ('ANULADA', 'RECHAZADA')
+                WHERE f.Estado != 'ANULADA' AND p.Estado NOT IN ('ANULADA', 'RECHAZADA')
             `);
 
-            const tasaConversion = conversionData[0].total_proformas > 0 ?
-                ((conversionData[0].proformas_con_ventas * 100) / conversionData[0].total_proformas).toFixed(2) : 0;
-
-            console.log('Estadísticas compiladas:', {
-                proformas: {
-                    total: totalProformas[0].total,
-                    montoTotal: totalMontoProformas,
-                    pendientes: proformasPendientes,
-                    aprobadas: proformasAprobadas,
-                    vencidas: proformasVencidas,
-                    convertidas: proformasConvertidas
-                },
-                ventas: {
-                    total: totalVentas[0].total,
-                    completadas: estadisticasVentas[0].completadas,
-                    montoFacturado: estadisticasVentas[0].total_acumulado_ventas
-                },
-                conversion: tasaConversion
-            });
+            const tasaConversion = conversionData[0].total_proformas > 0
+                ? ((conversionData[0].proformas_con_ventas * 100) / conversionData[0].total_proformas).toFixed(2)
+                : 0;
 
             res.json({
                 success: true,
                 data: {
-                    // Métricas de proformas (Actividad solicitada)
                     totalProformas: totalProformas[0].total,
                     totalMontoProformas: totalMontoProformas,
                     ingresosProformasMes: ingresosProformasMes,
@@ -384,16 +314,12 @@ class ReporteController {
                     proformasAprobadas: proformasAprobadas,
                     proformasVencidas: proformasVencidas,
                     promedioProformas: promedioProformas[0].promedio || 0,
-
-                    // Métricas de ventas reales (Facturación)
                     totalVentas: totalVentas[0].total,
                     ventasMes: ventasMesVal,
                     cantidadVentasMes: ventasMesResult[0].cantidad_ventas_mes || 0,
                     ventasCompletadas: completadasVal,
                     ventasPendientes: pendientesVal,
                     totalVentasAcumuladas: totalAcumuladoVal,
-
-                    // Tasa de conversión
                     tasaConversion: tasaConversion
                 }
             });
@@ -453,122 +379,35 @@ class ReporteController {
     // NUEVO ENDPOINT: Obtener datos de ventas mensuales
     static async ventasPorMes(req, res) {
         try {
-            console.log('=== INICIO DIAGNÓSTICO VENTAS ===');
+            const periodo = req.query.periodo || 'todo';
+            let whereClause = '';
 
-            // Verificar estructura de la tabla VENTA
-            try {
-                const [tablas] = await conexion.query("SHOW TABLES LIKE 'VENTA'");
-                console.log('¿Existe la tabla VENTA?', tablas.length > 0 ? 'SÍ' : 'NO');
-
-                if (tablas.length > 0) {
-                    const [columnas] = await conexion.query("DESCRIBE VENTA");
-                    console.log('Estructura de la tabla VENTA:', columnas.map(c => `${c.Field} (${c.Type})`));
-                }
-            } catch (err) {
-                console.error('Error al verificar estructura de tabla:', err.message);
-            }
-
-            // Verificar triggers
-            try {
-                const [triggers] = await conexion.query("SHOW TRIGGERS WHERE `Table` = 'FACTURA'");
-                console.log('Triggers para tabla FACTURA:', triggers.map(t => t.Trigger));
-            } catch (err) {
-                console.error('Error al verificar triggers:', err.message);
-            }
-
-            // Primero verificamos si hay datos en la tabla VENTA
-            const [verificacion] = await conexion.query('SELECT COUNT(*) as total FROM VENTA');
-            console.log('Total de registros en VENTA:', verificacion[0].total);
-
-            // Mostrar algunos registros de VENTA (muestra)
-            if (verificacion[0].total > 0) {
-                const [muestra] = await conexion.query('SELECT * FROM VENTA LIMIT 5');
-                console.log('Muestra de registros en VENTA:', JSON.stringify(muestra, null, 2));
-            }
-
-            // Verificar facturas existentes
-            const [facturas] = await conexion.query('SELECT COUNT(*) as total FROM FACTURA');
-            console.log('Total de facturas existentes:', facturas[0].total);
-
-            if (facturas[0].total > 0) {
-                const [muestraFacturas] = await conexion.query('SELECT IdFactura, Codigo, FechaEmision, Total, Estado FROM FACTURA LIMIT 5');
-                console.log('Muestra de facturas existentes:', JSON.stringify(muestraFacturas, null, 2));
-            }
-
-            // Si no hay datos, buscamos facturas para generar datos en VENTA
-            if (verificacion[0].total === 0) {
-                console.log('No hay registros en la tabla VENTA. Intentando insertar desde facturas existentes...');
-
-                if (facturas[0].total > 0) {
-                    console.log('Inicializando la tabla VENTA con datos de facturas existentes...');
-                    // Insertar registros en VENTA basados en las facturas existentes
-                    const sqlInsert = `
-                        INSERT INTO VENTA (IdFactura, FechaVenta, Total, Estado)
-                        SELECT 
-                            f.IdFactura, 
-                            f.FechaEmision, 
-                            f.Total, 
-                            CASE WHEN f.Estado = 'PAGADA' THEN 'COMPLETADA' ELSE f.Estado END
-                        FROM FACTURA f
-                        LEFT JOIN VENTA v ON f.IdFactura = v.IdFactura
-                        WHERE v.IdVenta IS NULL
-                    `;
-                    const [resultInsert] = await conexion.query(sqlInsert);
-                    console.log('Resultado de inserción en VENTA:', resultInsert);
-                    console.log(`Se insertaron ${resultInsert.affectedRows || 0} registros en VENTA`);
-
-                    // Verificar nuevamente después de insertar
-                    const [verificacionDespues] = await conexion.query('SELECT COUNT(*) as total FROM VENTA');
-                    console.log('Total de registros en VENTA después de inserción:', verificacionDespues[0].total);
-                } else {
-                    console.log('No hay facturas para migrar a VENTA');
-                }
-            } else {
-                // Verificar si hay facturas que no están en VENTA
-                const [faltantes] = await conexion.query(`
-                    SELECT COUNT(*) as total FROM FACTURA f 
-                    LEFT JOIN VENTA v ON f.IdFactura = v.IdFactura 
-                    WHERE v.IdVenta IS NULL
-                `);
-
-                console.log('Facturas que no están en VENTA:', faltantes[0].total);
-
-                if (faltantes[0].total > 0) {
-                    console.log('Agregando facturas faltantes a VENTA...');
-                    const sqlInsertFaltantes = `
-                        INSERT INTO VENTA (IdFactura, FechaVenta, Total, Estado)
-                        SELECT 
-                            f.IdFactura, 
-                            f.FechaEmision, 
-                            f.Total, 
-                            CASE WHEN f.Estado = 'PAGADA' THEN 'COMPLETADA' ELSE f.Estado END
-                        FROM FACTURA f
-                        LEFT JOIN VENTA v ON f.IdFactura = v.IdFactura
-                        WHERE v.IdVenta IS NULL
-                    `;
-                    const [resultInsertFaltantes] = await conexion.query(sqlInsertFaltantes);
-                    console.log(`Se insertaron ${resultInsertFaltantes.affectedRows || 0} registros faltantes en VENTA`);
-                }
+            if (periodo === 'mes') {
+                whereClause = 'WHERE MONTH(f.FechaEmision) = MONTH(CURDATE()) AND YEAR(f.FechaEmision) = YEAR(CURDATE())';
+            } else if (periodo === 'trimestre') {
+                whereClause = 'WHERE f.FechaEmision >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH)';
+            } else if (periodo === 'semestre') {
+                whereClause = 'WHERE f.FechaEmision >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)';
+            } else if (periodo === 'anio') {
+                whereClause = 'WHERE YEAR(f.FechaEmision) = YEAR(CURDATE())';
             }
 
             const sql = `
-                SELECT 
-                    DATE_FORMAT(FechaVenta, '%Y-%m') as mes,
+                SELECT
+                    DATE_FORMAT(f.FechaEmision, '%Y-%m') as mes,
                     COUNT(*) as cantidad,
-                    SUM(Total) as total_ventas
-                FROM VENTA 
-                WHERE Estado != 'ANULADA'
-                GROUP BY DATE_FORMAT(FechaVenta, '%Y-%m')
+                    COALESCE(SUM(f.Total), 0) as total_ventas
+                FROM FACTURA f
+                ${whereClause || 'WHERE 1=1'} AND f.Estado != 'ANULADA'
+                GROUP BY DATE_FORMAT(f.FechaEmision, '%Y-%m')
                 ORDER BY mes ASC
             `;
 
-            console.log('Ejecutando consulta para ventas por mes:', sql);
             const [resultados] = await conexion.query(sql);
-            
-            // Normalizar resultados para asegurar que los montos sean números
+
             const datosNormalizados = resultados.map(r => ({
                 mes: r.mes,
-                cantidad: parseInt(r.cantidad) || 0,
+                cantidad: parseInt(r.cantidad, 10) || 0,
                 total_ventas: Number(r.total_ventas) || 0
             }));
 
@@ -588,159 +427,39 @@ class ReporteController {
     // NUEVO ENDPOINT: Obtener top clientes con más ventas
     static async topClientesVentas(req, res) {
         try {
-            console.log('=== INICIO DIAGNÓSTICO TOP CLIENTES VENTAS ===');
-
-            // Verificar datos directamente de VENTA
-            const [totalVentas] = await conexion.query('SELECT COUNT(*) as total FROM VENTA');
-            console.log('Total registros en tabla VENTA:', totalVentas[0].total);
-
-            // Verificar VENTAS por FACTURA
-            const [ventasFactura] = await conexion.query(`
-                SELECT COUNT(*) as total
-                FROM VENTA v
-                INNER JOIN FACTURA f ON v.IdFactura = f.IdFactura
-            `);
-            console.log('Ventas con relación a facturas:', ventasFactura[0].total);
-
-            // Verificar FACTURAS por CLIENTE
-            const [facturasCliente] = await conexion.query(`
-                SELECT COUNT(*) as total
-                FROM FACTURA f
-                INNER JOIN CLIENTE c ON f.IdCliente = c.IdCliente
-            `);
-            console.log('Facturas con relación a clientes:', facturasCliente[0].total);
-
-            // Primero verificamos si hay datos para este gráfico
-            const [verificacion] = await conexion.query(`
-                SELECT COUNT(*) as total
-                FROM CLIENTE c
-                INNER JOIN FACTURA f ON c.IdCliente = f.IdCliente
-                INNER JOIN VENTA v ON f.IdFactura = v.IdFactura
-            `);
-
-            console.log('Total de registros para top clientes ventas:', verificacion[0].total);
-
-            if (verificacion[0].total === 0) {
-                console.log('Diagnóstico de JOIN vacío:');
-
-                // Verificar si hay algún cliente sin facturas
-                const [clientesSinFacturas] = await conexion.query(`
-                    SELECT COUNT(*) as total 
-                    FROM CLIENTE c 
-                    LEFT JOIN FACTURA f ON c.IdCliente = f.IdCliente 
-                    WHERE f.IdFactura IS NULL
-                `);
-                console.log('Clientes sin facturas:', clientesSinFacturas[0].total);
-
-                // Verificar si hay facturas sin ventas asociadas
-                const [facturasSinVentas] = await conexion.query(`
-                    SELECT COUNT(*) as total 
-                    FROM FACTURA f 
-                    LEFT JOIN VENTA v ON f.IdFactura = v.IdFactura 
-                    WHERE v.IdVenta IS NULL
-                `);
-                console.log('Facturas sin ventas:', facturasSinVentas[0].total);
-
-                // Si hay facturas sin ventas, insertar registros faltantes
-                if (facturasSinVentas[0].total > 0) {
-                    console.log('Insertando ventas para facturas sin registro...');
-                    const sqlInsert = `
-                        INSERT INTO VENTA (IdFactura, FechaVenta, Total, Estado)
-                        SELECT 
-                            f.IdFactura, 
-                            f.FechaEmision, 
-                            f.Total, 
-                            CASE WHEN f.Estado = 'PAGADA' THEN 'COMPLETADA' ELSE f.Estado END
-                        FROM FACTURA f
-                        LEFT JOIN VENTA v ON f.IdFactura = v.IdFactura
-                        WHERE v.IdVenta IS NULL
-                    `;
-                    const [resultInsert] = await conexion.query(sqlInsert);
-                    console.log(`Se insertaron ${resultInsert.affectedRows || 0} registros en VENTA`);
-
-                    // Verificar de nuevo después de insertar
-                    const [verificacionDespues] = await conexion.query(`
-                        SELECT COUNT(*) as total
-                        FROM CLIENTE c
-                        INNER JOIN FACTURA f ON c.IdCliente = f.IdCliente
-                        INNER JOIN VENTA v ON f.IdFactura = v.IdFactura
-                    `);
-                    console.log('Total después de inserción:', verificacionDespues[0].total);
-
-                    if (verificacionDespues[0].total > 0) {
-                        // Continuar con la consulta después de arreglar
-                        const sql = `
-                            SELECT 
-                                c.RazonSocial,
-                                COUNT(v.IdVenta) as total_ventas,
-                                SUM(v.Total) as total_monto,
-                                ROUND(AVG(v.Total), 2) as promedio_venta
-                            FROM CLIENTE c
-                            INNER JOIN FACTURA f ON c.IdCliente = f.IdCliente
-                            INNER JOIN VENTA v ON f.IdFactura = v.IdFactura
-                            WHERE v.Estado != 'ANULADA'
-                            GROUP BY c.IdCliente, c.RazonSocial
-                            ORDER BY total_monto DESC
-                            LIMIT 10
-                        `;
-
-                        console.log('Ejecutando consulta para top clientes ventas después de arreglar');
-                        const [resultados] = await conexion.query(sql);
-                        console.log('Resultados top clientes ventas:', JSON.stringify(resultados, null, 2));
-                        console.log('=== FIN DIAGNÓSTICO TOP CLIENTES VENTAS (DATOS ARREGLADOS) ===');
-
-                        res.json({
-                            success: true,
-                            data: resultados
-                        });
-                        return;
-                    }
-                }
-
-                console.log('=== FIN DIAGNÓSTICO TOP CLIENTES VENTAS (SIN DATOS) ===');
-                res.json({
-                    success: true,
-                    data: [],
-                    message: 'No hay datos de ventas por cliente'
-                });
-                return;
-            }
-
             const periodo = req.query.periodo || 'todo';
             let whereClause = '';
 
             if (periodo === 'mes') {
-                whereClause = 'WHERE MONTH(v.FechaVenta) = MONTH(CURDATE()) AND YEAR(v.FechaVenta) = YEAR(CURDATE())';
+                whereClause = 'WHERE MONTH(f.FechaEmision) = MONTH(CURDATE()) AND YEAR(f.FechaEmision) = YEAR(CURDATE())';
             } else if (periodo === 'trimestre') {
-                whereClause = 'WHERE v.FechaVenta >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH)';
+                whereClause = 'WHERE f.FechaEmision >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH)';
             } else if (periodo === 'semestre') {
-                whereClause = 'WHERE v.FechaVenta >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)';
+                whereClause = 'WHERE f.FechaEmision >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)';
             } else if (periodo === 'anio') {
-                whereClause = 'WHERE YEAR(v.FechaVenta) = YEAR(CURDATE())';
+                whereClause = 'WHERE YEAR(f.FechaEmision) = YEAR(CURDATE())';
             }
 
             const sql = `
                 SELECT 
                     c.RazonSocial,
-                    COUNT(v.IdVenta) as total_ventas,
-                    SUM(v.Total) as total_monto,
-                    ROUND(AVG(v.Total), 2) as promedio_venta
+                    COUNT(f.IdFactura) as total_ventas,
+                    COALESCE(SUM(f.Total), 0) as total_monto,
+                    ROUND(AVG(f.Total), 2) as promedio_venta
                 FROM CLIENTE c
                 INNER JOIN FACTURA f ON c.IdCliente = f.IdCliente
-                INNER JOIN VENTA v ON f.IdFactura = v.IdFactura
-                ${whereClause || 'WHERE 1=1'} AND v.Estado != 'ANULADA'
+                ${whereClause || 'WHERE 1=1'} AND f.Estado != 'ANULADA'
                 GROUP BY c.IdCliente, c.RazonSocial
                 ORDER BY total_monto DESC
                 LIMIT 10
             `;
 
-            console.log('Ejecutando consulta para top clientes ventas');
             const [resultados] = await conexion.query(sql);
             
             // Normalizar resultados para asegurar tipos de datos correctos
             const datosNormalizados = resultados.map(r => ({
                 RazonSocial: r.RazonSocial,
-                total_ventas: parseInt(r.total_ventas) || 0,
+                total_ventas: parseInt(r.total_ventas, 10) || 0,
                 total_monto: Number(r.total_monto) || 0,
                 promedio_venta: Number(r.promedio_venta) || 0
             }));
@@ -1025,20 +744,20 @@ class ReporteController {
         try {
             const periodo = req.query.periodo || 'todo';
             let whereClauseProforma = '';
-            let whereClauseVenta = '';
+            let whereClauseFactura = '';
 
             if (periodo === 'mes') {
                 whereClauseProforma = 'WHERE MONTH(FechaEmision) = MONTH(CURDATE()) AND YEAR(FechaEmision) = YEAR(CURDATE())';
-                whereClauseVenta = 'WHERE MONTH(FechaVenta) = MONTH(CURDATE()) AND YEAR(FechaVenta) = YEAR(CURDATE())';
+                whereClauseFactura = 'WHERE MONTH(FechaEmision) = MONTH(CURDATE()) AND YEAR(FechaEmision) = YEAR(CURDATE())';
             } else if (periodo === 'trimestre') {
                 whereClauseProforma = 'WHERE FechaEmision >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH)';
-                whereClauseVenta = 'WHERE FechaVenta >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH)';
+                whereClauseFactura = 'WHERE FechaEmision >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH)';
             } else if (periodo === 'semestre') {
                 whereClauseProforma = 'WHERE FechaEmision >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)';
-                whereClauseVenta = 'WHERE FechaVenta >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)';
+                whereClauseFactura = 'WHERE FechaEmision >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)';
             } else if (periodo === 'anio') {
                 whereClauseProforma = 'WHERE YEAR(FechaEmision) = YEAR(CURDATE())';
-                whereClauseVenta = 'WHERE YEAR(FechaVenta) = YEAR(CURDATE())';
+                whereClauseFactura = 'WHERE YEAR(FechaEmision) = YEAR(CURDATE())';
             }
 
             // 1. Obtener proformas aprobadas por mes
@@ -1055,11 +774,11 @@ class ReporteController {
             // 2. Obtener ventas por mes
             const sqlVentas = `
                 SELECT 
-                    DATE_FORMAT(FechaVenta, '%Y-%m') as mes,
+                    DATE_FORMAT(FechaEmision, '%Y-%m') as mes,
                     COUNT(*) as cantidad_ventas,
                     SUM(COALESCE(Total, 0)) as total_monto
-                FROM VENTA
-                ${whereClauseVenta || 'WHERE 1=1'} AND Estado != 'ANULADA'
+                FROM FACTURA
+                ${whereClauseFactura || 'WHERE 1=1'} AND Estado != 'ANULADA'
                 GROUP BY mes
                 ORDER BY mes ASC
             `;
