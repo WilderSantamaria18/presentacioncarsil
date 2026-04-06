@@ -15,9 +15,40 @@ class ReporteController {
             // Obtener datos de la empresa para la cabecera del reporte
             const empresa = await Empresa.getById(1); // Asumimos ID 1 como principal
 
+            // Cargar KPIs base desde FACTURA para evitar que la UI inicie en cero.
+            const [kpisInicialesRows] = await conexion.query(`
+                SELECT
+                    COALESCE(SUM(f.Total), 0) as totalIngresos,
+                    COUNT(*) as totalFacturas,
+                    COUNT(CASE WHEN f.Estado = 'PAGADA' THEN 1 END) as completadas,
+                    COUNT(CASE WHEN f.Estado != 'PAGADA' AND f.Estado != 'ANULADA' THEN 1 END) as pendientes,
+                    COALESCE(
+                        SUM(
+                            CASE
+                                WHEN MONTH(f.FechaEmision) = MONTH(CURDATE())
+                                 AND YEAR(f.FechaEmision) = YEAR(CURDATE())
+                                THEN f.Total
+                                ELSE 0
+                            END
+                        ),
+                        0
+                    ) as ingresosMes
+                FROM FACTURA f
+                WHERE f.Estado != 'ANULADA'
+            `);
+
+            const kpisIniciales = kpisInicialesRows[0] || {};
+
             res.render('reportes/dashboard', {
                 user: req.session.usuario,
-                empresa: empresa || {}
+                empresa: empresa || {},
+                kpisIniciales: {
+                    totalIngresos: Number(kpisIniciales.totalIngresos) || 0,
+                    totalFacturas: parseInt(kpisIniciales.totalFacturas, 10) || 0,
+                    completadas: parseInt(kpisIniciales.completadas, 10) || 0,
+                    pendientes: parseInt(kpisIniciales.pendientes, 10) || 0,
+                    ingresosMes: Number(kpisIniciales.ingresosMes) || 0
+                }
             });
         } catch (error) {
             console.error('Error al mostrar reportes:', error);

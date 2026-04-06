@@ -558,8 +558,8 @@
                     <div class="kpi-row">
                         <div class="kpi-card featured">
                             <div class="kpi-label">Ingresos totales</div>
-                            <div class="kpi-value" id="kpiTotalIngresos">S/ 0</div>
-                            <div class="kpi-sub"><span class="trend-up" id="kpiIngresosTrend"></span> Acumulado</div>
+                            <div class="kpi-value" id="kpiTotalIngresos">S/ <%= Number(kpisIniciales?.totalIngresos || 0).toLocaleString('es-PE', { minimumFractionDigits: 2 }) %></div>
+                            <div class="kpi-sub"><span class="trend-up" id="kpiIngresosTrend">S/ <%= Number(kpisIniciales?.ingresosMes || 0).toLocaleString('es-PE', { minimumFractionDigits: 2 }) %> este mes</span> Acumulado</div>
                         </div>
                         <div class="kpi-card">
                             <div class="kpi-label">Total Proformas</div>
@@ -568,8 +568,8 @@
                         </div>
                         <div class="kpi-card">
                             <div class="kpi-label">Total Facturas</div>
-                            <div class="kpi-value" id="kpiTotalFacturas">0</div>
-                            <div class="kpi-sub">Ventas cerradas</div>
+                            <div class="kpi-value" id="kpiTotalFacturas"><%= kpisIniciales?.totalFacturas || 0 %></div>
+                            <div class="kpi-sub" id="kpiFacturasMsg"><%= kpisIniciales?.completadas || 0 %> completadas, <%= kpisIniciales?.pendientes || 0 %> pendientes</div>
                         </div>
                         <div class="kpi-card">
                             <div class="kpi-label">Tasa de Conversion</div>
@@ -682,8 +682,11 @@
                 // Facturas (Ventas reales/Facturadas)
                 const totalFacturas = d.totalVentas || 0;
                 document.getElementById('kpiTotalFacturas').textContent = totalFacturas;
-                document.getElementById('kpiFacturasMsg').textContent =
-                    (d.ventasCompletadas || 0) + ' completadas, ' + (d.ventasPendientes || 0) + ' pendientes';
+                const facturasMsgEl = document.getElementById('kpiFacturasMsg');
+                if (facturasMsgEl) {
+                    facturasMsgEl.textContent =
+                        (d.ventasCompletadas || 0) + ' completadas, ' + (d.ventasPendientes || 0) + ' pendientes';
+                }
 
                 // KPI Principal: Ingresos Reales Acumulados (desde tabla VENTA)
                 const ingresosReales = parseFloat(d.totalVentasAcumuladas) || 0;
