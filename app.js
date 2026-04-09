@@ -44,7 +44,7 @@ app.use(session({
     saveUninitialized: false,
     rolling: true,           // Resetear el timer en cada interacción/request
     cookie: {
-        maxAge: 60 * 60 * 1000 // 60 minutos de inactividad (3600000 ms) - Buffer de seguridad para advertencia cliente (30m)
+        maxAge: 20 * 60 * 1000 // 20 minutos de sesión en servidor (Buffer de seguridad para inactividad de 10m)
     }
 }));
 app.use(flash());

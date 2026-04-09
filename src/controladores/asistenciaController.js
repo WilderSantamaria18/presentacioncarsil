@@ -488,7 +488,7 @@ exports.marcarEntrada = async (req, res) => {
         const existeRegistro = await Asistencia.checkDuplicate(empleado.IdEmpleado, fechaHoy);
         
         if (existeRegistro) {
-            req.flash('error', 'Ya has marcado tu entrada hoy');
+            req.flash('error', 'Entrada ya registrada hoy.');
             return res.redirect('/asistencia/marcar');
         }
         
@@ -508,7 +508,7 @@ exports.marcarEntrada = async (req, res) => {
         
         await log(req, 'ASISTENCIAS', 'ENTRADA', `Marcó su entrada de asistencia a las ${horaActual.slice(0, 5)} - Jornada: ${asistenciaData.JornadaLaboral}`);
         
-        req.flash('success', `Entrada marcada correctamente a las ${horaActual.slice(0,5)}`);
+        req.flash('success', `¡Entrada registrada! (${horaActual.slice(0,5)})`);
         
         // Guardar la sesión antes de redirigir para asegurar que el flash se guarde
         req.session.save((err) => {
@@ -547,7 +547,7 @@ exports.marcarSalida = async (req, res) => {
         const existeRegistro = await Asistencia.checkDuplicate(empleado.IdEmpleado, fechaHoy);
         
         if (!existeRegistro) {
-            req.flash('error', 'Debes marcar tu entrada primero');
+            req.flash('error', 'Marca tu entrada primero.');
             return res.redirect('/asistencia/marcar');
         }
         
@@ -562,7 +562,7 @@ exports.marcarSalida = async (req, res) => {
         
         // Verificar si ya marcó salida
         if (registroHoy.HoraSalida) {
-            req.flash('error', 'Ya has marcado tu salida hoy');
+            req.flash('error', 'Salida ya registrada hoy.');
             return res.redirect('/asistencia/marcar');
         }
         
@@ -580,7 +580,7 @@ exports.marcarSalida = async (req, res) => {
         // Validar mínimo 2 horas de trabajo
         if (horasTrabajadas < 2) {
             console.log('VALIDACION: Menos de 2 horas, bloqueando');
-            req.flash('error', `Debes trabajar mínimo 2 horas. Has trabajado ${horasTrabajadas.toFixed(2)} horas.`);
+            req.flash('error', `Mínimo 2h de jornada requeridas. Llevas ${horasTrabajadas.toFixed(2)}h.`);
             return res.redirect('/asistencia/marcar');
         }
         
@@ -609,7 +609,7 @@ exports.marcarSalida = async (req, res) => {
         
         await log(req, 'ASISTENCIAS', 'SALIDA', `Marcó su salida de asistencia a las ${horaActual.slice(0, 5)} (${jornadaLaboral})`);
         
-        req.flash('success', `Salida marcada a las ${horaActual.slice(0,5)}. Total: ${horasTrabajadas.toFixed(2)} horas (${jornadaLaboral})`);
+        req.flash('success', `¡Salida registrada! (${horaActual.slice(0,5)})`);
         
         // Guardar la sesión antes de redirigir para asegurar que el flash se guarde
         req.session.save((err) => {

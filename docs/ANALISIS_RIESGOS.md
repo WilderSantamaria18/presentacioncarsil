@@ -25,7 +25,7 @@ Para reducir estos riesgos, es necesario implementar controles de seguridad que 
 
 **Manejo Robusto de Errores**: Todos los controladores principales (auditoriaController.js, empleadoController.js, proformaController.js, y otros) implementan bloques try-catch que capturan excepciones no previstas, evitando que errores técnicos expongan información sensible o dejen el sistema en estado inconsistente. Los errores se comunican al usuario a través de mensajes en flash, mejorando la resiliencia del sistema frente a operaciones inválidas.
 
-**Protección de Sesiones de Usuario**: El sistema implementa un timeout de 20 minutos de inactividad (cookie.maxAge en app.js), lo que previene que sesiones abandonadas sean utilizadas por terceros para acceder a datos o realizar operaciones no autorizadas. Las sesiones se gestionan activamente mediante middleware de Express.js, proporcionando separación y aislamiento entre usuarios concurrentes.
+**Protección de Sesiones de Usuario**: El sistema implementa un timeout de 10 minutos de inactividad (cookie.maxAge en app.js), lo que previene que sesiones abandonadas sean utilizadas por terceros para acceder a datos o realizar operaciones no autorizadas. Las sesiones se gestionan activamente mediante middleware de Express.js, proporcionando separación y aislamiento entre usuarios concurrentes.
 
 **Validación de Integridad de Datos**: El sistema realiza validaciones de entrada en los controladores, verificando que los datos ingresados cumplan con los formatos y valores esperados antes de permitir operaciones críticas. Asimismo, la base de datos está estructurada con constrains y triggers automáticos (como los implementados en venta_triggers.sql) que garantizan consistencia de datos.
 

@@ -229,7 +229,7 @@
                         <p
                             style="margin: 0; font-size: 0.75rem; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.025em;">
                             Límite de Inactividad</p>
-                        <p style="margin: 0; font-size: 0.95rem; font-weight: 700; color: #0f172a;">30 minutos</p>
+                        <p style="margin: 0; font-size: 0.95rem; font-weight: 700; color: #0f172a;">10 minutos</p>
                     </div>
                 </div>
 
@@ -477,8 +477,8 @@
     <script>
     (function () {
         // ── Configuración (Minimalista) ────────────────────────────
-        const INACTIVITY_MS = 30 * 60 * 1000;    // 30 minutos (Total servidor)
-        const WARN_BEFORE   = 5 * 60 * 1000;    // Mostrar modal a los 25 min (dar 5 min de margen)
+        const INACTIVITY_MS = 10 * 60 * 1000;    // 10 minutos (Total servidor/interfaz)
+        const WARN_BEFORE   = 2 * 60 * 1000;    // Mostrar modal a los 8 min (dar 2 min de margen)
 
         // ── Estado ────────────────────────────────────────────────
         let warnTimeout  = null;
