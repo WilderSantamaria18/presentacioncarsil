@@ -5,8 +5,8 @@
 -- =============================================
 
 -- Crear base de datos
-CREATE DATABASE IF NOT EXISTS DBVENTASDEMO;
-USE DBVENTASDEMO;
+--CREATE DATABASE IF NOT EXISTS DBVENTASDEMO;
+--USE DBVENTASDEMO;
 
 -- =============================================
 -- LIMPIEZA: Eliminar objetos existentes

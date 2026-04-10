@@ -1,0 +1,419 @@
+una línea del tiempo con los hitos más destacados en la historia de la empresa, abarcando desde su creación en el año 1995 como CARSIL TRADING en Lima, Perú, cuando se dedicaba principalmente a la instalación y el mantenimiento de sistemas de bombeo, hasta la actualidad. En dicho intervalo se hace mención de un hito importante como el cambio de nombre de CARSIL TRADING a CARSIL EQUIPOS Y SERVICIOS en 2006, la consolidación de su cartera de clientes, los proyectos o hitos que llevó a cabo como su participación en un concurso público para el Congreso de la República del Perú (2011), la instalación de equipos en el Centro Comercial Caminos Del Inca (2014), y la instalación de sistemas contra incendio en el Centro Comercial Nicolini Las Malvinas (actualidad).
+
+1.1.2 Análisis situacional de la Empresa
+
+CARSIL Equipos y Servicios S.A.C se encuentra situada en la ciudad de Lima en Perú y se presenta como una empresa para aplicar soluciones industriales ya que dentro del mercado de soluciones de bombeo industrial , es una organización reconocida. Ante ello nos referimos a un punto de atracción muy superior a la simple venta de equipo, sino más bien a extender la propuesta hacia un campo que contenga el diseño y mantenimiento de sistemas completos. El tipo de soluciones adoptada por esta empresa está presente en varias aplicaciones, tales como sistemas de riego agrícola, sistemas de protección contra incendios, redes de suministro de agua (uso doméstico como el uso industrial) y en su connotación en proyectos de infraestructura hidráulica de carácter nacional.
+
+La empresa actúa con un catálogo técnico que combina equipos de marcas de renombre y de muy conocido prestigio, como son HIDROSTAL, PEDROLLO, BARNES y PENTAX entre otras. La proposición comercial para los productos top de estos equipos va acompañada de manera sistemática con otro conjunto de contenido de servicios de valor añadido que contienen asesoría, instalaciones y programas estructurados de mantenimiento.
+
+El eje fundamental de su actividad se encuentra en la formulación de proformas técnicas, así como en la poderosa garantía de la ejecución de los trabajos o proyectos que se realizan para una cartera de clientes de gran variedad de sectores que la conforman: el agrícola, el minero, el de la construcción y el de los productos manufacturados. De la primera fase que se inicia con un diagnóstico y una ingeniería de diseño nacen las soluciones específicas acompañadas de un conjunto de cotizaciones que dan énfasis a los criterios de operativa eficiente, de durabilidad técnica y el hecho de cumplir estrictamente en los aspectos normativos aplicables al sector industrial de los distintos clientes.
+
+1.2 PLANTEAMIENTO DEL PROBLEMA ...........................................................  
+
+1.2.1 DESCRIPCIÓN DEL PROBLEMA ...............SGSI................................. 
+
+CARSIL Equipos y Servicios SAC es una empresa dedicada a la distribución de equipos de bombeo, es decir, bombas, electrobombas y bombas centrífugas enfocados en el ámbito domiciliario e industrial. A pesar de que tiene cierta experiencia en este ámbito y tiene diferentes productos, la empresa CARSIL Equipos y Servicios S.A.C. presenta inconvenientes relevantes en sus procesos que repercuten en su capacidad para promoverse y lograr mantenerse frente a la competencia del mercado. 
+
+El principal problema es que la empresa desarrolla de manera manual y desorganizada sus procesos de venta y administración. En este momento, la empresa está llevando a cabo presupuestos, facturas y recursos humanos de forma manual, mediante papeles o depósitos de hojas de cálculo con el mismo tipo de desorden. Todo ello hace que sean fáciles de perder documentos relevantes, que sea complicado encontrar información relativa a los clientes antiguos, y que la elaboración de las cotizaciones lleve mucho tiempo, lo que trae a colación retrasos en la atención y disminución de oportunidades de venta.
+Por otra parte, la empresa CARSIL-SAC no dispone de un sistema central para llevar un recuento de los productos disponibles en el almacén, lo cual implica que no tenga en tiempo real informaciones relativas a los equipos disponibles, lo que lleva a prometer entregas en caso de no poder cumplirlas o a perder ventas a raíz de no tener dicha información.
+
+
+1.2.2 FORMULACIÓN DEL PROBLEMA ..................................................... 
+
+La situación actual de CARSIL Equipos y Servicios S.A.C. evidencia una serie de deficiencias operativas y administrativas derivadas de la ejecución manual y desorganizada de sus procesos clave. La ausencia de herramientas tecnológicas integradas provoca demoras significativas en la elaboración de cotizaciones, pérdida de oportunidades comerciales, falta de visibilidad del inventario en tiempo real y lentitud en el procesamiento de planillas y pagos del personal técnico. Estos factores limitan no solo la capacidad de respuesta de la empresa ante sus clientes, sino también su competitividad dentro del exigente mercado de soluciones de bombeo industrial.
+
+En respuesta a esta problemática, surge la necesidad de implementar una solución tecnológica que integre, automatice y centralice el ciclo comercial, el control de inventarios y la gestión administrativa. Por lo tanto, el problema de investigación del presente proyecto se formula a través de las siguientes interrogantes:
+
+Problema General:
+¿De qué manera la implementación de un Sistema Web de Gestión de Ventas, Cotizaciones, Control de Asistencias y Pagos mejorará la eficiencia de los procesos comerciales, administrativos y de control de inventario en la empresa CARSIL S.A.C.?
+Problemas Específicos:
+
+1: ¿En qué medida la implementación de un módulo de gestión comercial automatizará el proceso de elaboración de cotizaciones y proformas, y cómo impactará esto en la reducción del tiempo de elaboración y su trazabilidad?
+
+2: ¿Cómo influirá el desarrollo de un módulo de control de inventario web en la mejora de la precisión y exactitud del registro de stock de equipos hidráulicos y accesorios en tiempo real?
+
+3: ¿De qué forma la digitalización mediante un módulo de recursos humanos reducirá el tiempo del procesamiento de planillas y mejorará la exactitud en el control de asistencia y pagos del personal técnico?
+
+1.3 OBJETIVOS ........................................................................................................  
+1.3.1 OBJETIVO GENERAL ............................................................................  
+
+Ejecutar la creación y la probanza de un Sistema Web de Gestión de Ventas, Cotizaciones, Control de Asistencias y Pagos para CARSIL S.A.C. el cual lograría hacer más eficaces y centralizar más la totalidad de los procesos comerciales, de administración y de gestión de compras de equipos del sector hidráulico, conseguiría reducir en 70% el tiempo de hacer cotizaciones y eso sí, en un período total de 6 meses.
+
+1.3.2 OBJETIVOS ESPECÍFICOS ............................................................. 
+
+Objetivo Específico 1: Automatizar el Ciclo Comercial Hidráulico
+Antes: Diseñar un sistema que permita gestionar cotizaciones y proformas.
+Versión actual: Implementar un módulo de gestión comercial donde el usuario pueda elaborar cotizaciones técnicas y proformas exportando a formato PDF de forma automatizada, pasando del tiempo de elaboración de 1h y 40 minutos por documento a solo 10 minutos, garantizando, además, que el 100% de las cotizaciones de sistemas de bombeo queden registradas y sean trazadas en el sistema.
+
+
+Objetivo Específico 2: Centralizar el Control de Inventario
+Antes: Crear un sistema que permita controlar el inventario de productos.
+Versión actual : Desarrollar un módulo de control de inventario para equipos hidráulicos (bombas, sistemas de presión, accesorios), que actualice el stock, asegurando que la exactitud sea del 100% en el control de registro de productos.
+
+Objetivo específico 3: Digitalización de la Gestión Administrativa
+Antes: Implementar sistema que gestione personal y pagos.
+Después: Implementar un módulo de recursos humanos que gestione automáticamente el supervise el registro de asistencia del personal técnico, obteniendo una disminución del 60 % en el tiempo de procesamiento de planillas para cada semana y un 100 % de exactitud en el cálculo de remuneraciones.
+
+
+
+1.4 JUSTIFICACIÓN ................................................................................................  
+
+El ciclo de vida del proyecto según Scrum se estructura en Sprints, que son iteraciones fijas de dos semanas en las que los integrantes del equipo se dedican a implementar un conjunto priorizado de funcionalidades del backlog del producto. Cada Sprint comienza con una reunión de planificación del Sprint (Sprint Planning), en la cual el PO (Product Owner) en este caso, el representante de CARSIL expone los objetivos prioritarios que nacen del diagnóstico operativo y el equipo de desarrollo, a su vez, concreta las técnicas que necesita, alineándose con módulos como el de control de asistencias, el de generación automática de facturas, el de administración de roles, etc. Esta fase garantiza que cada incremento del sistema esté directamente relacionado con los objetivos específicos del proyecto de automatización, centralización e integración.
+
+A lo largo del desarrollo de cada Sprint va habiendo reuniones diarias (Daily Scrums) con el equipo de desarrollo cuyo objetivo es hacer seguimiento de detalles que están yendo bien, problemas técnicos o funcionales, ajustando el plan de trabajo gracias a la celeridad de los cambios que está introduciendo la metodología Scrum. Estas instancias de sincronización se hicieron imprescindibles para ir manteniendo el hilo de construcción de tecnologías como Node.js, Express.js y MySQL, para poder ir solucionando pronto problemas de integración o de diseño de base de datos, y para garantizar la implementación de arquitectura MVC en todos los módulos del sistema.
+
+1.5 ALCANCE ...........................................................................................................  
+Desarrollar un Sistema Web de Gestión de Ventas, Cotizaciones, Control de Asistencias y Pagos para CARSIL S.A.C., empresa peruana especializada en la comercialización, instalación y mantenimiento de sistemas de bombeo industrial, sistemas de riego y protección contra incendios.El sistema permitirá a la empresa:
+
+Registrar y dar seguimiento a oportunidades de negocio
+Capturar solicitudes de cotización desde diversos canales (presencial, telefónico, correo)
+Asignar prioridades y fechas límite para cada proforma
+Seguir el estado de cada oportunidad (nueva, en proceso, rechazada, vencida)
+Crear facturas con cálculos automáticos de precios, impuestos 
+Generar versiones PDF de facturas
+Gestionar el ciclo completo de clientes:
+Mantener base de datos centralizada con información histórica
+Registrar contacto principal, datos de facturación
+
+Entregables
+
+ ✓Página Web Operativa:
+Interfaz de usuario simple de utilizar; diseño responsivo
+Funcionalidades completas para la gestión comercial, administrativa y operativa
+✓ Base de Datos Instaladas:
+Esquema relacional MySQL con todas las tablas implementadas
+Datos correspondientes con el estado inicial de productos, de clientes y de la configuración del sistema
+✓ Documentación Completa:
+Manual de usuario con instrucciones útiles para cada rol (Administraciones, Vendedores, Técnicos , etc).
+Guía técnica para desarrolladores con una explicación de la arquitectura MVC y de la estructura del código.
+
+✓ Sistema de Autenticación y Autorización:
+Login seguro y administrador de sesiones
+Autenticación de roles 
+Todos los módulos detallados en la sección Entregables deberán estar implementados y funcionando:
+Módulo de Gestión Comercial: cotizaciones y proformas automáticas
+Módulo de Gestión de Productos: control de productos por categoría
+Módulo de Gestión Administrativa: control de empleados y asistencias
+Sistema de Reportes : dashboard ejecutivo y reportes para ventas.
+Sistema de Seguridad y Usuarios: autenticación por roles
+Las funcionalidades críticas, que son aquellas del negocio hidráulico, deberán funcionar correctamente:
+
+
+
+Generación automática de facturas con cálculo desde la proforma
+Transformación de proformas aprobadas en facturas con numeración correlativa
+
+
+
+
+2. FUNDAMENTACIÓN TEÓRICA FUNCIONAL .......................................................... 
+2.1 MARCO HISTÓRICO ......................................................................................... 
+	
+El desarrollo de los sistemas de información y la administración empresarial ha dado lugar a un cambio radical en las últimas décadas. Hasta hace poco más de 20 años el control de las operaciones comerciales, de los inventarios, la administración del personal, las existencias se tornaron manuales. Y durante la mayor parte del siglo XX las empresas gestionaban su actividad a partir de libros contables, excel en kardex para control de almacén y hojas de asistencia del personal, que aunque funcionales para la época, tenían una gran dependencia del error humano, una gran vulnerabilidad a la pérdida de los documentos y una gran lentitud para la toma de decisiones. La llegada de la computación comercial en la década de los 1980 y 1990 hicieron que las empresas comenzarán a utilizar soluciones de escritorio, hojas de cálculo (como Microsoft Excel) por medio de la digitalización de sus procesos. Esto fue un gran avance histórico ya que significó que las empresas dejaran de utilizar cálculos manuales y almacenar datos de forma magnética. Pero en esos orígenes la informática no era otra cosa que el uso de sistemas aislados cuyas actualizaciones dependían de una persona que tuviera que actualizar su información. Más adelante, con el desarrollo del internet y de la web 2.0, entrado el año 2000, aparecieron los sistemas ERP (Enterprise Resource Planning), así como los sistemas de gestión centralizada web (menú web) que permitieron integrar todos los módulos de una empresa (ventas, compras, recursos humanos) en una base de datos única y en tiempo real. 
+
+
+2.2 MARCO TEÓRICO .............................................................................................  
+
+Para abordar las deficiencias operativas y administrativas actuales de CARSIL S.A.C., la implementación del sistema web se sustenta en principios fundamentales de ciberseguridad que garantizan la confidencialidad, integridad y disponibilidad de la información, en estricto cumplimiento de la Ley N° 29733 y su reglamento. Bajo este enfoque, se aplican controles de acceso basados en roles (RBAC) que restringen la visualización y manipulación de datos sensibles tales como la información de facturación de clientes, datos personales del personal técnico y registros de asistencia únicamente a usuarios autorizados. Asimismo, se implementan medidas técnicas como el cifrado de contraseñas y la autenticación para prevenir accesos no autorizados; mientras que la trazabilidad mediante bitácoras de auditoría permite registrar cada acción crítica dentro de los módulos comercial, administrativo y de inventario, asegurando la responsabilidad y la no repudiación de las transacciones.
+
+En paralelo, la ciberseguridad se integra al ciclo de desarrollo del software para proteger la propiedad intelectual amparada por el Decreto Legislativo N° 822 y garantizar la continuidad del negocio frente a posibles incidentes. La arquitectura del sistema se diseña con mecanismos de validación de entradas y gestión segura de sesiones. Para el cumplimiento de las disposiciones de la SUNAT y del Decreto Supremo N° 004-2006-TR, se aplican sellos de integridad y firmas electrónicas (o su equivalente parametrizado) que impiden la alteración no detectada de comprobantes de pago y registros de asistencia. De esta forma, la ciberseguridad no solo protege los activos digitales, sino que se convierte en un habilitador estratégico para la automatización segura de los procesos clave de la empresa.
+
+2.3 ANÁLISIS DE RIESGOS .................................................................................... 
+El análisis de riesgos constituye un proceso fundamental dentro de la gestión de la seguridad de la información, ya que permite identificar las posibles amenazas que podrían afectar los activos de información de una organización y establecer medidas para prevenir o mitigar dichos riesgos.
+
+
+En el contexto del Sistema Web de Gestión de Ventas, Cotizaciones, Control de Asistencias y Pagos propuesto para CARSIL Equipos y Servicios SAC, el análisis de riesgos permite evaluar las posibles vulnerabilidades que podrían comprometer la seguridad de los datos comerciales, la integridad de los registros de operaciones y la correcta ejecución de los procesos críticos del negocio.
+
+Uno de los principales activos de información en este sistema es la base de datos centralizada, la cual contiene información de clientes (datos de facturación, contactos), catálogo de productos con especificaciones técnicas, registros de proformas y facturas que constituyen documentos legales y tributarios, datos personales de los empleados, historiales de asistencia y remuneración, así como reportes analíticos para la toma de decisiones. 
+
+Entre las principales amenazas que pueden afectar estos activos se encuentran el acceso no autorizado al sistema por usuarios sin credenciales adecuadas, errores en el registro de información causados por falta de validación de datos, manipulación indebida de registros críticos como facturas o cálculos de nómina, fallas en los sistemas informáticos que paralicen las operaciones, e intentos de suplantación de identidad durante los procesos de acceso al sistema.
+
+Asimismo, existen vulnerabilidades asociadas al uso de sistemas manuales o procesos no automatizados que actualmente prevalecen en CARSIL, tales como la duplicidad de registros en diferentes formatos (Excel, papel), la falta de verificación adecuada de datos durante la entrada manual, la ausencia de mecanismos de control de acceso robustos en los procedimientos actuales, inconsistencias entre diferentes fuentes de información, y la imposibilidad de auditar quién realizó qué cambios en los registros.. Estos procesos manuales generan ineficiencias operativas, aumentan la probabilidad de errores y hacen imposible mantener trazabilidad completa de las operaciones críticas.
+
+Para reducir estos riesgos, es necesario implementar controles de seguridad que permitan proteger la información y garantizar la confiabilidad del sistema. Entre estos controles se incluyen la autenticación basada en roles mediante credenciales con contraseñas hasheadas (bcrypt) para garantizar que solo usuarios autorizados accedan al sistema; el control de acceso basado en roles que diferencia las funcionalidades disponibles para administradores, supervisores, empleados y personal contable; un sistema integral de auditoría que registra automáticamente todas las operaciones críticas en la base de datos, permitiendo trazabilidad completa de cambios en facturas, nóminas y datos sensibles; el manejo robusto de errores con bloques try-catch que evitan la exposición de información técnica y mantienen la estabilidad del sistema; la protección de sesiones mediante timeout de inactividad que impide el uso no autorizado de sesiones abandonadas; y la validación de integridad de datos a nivel de controladores y mediante restricciones en la base de datos.
+
+La implementación de estos controles permitirá fortalecer la seguridad del sistema, mejorar la gestión de la información y reducir la probabilidad de que ocurran incidentes que comprometan la integridad de los datos operacionales, la confidencialidad de la información de clientes y empleados, y la trazabilidad de las operaciones financieras y tributarias de CARSIL. Adicionalmente, estos controles automatizados eliminan las vulnerabilidades inherentes a los procesos manuales actuales, reduciendo significativamente los riesgos de duplicidad de registros, errores de entrada manual y falta de auditabilidad..
+
+2.4 Norma Técnica ISO/IEC 27001 .................................................................... 
+La norma ISO/IEC 27001 es reconocida internacionalmente como el estándar más completo para la implementación de un Sistema de Gestión de Seguridad de la Información (SGSI), cuyo propósito es garantizar que las organizaciones identifiquen, gestionen y minimicen los riesgos asociados a la protección de sus activos de información. En el contexto del desarrollo del Sistema Web de Gestión de Ventas, Cotizaciones, Control de Asistencias y Pagos para CARSIL S.A.C., la adopción de los principios de esta norma resulta indispensable, dado que la plataforma centralizará información crítica del negocio —como precios, clientes e inventarios— junto con datos sensibles de los colaboradores, incluyendo asistencias y planillas. La aplicación de estos lineamientos no solo fortalece la postura de seguridad del sistema, sino que también alinea a la empresa con buenas prácticas internacionales que protegen la continuidad operativa y la confianza de sus stakeholders.
+
+La arquitectura y el diseño de la base de datos del sistema propuesto han sido desarrollados atendiendo a los tres pilares básicos que establece la ISO/IEC 27001. En cuanto a la confidencialidad, el sistema implementa un módulo de autenticación robusta mediante credenciales seguras y un control de acceso basado en roles, de modo que sólo los usuarios autorizados puedan acceder a la información sensible según los permisos específicos asignados a cada trabajador. La integridad se garantiza a través de la automatización de procesos críticos: la generación de facturas a partir de proformas evita la edición manual de precios previamente aprobados, y las operaciones de inventario actualiza el stock de forma automática y consistente, eliminando incongruencias derivadas de intervenciones humanas no controladas.
+
+Finalmente, el principio de disponibilidad se materializa gracias a la naturaleza web del sistema, que permite a los usuarios autorizados acceder a la información y a los recursos desde cualquier ubicación con conectividad, durante toda la jornada de atención técnica y comercial de CARSIL. Con esta arquitectura, la empresa supera las limitaciones de los archivos físicos y los sistemas locales, reduciendo significativamente el riesgo de pérdida o inaccesibilidad de la información. De esta manera, la adopción de los principios de la ISO/IEC 27001 no solo fortalece la seguridad del sistema, sino que también contribuye a la eficiencia operativa y a la continuidad del negocio.
+
+
+
+2.5 Fundamentos de Seguridad Informática .................................................... 
+
+La protección de activos de información constituye un elemento crítico en las organizaciones modernas que dependen de sistemas digitales para gestionar sus operaciones comerciales. En el caso de empresas de servicios como CARSIL, que manejan información de clientes, catálogos de productos, registros financieros y datos de recursos humanos, la seguridad informática se convierte en un pilar fundamental para garantizar la continuidad operativa y la confianza de los stakeholders.
+
+La transformación de procesos manuales hacia sistemas automatizados introduce tanto oportunidades como nuevos vectores de riesgo que requieren controles específicos y bien documentados. A diferencia de entornos controlados con documentación física, los sistemas informatizados ofrecen capacidad de auditoría exponencialmente mayor, pero también exponen los datos a nuevos tipos de amenazas que no existían en operaciones manuales. Toda arquitectura de seguridad en sistemas de información se construye sobre tres dimensiones interdependientes que deben equilibrarse estratégicamente:
+
+Privacidad de la Información (Confidencialidad)
+Asegura que apenas datos sensibles sean accesibles únicamente a personal con autorización explícita. En CARSIL, esto implica que información de clientes (datos de contacto, condiciones comerciales negociadas), especificaciones de proveedores, y registros de nómina de empleados estén protegidos contra acceso no autorizado. Un empleado del departamento de ventas, por ejemplo, no debería poder visualizar historiales de asistencia o cálculos de remuneración de otros empleados, así como un administrativo no requiere acceso a detalles de negociaciones comerciales privadas con clientes específicos.
+
+Precisión y Consistencia de Registros (Integridad)
+Garantiza que los datos no sufran alteraciones no intencionadas o maliciosas durante su almacenamiento y procesamiento. En un contexto de ventas y facturación, la integridad es crítica: un registro de factura alterado podría generar inconsistencias contables o depuración incorrecta de comisiones de ventas. De similar manera, un cálculo de nómina modificado indebidamente podría generar conflictos laborales financieros. Los registros de auditoría deben ser inmutables para que no sean modificados para esconder actividades sospechosas.
+
+Operatividad Continua (Disponibilidad)
+Asegurar que los sistemas y datos sean accesibles cuando el personal autorizado los requiere para ejecutar sus funciones. Para CARSIL, esto significa que gerentes comerciales accedan a información de proformas en tiempo real para tomar decisiones de negocio, que el departamento de recursos humanos pueda registrar asistencias sin demoras administrativas, y que reportes analíticos se generen para permitir análisis de tendencias de ventas. La indisponibilidad del sistema causa parálisis operativa: sin acceso a proformas, no pueden cotizarse proyectos; sin registros de pagos de proveedores, puede interrumpirse la cadena de suministros, etc.
+Es un concepto que debemos tener claro para que no surjan brechas de disponibilidad de la información.
+
+
+
+
+
+
+3. CONSTRUCCIÓN DE LA SOLUCIÓN INGENIERIL ................................................ 
+
+Resultado de análisis situacional
+- Análisis del entorno:
+
+Actualmente, el sector de soluciones de bombeo industrial en el Perú demanda una alta capacidad de respuesta, precisión en las cotizaciones y trazabilidad en la gestión comercial y administrativa. CARSIL S.A.C., con más de 30 años de experiencia en el rubro, enfrenta un mercado cada vez más competitivo donde la eficiencia operativa y el uso de herramientas tecnológicas integradas se han convertido en factores clave para mantener la participación y la satisfacción del cliente. La falta de un sistema informático que centralice los procesos de ventas, control de inventarios, asistencia y pagos ha generado desventajas competitivas, pérdida de oportunidades comerciales por demoras en la elaboración de proformas, y una limitada visibilidad del stock en tiempo real, afectando directamente la capacidad de la empresa para responder ágilmente a las demandas del sector.
+
+- Análisis del interno 
+
+
+
+Elaborar políticas de seguridad  
+
+
+Esta política establece las directrices obligatorias para proteger los activos críticos de CARSIL SAC (Venta de equipos de bombeo y gestión comercial) contra amenazas internas y externas, garantizando la Confidencialidad, Integridad y Disponibilidad de los datos en el marco institucional.
+
+
+
+Código
+Nombre de la Política
+Objetivo
+Relación de Activos
+CARSIL-POL-ACC
+Gestión de Accesos
+Garantizar acceso basado en "mínimo privilegio". Módulo login con bloqueo de 10 min tras 3 fallos
+AI-009, AI-008
+CARSIL-POL-CI
+Protección y Cifrado de Datos
+Cifrado de claves con bcrypt (Hash) y protocolos SSL para seguridad en tránsito
+AI-001, AI-005
+CARSIL-POL-INT
+Integridad en Facturación y Proformas
+Validaciones de esquema en el backend y Triggers MySQL para control de stocks y precios.
+AI-004, AI-002
+CARSIL-POL-HUM
+Código de Ética y Confidencialidad Personal
+Acuerdos de confidencialidad  de accesos
+—
+CARSIL-POL-DEV
+Gestión de Cambios y Estabilidad del Software
+Evitar vulnerabilidades por errores de desarrollo. | Todo Software | Control de versiones en Git y protección de rutas mediante
+—
+CARSIL-POL-LEY
+Cumplimiento Legal de Protección de Datos
+Adherirse a la Ley 29733 (Derechos ARCO).
+AI-001, AI-006
+
+
+
+
+
+
+
+
+
+
+
+
+CÓDIGO: CARSIL-SGSI-POL-001 
+VERSIÓN: 0.1
+FECHA: 1 de Marzo de 2026
+ELABORADO POR: Comité de Seguridad de la Información
+APROBADO POR: Gerencia General - CARSIL SAC
+
+POLÍTICA INSTITUCIONAL DE SEGURIDAD DE LA INFORMACIÓN DE CARSIL SAC
+
+Establecer el marco de referencia para la gestión proactiva de la seguridad en CARSIL SAC. El objetivo primordial es proteger los activos de información críticos catálogo de proformas de bombas y tener registro de clientes industriales contra amenazas internas y externas. Con ello, se asegura no solo el cumplimiento normativo, sino la confianza de nuestros socios estratégicos y la continuidad del flujo de ingresos, cimiento de nuestro liderazgo en el sector de fluidos.
+
+II. Alcance
+
+Esta política es de cumplimiento imperativo a través de todas las capas de la organización:
+1. Activos: Datos comerciales, financieros, logs de auditoría y software de gestión.
+2. Personal: Desde la Alta Gerencia hasta el personal operativo y contratistas externos.
+3. Dispositivos: Infraestructura en nube, servidores locales y tablets de campo utilizadas por nuestra fuerza de ventas.
+
+III. Marco Normativo
+
+ISO/IEC 27001:2022: Gestión de Seguridad.
+Ley N° 29733: Protección de Datos Personales (Perú).
+Implementación Técnica: Basada en arquitectura Node.js / Express / MySQL.
+
+IV. Implementación en Código
+
+4.1 Blindaje de Accesos (CARSIL-POL-ACC)
+
+ Argumento: El acceso no autorizado es el principal vector de fraude financiero. 
+
+ Directriz: Se prohíbe el uso de cuentas genéricas para garantizar el rastreo de cada venta y movimiento de stock.
+ Control de Bloqueo: Se implementa un bloqueo dinámico de 10 minutos tras 3 intentos fallidos, neutralizando ataques automatizados de fuerza bruta sin comprometer permanentemente la disponibilidad del usuario.
+
+4.2 Cifrado y Protección Estratégica (CARSIL-POL-CIF)
+Argumento: La información de nuestros clientes y el algoritmo de nóminas representan el capital intelectual de la empresa.
+
+Directriz: Los datos sensibles (identificaciones y cuentas) se cifrarán mediante algoritmos de hash(`bcrypt`).
+
+4.3 Integridad en la Gestión Comercial (CARSIL-POL-INT)
+Argumento: Una base de datos inconsistente genera pérdidas económicas directas y errores en la cadena de suministros.
+
+Directriz: Queda prohibida la modificación de precios o anulación de comprobantes fuera de los flujos de validación establecidos. La integridad se garantiza mediante el uso de restricciones a nivel de base de datos (`Foreign Keys`) y reglas de negocio en el backend.
+
+4.4 Respuesta ante Incidentes y Resguardo de Continuidad (CARSIL-POL-INC/BAK)
+Argumento: La resiliencia institucional se mide por su capacidad de recuperación ante ataques como el Ransomware.
+
+Directriz: Todo incidente debe ser reportado en menos de 1 hora para el servidor de uso de la empresa, garantizando que CARSIL pueda recuperar su operatividad total incluso ante desastres críticos.
+
+4.5 Protección de Datos Personales (CARSIL-POL-LEY)
+Argumento: El respeto a la privacidad de nuestros clientes es una obligación ética y una exigencia legal (Ley 29733).
+
+Directriz: CARSIL garantiza los derechos de Acceso, Rectificación, Cancelación y Oposición (ARCO). Solo el personal con necesidad operativa podrá visualizar datos sensibles de clientes.
+
+
+
+
+
+
+
+
+
+
+Roles y Responsabilidades
+
+Rol
+Responsabilidad Principal
+Gerencia General
+Liderar la cultura de seguridad, asignar recursos económicos y aprobar normativas críticas
+Administrador de TI 
+Implementar controles técnicos, gestionar el sistema de copias de seguridad y auditar accesos al servidor.
+Ventas y Administrativos
+Custodiar credenciales personales, reportar anomalías de inmediato y respetar la privacidad de los clientes.
+
+
+
+VI. Régimen de Sanciones y Cumplimiento
+
+El estricto cumplimiento de esta normativa es imperativo para salvaguardar el patrimonio informativo de CARSIL SAC. Cualquier acción u omisión que comprometa la integridad de la información técnica o comercial será calificada como Falta Muy Grave. 
+
+Las sanciones operativas se aplicarán conforme al Reglamento Interno de Trabajo (RIT) de CARSIL SAC, sin perjuicio de las responsabilidades civiles y penales amparadas en la Ley N° 30096 (Ley de Delitos Informáticos)** y la Ley N° 29733.
+
+VIII. Ciclo de Vida y Revisión del Documento
+
+Esta política será revisada anualmente de forma programada o extraordinariamente ante cambios estructurales en la plataforma de software de la empresa o ante la aparición de nuevos vectores de riesgo.
+
+IX. Acta de Validación
+
+
+
+Elaborado por:
+
+
+
+Revisado Por:
+
+
+
+Aprobado por:
+Nombre:
+
+
+
+Robert Sanchez Quispe
+Ricardo Villavicencio Millones
+Justo Armando Carbajal
+
+Cargo:
+
+
+
+Ventas y Administrativos
+Administrador de TI 
+Gerente General - CARSIL
+
+Fecha:
+
+
+02/03/2026
+
+
+
+
+18/03/2026
+20/03/2026
+
+
+
+
+
+Determinar los controles para implementación 
+
+1. Bloqueo temporal de acceso (10 minutos tras 3 errores)
+¿Qué hace el sistema?
+Permite solo 3 intentos fallidos de contraseña. Al tercer error, el usuario no puede volver a intentarlo durante 10 minutos exactos. Pasado ese tiempo, vuelve a tener 3 nuevos intentos.
+¿Por qué?
+Sin este control, un atacante automatizado podría probar millones de combinaciones de contraseñas en pocas horas. La probabilidad de que adivine una clave débil en ese lapso es muy alta. El impacto sería la exposición de toda la cartera de clientes y los reportes de ventas.
+Con el bloqueo de 10 minutos, la probabilidad de éxito del ataque se reduce prácticamente a cero, porque el ritmo de intentos se vuelve extremadamente lento (solo 18 intentos por hora). El impacto potencial (robo de información financiera o fuga de clientes) queda neutralizado sin necesidad de intervención manual del administrador.
+
+2. Cómo el sistema diferencia un error humano de un ataque
+¿Qué hace el sistema?
+Aplica la misma regla (3 fallos → 10 minutos de espera) a cualquier intento, sin distinguir si es una persona o un programa. Pero el sistema sí registra el momento de cada fallo.
+
+¿Por qué?
+Un colaborador real comete errores espaciados (varios segundos o minutos entre fallo y fallo). Un programa de ataque genera 3 fallos en menos de 2 segundos.
+La probabilidad de que un humano active el bloqueo por error es baja, porque rara vez falla 3 veces seguidas en tan poco tiempo. Y si lo hace, el impacto es solo una pausa de 10 minutos. En cambio, la probabilidad de que un bot quede neutralizado es del 100%. Así, el sistema protege la operación diaria sin castigar al colaborador.
+
+3. Gestión de claves para evitar malas prácticas (Post-its)
+¿Qué hace el sistema?
+No obliga a cambiar la contraseña periódicamente. No bloquea la cuenta permanentemente. El reseteo de contraseña olvidada es manual y requiere validación por el administrador de TI.
+
+¿Por qué?
+Cuando un sistema es muy restrictivo (cambios forzados cada 30 días, bloqueos temporales , falta de familiarización tecnológica, y que se produce un impacto alto que genera soluciones momentáneas como la probabilidad de que el personal anote la clave en un Post-it pegado al monitor es altísima , guarde las contraseñas dentro de papeles o notas o sea la contraseña muy sencilla , Encontramos que el impacto de esa mala práctica es que cualquier visitante o compañero puede ver la clave y acceder a información sensible.
+Con este diseño, el colaborador no siente la necesidad de anotar su clave, porque puede equivocarse sin quedar fuera y no tiene que memorizar una nueva cada mes. La probabilidad de que recurra al Post-it se reduce drásticamente, y el impacto sobre la seguridad de la cartera de clientes se elimina desde la raíz del comportamiento humano.
+
+4. Trazabilidad de auditoría en tiempo real
+¿Qué hace el sistema?
+Cada vez que un usuario crea, modifica o elimina una proforma, una factura o un cliente, el sistema captura automáticamente quién lo hizo, sobre qué tabla trabajó y la fecha exacta. Esa información se guarda en una tabla llamada AUDITORÍA que no se puede modificar desde la aplicación.
+
+¿Por qué?
+En CARSIL, una factura alterada sin dejar rastro puede significar una pérdida económica directa o un conflicto con un cliente. Sin este control, si alguien cambia un monto o elimina un registro, no habría forma de saber quién fue ni cuándo ocurrió.
+
+La probabilidad de que un colaborador intente un fraude interno se reduce drásticamente cuando sabe que cada clic deja una huella imborrable. El impacto de un fraude exitoso (por ejemplo, desviar S/ 5,000 de una factura) queda neutralizado porque la auditoría permite detectar al responsable y revertir la acción. Nadie puede negar lo que hizo.
+
+5. Control de acceso basado en roles (RBAC)
+¿Qué hace el sistema?
+El sistema verifica el nivel de privilegio de cada usuario antes de mostrarle cualquier pantalla. Un vendedor solo puede ver y crear sus propias proformas. La gerencia o el administrador pueden ver el dashboard de ingresos totales y los reportes analíticos. El administrador ve todo, mientras que un empleado de asistencia solo accede a su módulo de control de horas.
+
+¿Por qué?
+Se aplica el principio de menor privilegio: cada persona tiene exactamente los accesos que necesita para hacer su trabajo, y ninguno más.
+Si la cuenta de un vendedor se ve comprometida (por ejemplo, porque dejó su sesión abierta o anotó su clave en una hoja ) el atacante solo podrá manejar proformas, no podrá ver las métricas financieras globales ni alterar la configuración del sistema. La probabilidad de que un incidente de seguridad escale hasta afectar la información crítica historial de clientes completa o reportes de ventas) es casi nula. El impacto queda limitado a lo que ese rol puede hacer, reduciendo el "radio de explosión" del problema.
+
+6. Escudo de integridad financiera (estados y cálculos exactos)
+¿Qué hace el sistema?
+Al calcular los ingresos totales, el sistema solo suma las ventas que tienen el estado COMPLETADA. Las ventas anuladas o en borrador no se incluyen. Además, procesa todos los montos con una precisión exacta de dos decimales.
+
+¿Por qué?
+Sin este control, una factura anulada podría aparecer como ingreso real, creando un crecimiento artificial. La gerencia creería que tiene más liquidez de la que realmente existe, y tomaría decisiones estratégicas equivocadas (por ejemplo, invertir dinero que no ha entrado).
+
+La probabilidad de que un error de redondeo o un filtro incorrecto desvíe los reportes es baja, pero el impacto sería grave: confiar en cifras falsas para decisiones de caja o pago a proveedores. Este control asegura que el dashboard muestre la única fuente de verdad: los S/ 23,824.20 facturados realmente, ni un centavo más ni uno menos. Protege así la toma de decisiones de la gerencia de CARSIL.
+
+
+
+
+
+4. CONCLUSIONES 
+
+La implementación del Sistema de Gestión de Seguridad de la Información (SGSI) en CARSIL SAC ha permitido la transición de una plataforma de ventas convencional hacia un entorno digital institucional robusto y resiliente. Mediante la integración de controles técnicos específicos como el cifrado de datos críticos y el bloqueo dinámico de accesos tras intentos fallidos se ha logrado mitigar los riesgos de intrusión y manipulación de datos en un 80% de impacto residual, garantizando que el activo más valioso de la empresa, su cartera de clientes industriales y su catálogo técnico, permanezca inhabilitado para cualquier acceso no autorizado o malintencionado.
+
+Asimismo, la formalización de estas políticas y su estricta alineación con la Ley N° 29733 (Ley de Protección de Datos Personales) y la Norma ISO/IEC 27001 no solo protege a la organización frente a posibles sanciones administrativas, sino que fortalece su reputación en el sector de ingeniería de fluidos. Este enfoque de "Seguridad desde el Diseño" demuestra que la coherencia entre el código de software (Node.js/MySQL) y la gobernanza administrativa es el único camino viable para asegurar la sostenibilidad operativa y la confiabilidad de los reportes financieros en la era de la ciberdelincuencia avanzada.
+
+
+5. RECOMENDACIONES
+
+Se recomienda encarecidamente establecer un programa de capacitación continua y concientización para todo el personal operativo y de ventas respecto al manejo de credenciales y la identificación de técnicas de ingeniería social (Phishing). Dado que el factor humano constituye el eslabón más vulnerable de la cadena de seguridad, es vital que los colaboradores comprendan que medidas como el bloqueo de 10 minutos no son obstáculos operativos, sino salvaguardas necesarias para proteger su propia integridad laboral y el patrimonio informativo de la empresa.
+
+Adicionalmente, se sugiere la ejecución de auditorías mensuales proactivas sobre la tabla de AUDITORÍA y las métricas de Intentos Fallidos para detectar patrones de ataque de fuerza bruta en etapas tempranas. Esta vigilancia constante permitirá ajustar los parámetros de seguridad (como la complejidad de las claves o la duración de los bloqueos) de forma dinámica, asegurando que los controles no solo sean reactivos ante fallos, sino preventivos ante la evolución constante de los vectores de amenaza digital.
