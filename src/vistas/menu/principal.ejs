@@ -813,7 +813,8 @@
                                 </div>
                             </div>
                         </div>
-                        <table class="dash-table" id="proformasTable">
+                        <div class="table-scroll-container" style="max-height: 400px; overflow-y: auto;">
+                            <table class="dash-table" id="proformasTable">
                             <thead>
                                 <tr>
                                     <th style="cursor:pointer;" onclick="sortTable(0)">Codigo <i class="bi bi-hash small text-muted"></i></th>
@@ -867,8 +868,9 @@
                                                         No hay proformas registradas</td>
                                                 </tr>
                                                 <% } %>
-                            </tbody>
-                        </table>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
 
                     <div class="table-card" style="margin-top: 20px;">

@@ -26,7 +26,7 @@
     --danger-light: #FEF2F2;
     --purple: #8B5CF6;
     --purple-light: #F5F3FF;
-    --sidebar-width: 260px;
+    --sidebar-width: 240px;
     --navbar-height: 60px;
 
     /* Liquid Glass Sidebar */
@@ -77,6 +77,13 @@ body {
     font-weight: 900;
     letter-spacing: -0.025em;
     color: #0F172A;
+}
+
+.text-truncate {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
 }
 
 /* Layout wrapper */

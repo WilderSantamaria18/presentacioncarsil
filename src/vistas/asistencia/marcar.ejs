@@ -586,6 +586,33 @@
                 setTimeout(() => a.remove(), 600);
             });
         }, 5000);
+
+        // Prevención de múltiple clic
+        let isSubmitting = false;
+        function handleAttendanceSubmit(form, btnClass) {
+            if (isSubmitting) return false;
+            
+            isSubmitting = true;
+            const btn = form.querySelector('.punch-btn');
+            const desc = btn.querySelector('.punch-desc');
+            const title = btn.querySelector('.punch-title');
+            
+            // Estilo visual de cargando
+            btn.style.opacity = '0.7';
+            btn.style.pointerEvents = 'none';
+            title.innerHTML = '<i class="bi bi-hourglass-split"></i> Procesando...';
+            desc.textContent = 'Espere un momento por favor';
+            
+            return true;
+        }
+
+        document.querySelectorAll('form').forEach(form => {
+            form.addEventListener('submit', function(e) {
+                if (!handleAttendanceSubmit(this)) {
+                    e.preventDefault();
+                }
+            });
+        });
     </script>
 </body>
 

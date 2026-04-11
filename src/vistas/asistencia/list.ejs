@@ -827,6 +827,14 @@
                 e.preventDefault();
                 alert('Debe seleccionar una jornada laboral');
                 mJornada.focus();
+                return;
+            }
+
+            // Prevenir doble clic
+            const btn = this.querySelector('button[type="submit"]');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Guardando...';
             }
         });
 
@@ -868,6 +876,14 @@
                 e.preventDefault();
                 alert('Debe seleccionar una jornada laboral');
                 cJornada.focus();
+                return;
+            }
+
+            // Prevenir doble clic
+            const btn = this.querySelector('button[type="submit"]');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Registrando...';
             }
         });
 
@@ -881,6 +897,6 @@
     });
 </script>
 <script src="/publico/js/layout.js?v=1772427290134"></script>
-<script>const pagAsistencias = new TablePagination('tbodyAsistencias', 20);</script>
+<script>const pagAsistencias = new TablePagination('tbodyAsistencias', 50);</script>
 </body>
 </html>

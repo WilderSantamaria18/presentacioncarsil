@@ -16,6 +16,8 @@ router.get('/api/proformas-por-estado', ReporteController.proformasPorEstado);
 router.get('/api/top-clientes', ReporteController.topClientesProformas);
 router.get('/api/kpis', ReporteController.obtenerKPIs);
 router.get('/api/proformas-por-cliente', ReporteController.proformasPorCliente);
+router.get('/api/top-productos', ReporteController.topProductosProformas);
+router.get('/api/top-empleados', ReporteController.topEmpleadosProformas);
 
 // APIs para datos de ventas (nuevos endpoints)
 router.get('/api/ventas-por-mes', ReporteController.ventasPorMes);

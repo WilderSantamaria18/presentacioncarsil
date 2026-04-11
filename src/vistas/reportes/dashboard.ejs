@@ -548,7 +548,7 @@
                             <button class="btn-export-rp" id="btnExportarPDF" onclick="exportarReportePDF()">
                                 <i class="bi bi-file-earmark-pdf"></i> Exportar PDF
                             </button>
-                            <button class="btn-export-rp primary" onclick="actualizarDatos()">
+                            <button class="btn-export-rp primary" id="btnActualizarDatos" onclick="actualizarDatos()">
                                 <i class="bi bi-arrow-repeat"></i> Actualizar
                             </button>
                         </div>
@@ -584,7 +584,7 @@
                         <div class="rp-chart-card">
                             <div class="rp-chart-header">
                                 <div class="rp-chart-title">Actividad Mensual</div>
-                                <div class="rp-chart-subtitle">Proformas y facturas por mes (últimos 12 meses)</div>
+                                <div class="rp-chart-subtitle" id="chartMensualSubtitle">Proformas y facturas por mes (últimos 12 meses)</div>
                             </div>
                             <div class="rp-chart-container">
                                 <canvas id="chartMensual"></canvas>
@@ -613,6 +613,16 @@
                             <div class="breakdown-title">Top Clientes</div>
                             <div class="breakdown-value" id="topClientesTotal">S/ 0</div>
                             <ul class="breakdown-list" id="topClientesList"></ul>
+                        </div>
+                        <div class="breakdown-card">
+                            <div class="breakdown-title">Top Productos</div>
+                            <div class="breakdown-value" id="topProductosTotal">S/ 0</div>
+                            <ul class="breakdown-list" id="topProductosList"></ul>
+                        </div>
+                        <div class="breakdown-card">
+                            <div class="breakdown-title">Top Empleados</div>
+                            <div class="breakdown-value" id="topEmpleadosTotal">S/ 0</div>
+                            <ul class="breakdown-list" id="topEmpleadosList"></ul>
                         </div>
                         <div class="breakdown-card">
                             <div class="breakdown-title">Resumen de Ventas</div>
@@ -647,6 +657,61 @@
         let chartMensualInstance = null;
         let chartEstadosInstance = null;
         let chartFacturasInstance = null;
+        let isRefreshing = false;
+
+        function escaparHtml(texto) {
+            return String(texto || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function formatearEtiquetaComparativa(clave, periodo) {
+            if (!clave) return '-';
+
+            const partes = clave.split('-');
+            if (periodo === 'mes' && partes.length === 3) {
+                return partes[2];
+            }
+
+            if (partes.length >= 2) {
+                const y = Number(partes[0]);
+                const m = Number(partes[1]);
+                if (!Number.isNaN(y) && !Number.isNaN(m)) {
+                    const month = new Date(y, m - 1, 1).toLocaleDateString('es-PE', { month: 'short' });
+                    return month + ' ' + y;
+                }
+            }
+
+            return clave;
+        }
+
+        function completarDiasDelMesActual(data) {
+            const hoy = new Date();
+            const anio = hoy.getFullYear();
+            const mes = hoy.getMonth() + 1;
+            const totalDias = new Date(anio, mes, 0).getDate();
+            const pad = (n) => String(n).padStart(2, '0');
+
+            const mapa = new Map((data || []).map(item => [item.mes, item]));
+            const diasCompletos = [];
+
+            for (let dia = 1; dia <= totalDias; dia++) {
+                const clave = `${anio}-${pad(mes)}-${pad(dia)}`;
+                const actual = mapa.get(clave);
+
+                diasCompletos.push(actual || {
+                    mes: clave,
+                    proformas_aprobadas: 0,
+                    ventas_realizadas: 0,
+                    total_ingresos: 0
+                });
+            }
+
+            return diasCompletos;
+        }
 
         // On load
         document.addEventListener('DOMContentLoaded', function () {
@@ -654,14 +719,35 @@
         });
 
         async function actualizarDatos() {
+            if (isRefreshing) return;
+
             const periodo = document.getElementById('periodoFiltro').value;
-            // No usamos Promise.all para evitar colisiones si hay dependencias, 
-            // aunque Chart.js es asíncrono, la destrucción debe ser limpia.
-            await cargarKPIs(periodo);
-            await cargarComparativaMensual(periodo);
-            await cargarEstados(periodo);
-            await cargarTopClientes(periodo);
-            await cargarFacturas(periodo);
+            const btnActualizar = document.getElementById('btnActualizarDatos');
+            const contenidoOriginal = btnActualizar ? btnActualizar.innerHTML : '';
+
+            isRefreshing = true;
+
+            if (btnActualizar) {
+                btnActualizar.disabled = true;
+                btnActualizar.innerHTML = '<i class="bi bi-hourglass-split"></i> Actualizando...';
+            }
+
+            try {
+                // No usamos Promise.all para evitar colisiones entre destruccion y recreacion de graficas.
+                await cargarKPIs(periodo);
+                await cargarComparativaMensual(periodo);
+                await cargarEstados(periodo);
+                await cargarTopClientes(periodo);
+                await cargarTopProductos(periodo);
+                await cargarTopEmpleados(periodo);
+                await cargarFacturas(periodo);
+            } finally {
+                isRefreshing = false;
+                if (btnActualizar) {
+                    btnActualizar.disabled = false;
+                    btnActualizar.innerHTML = contenidoOriginal;
+                }
+            }
         }
 
         // Event listener para cuando cambie el select
@@ -721,16 +807,24 @@
                     chartMensualInstance.destroy();
                 }
 
-                if (json.data && json.data.length > 0) {
-                    const labels = json.data.map(d => {
-                        const [y, m] = d.mes.split('-');
-                        const month = new Date(y, m - 1).toLocaleDateString('es-PE', { month: 'short' });
-                        return month + ' ' + y;
-                    });
+                const subtitle = document.getElementById('chartMensualSubtitle');
+                if (subtitle) {
+                    subtitle.textContent = periodo === 'mes'
+                        ? 'Proformas y facturas por dia en el mes actual'
+                        : 'Proformas y facturas por mes (ultimos 12 meses)';
+                }
 
-                    const proformas = json.data.map(d => d.proformas_aprobadas);
-                    const ventas = json.data.map(d => d.ventas_realizadas);
-                    const montos = json.data.map(d => d.total_ingresos);
+                let comparativaData = Array.isArray(json.data) ? json.data : [];
+                if (periodo === 'mes') {
+                    comparativaData = completarDiasDelMesActual(comparativaData);
+                }
+
+                if (comparativaData.length > 0) {
+                    const labels = comparativaData.map(d => formatearEtiquetaComparativa(d.mes, periodo));
+
+                    const proformas = comparativaData.map(d => Number(d.proformas_aprobadas) || 0);
+                    const ventas = comparativaData.map(d => Number(d.ventas_realizadas) || 0);
+                    const montos = comparativaData.map(d => Number(d.total_ingresos) || 0);
 
                     chartMensualInstance = new Chart(ctx.getContext('2d'), {
                         type: 'bar',
@@ -742,6 +836,9 @@
                                     data: proformas,
                                     backgroundColor: COLORS.aprobada,
                                     borderRadius: 4,
+                                    maxBarThickness: 28,
+                                    barPercentage: 0.8,
+                                    categoryPercentage: 0.75,
                                     order: 2
                                 },
                                 {
@@ -749,6 +846,9 @@
                                     data: ventas,
                                     backgroundColor: COLORS.vendida,
                                     borderRadius: 4,
+                                    maxBarThickness: 28,
+                                    barPercentage: 0.8,
+                                    categoryPercentage: 0.75,
                                     order: 2
                                 },
                                 {
@@ -779,9 +879,31 @@
                                 }
                             },
                             scales: {
-                                x: { grid: { display: false } },
+                                x: {
+                                    grid: { display: false },
+                                    ticks: {
+                                        autoSkip: true,
+                                        maxTicksLimit: periodo === 'mes' ? 12 : 10,
+                                        maxRotation: 0,
+                                        color: '#6B7280'
+                                    }
+                                },
                                 y: { beginAtZero: true, ticks: { stepSize: 1, color: '#9CA3AF' } },
-                                y1: { position: 'right', beginAtZero: true, grid: { display: false }, ticks: { callback: v => 'S/' + (v / 1000) + 'k', color: '#9CA3AF' } }
+                                y1: {
+                                    position: 'right',
+                                    beginAtZero: true,
+                                    grid: { display: false },
+                                    ticks: {
+                                        callback: (v) => {
+                                            const val = Number(v) || 0;
+                                            if (Math.abs(val) < 1000) {
+                                                return 'S/' + val.toLocaleString('es-PE');
+                                            }
+                                            return 'S/' + (val / 1000).toFixed(1) + 'k';
+                                        },
+                                        color: '#9CA3AF'
+                                    }
+                                }
                             }
                         }
                     });
@@ -891,7 +1013,7 @@
 
                 list.innerHTML = json.data.slice(0, 7).map((c, i) => {
                     // El endpoint proformas-por-cliente devuelve: cliente, cantidad, total_ventas
-                    const nombre = c.cliente || c.RazonSocial || '—';
+                    const nombre = escaparHtml(c.cliente || c.RazonSocial || '—');
                     const cantidad = parseInt(c.cantidad) || 0;
                     const monto = parseFloat(c.total_ventas) || 0;
                     const pct = totalMonto > 0 ? ((monto / totalMonto) * 100).toFixed(0) : 0;
@@ -909,6 +1031,86 @@
                     </li>`;
                 }).join('');
             } catch (err) { console.error('Error topClientes:', err); }
+        }
+
+        // ===== Top Productos por Proformas =====
+        async function cargarTopProductos(periodo = 'todo') {
+            try {
+                const res = await fetch(`/reportes/api/top-productos?periodo=${periodo}`);
+                const json = await res.json();
+                if (!json.success) return;
+
+                const totalMonto = json.data.reduce((s, d) => s + (parseFloat(d.total_ventas) || 0), 0);
+                document.getElementById('topProductosTotal').textContent =
+                    'S/ ' + Number(totalMonto).toLocaleString('es-PE', { minimumFractionDigits: 2 });
+
+                const colores = [PRIMARY, '#10B981', '#F59E0B', '#8B5CF6', '#EF4444', '#6B7280', '#EC4899', '#14B8A6'];
+                const list = document.getElementById('topProductosList');
+
+                if (!json.data || json.data.length === 0) {
+                    list.innerHTML = '<li><span class="bl-label" style="color:var(--text-muted)">Sin datos de productos</span></li>';
+                    return;
+                }
+
+                list.innerHTML = json.data.slice(0, 7).map((p, i) => {
+                    const nombre = escaparHtml(p.producto || p.Nombre || '—');
+                    const cantidad = Number(p.cantidad_total) || 0;
+                    const monto = Number(p.total_ventas) || 0;
+                    const pct = totalMonto > 0 ? ((monto / totalMonto) * 100).toFixed(0) : 0;
+                    const montoFmt = 'S/ ' + Number(monto).toLocaleString('es-PE', { minimumFractionDigits: 2 });
+
+                    return `<li>
+                        <span class="bl-label">
+                            <span class="bl-dot" style="background:${colores[i % colores.length]}"></span>
+                            ${nombre}
+                        </span>
+                        <span>
+                            <span class="bl-value">${cantidad.toLocaleString('es-PE')} und.</span>
+                            <span class="bl-pct">${montoFmt} &bull; ${pct}%</span>
+                        </span>
+                    </li>`;
+                }).join('');
+            } catch (err) { console.error('Error topProductos:', err); }
+        }
+
+        // ===== Top Empleados por Proformas =====
+        async function cargarTopEmpleados(periodo = 'todo') {
+            try {
+                const res = await fetch(`/reportes/api/top-empleados?periodo=${periodo}`);
+                const json = await res.json();
+                if (!json.success) return;
+
+                const totalMonto = json.data.reduce((s, d) => s + (parseFloat(d.total_ventas) || 0), 0);
+                document.getElementById('topEmpleadosTotal').textContent =
+                    'S/ ' + Number(totalMonto).toLocaleString('es-PE', { minimumFractionDigits: 2 });
+
+                const colores = [PRIMARY, '#10B981', '#F59E0B', '#8B5CF6', '#EF4444', '#6B7280', '#EC4899', '#14B8A6'];
+                const list = document.getElementById('topEmpleadosList');
+
+                if (!json.data || json.data.length === 0) {
+                    list.innerHTML = '<li><span class="bl-label" style="color:var(--text-muted)">Sin datos de empleados</span></li>';
+                    return;
+                }
+
+                list.innerHTML = json.data.slice(0, 7).map((e, i) => {
+                    const nombre = escaparHtml(e.empleado || '—');
+                    const cantidad = parseInt(e.total_proformas, 10) || 0;
+                    const monto = Number(e.total_ventas) || 0;
+                    const pct = totalMonto > 0 ? ((monto / totalMonto) * 100).toFixed(0) : 0;
+                    const montoFmt = 'S/ ' + Number(monto).toLocaleString('es-PE', { minimumFractionDigits: 2 });
+
+                    return `<li>
+                        <span class="bl-label">
+                            <span class="bl-dot" style="background:${colores[i % colores.length]}"></span>
+                            ${nombre}
+                        </span>
+                        <span>
+                            <span class="bl-value">${cantidad} prof.</span>
+                            <span class="bl-pct">${montoFmt} &bull; ${pct}%</span>
+                        </span>
+                    </li>`;
+                }).join('');
+            } catch (err) { console.error('Error topEmpleados:', err); }
         }
 
         async function cargarFacturas(periodo = 'todo') {

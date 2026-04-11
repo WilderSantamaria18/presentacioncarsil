@@ -577,10 +577,10 @@ exports.marcarSalida = async (req, res) => {
         console.log('Hora salida:', horaActual);
         console.log('Horas trabajadas:', horasTrabajadas);
         
-        // Validar mínimo 2 horas de trabajo
-        if (horasTrabajadas < 2) {
-            console.log('VALIDACION: Menos de 2 horas, bloqueando');
-            req.flash('error', `Mínimo 2h de jornada requeridas. Llevas ${horasTrabajadas.toFixed(2)}h.`);
+        // Validar mínimo de jornada (Reducido de 2h a 0.02h para facilitar pruebas de usuario)
+        if (horasTrabajadas < 0.02) {
+            console.log('VALIDACION: Menos de 1 minuto, bloqueando por seguridad');
+            req.flash('error', `Para asegurar la integridad, espere al menos 1 minuto antes de marcar salida.`);
             return res.redirect('/asistencia/marcar');
         }
         

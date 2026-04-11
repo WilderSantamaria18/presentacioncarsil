@@ -18,7 +18,7 @@ class ReporteController {
             // Cargar KPIs base desde FACTURA para evitar que la UI inicie en cero.
             const [kpisInicialesRows] = await conexion.query(`
                 SELECT
-                    COALESCE(SUM(f.Total), 0) as totalIngresos,
+                    COALESCE(SUM(CASE WHEN f.Estado != 'ANULADA' THEN f.Total ELSE 0 END), 0) as totalIngresos,
                     COUNT(*) as totalFacturas,
                     COUNT(CASE WHEN f.Estado = 'PAGADA' THEN 1 END) as completadas,
                     COUNT(CASE WHEN f.Estado != 'PAGADA' AND f.Estado != 'ANULADA' THEN 1 END) as pendientes,
@@ -27,6 +27,7 @@ class ReporteController {
                             CASE
                                 WHEN MONTH(f.FechaEmision) = MONTH(CURDATE())
                                  AND YEAR(f.FechaEmision) = YEAR(CURDATE())
+                                 AND f.Estado != 'ANULADA'
                                 THEN f.Total
                                 ELSE 0
                             END
@@ -34,7 +35,6 @@ class ReporteController {
                         0
                     ) as ingresosMes
                 FROM FACTURA f
-                WHERE f.Estado != 'ANULADA'
             `);
 
             const kpisIniciales = kpisInicialesRows[0] || {};
@@ -81,9 +81,9 @@ class ReporteController {
                 SELECT 
                     DATE_FORMAT(FechaEmision, '%Y-%m') as mes,
                     COUNT(*) as cantidad,
-                    SUM(COALESCE(Total, 0)) as total_ventas
+                    SUM(CASE WHEN Estado NOT IN ('ANULADA', 'RECHAZADA') THEN COALESCE(Total, 0) ELSE 0 END) as total_ventas
                 FROM PROFORMA 
-                ${whereClause || 'WHERE 1=1'} AND Estado NOT IN ('ANULADA', 'RECHAZADA')
+                ${whereClause || 'WHERE 1=1'}
                 GROUP BY DATE_FORMAT(FechaEmision, '%Y-%m')
                 ORDER BY mes ASC
             `;
@@ -98,9 +98,9 @@ class ReporteController {
                     SELECT 
                         DATE_FORMAT(FechaEmision, '%Y-%m') as mes,
                         COUNT(*) as cantidad,
-                        SUM(COALESCE(Total, 0)) as total_ventas
+                        SUM(CASE WHEN Estado != 'ANULADA' THEN COALESCE(Total, 0) ELSE 0 END) as total_ventas
                     FROM FACTURA 
-                    ${whereClause || 'WHERE 1=1'} AND Estado != 'ANULADA'
+                    ${whereClause || 'WHERE 1=1'}
                     GROUP BY DATE_FORMAT(FechaEmision, '%Y-%m')
                     ORDER BY mes ASC
                 `;
@@ -199,11 +199,11 @@ class ReporteController {
                 SELECT 
                     c.RazonSocial,
                     COUNT(p.IdProforma) as total_proformas,
-                    SUM(p.Total) as total_ventas,
-                    ROUND(AVG(p.Total), 2) as promedio_venta
+                    SUM(CASE WHEN p.Estado NOT IN ('ANULADA', 'RECHAZADA') THEN p.Total ELSE 0 END) as total_ventas,
+                    ROUND(AVG(CASE WHEN p.Estado NOT IN ('ANULADA', 'RECHAZADA') THEN p.Total ELSE NULL END), 2) as promedio_venta
                 FROM CLIENTE c
                 INNER JOIN PROFORMA p ON c.IdCliente = p.IdCliente
-                ${whereClause || 'WHERE 1=1'} AND p.Estado NOT IN ('ANULADA', 'RECHAZADA')
+                ${whereClause || 'WHERE 1=1'}
                 GROUP BY c.IdCliente, c.RazonSocial
                 ORDER BY total_proformas DESC
                 LIMIT 10
@@ -252,7 +252,7 @@ class ReporteController {
             const [totalProformas] = await conexion.query(`
                 SELECT COUNT(*) as total
                 FROM PROFORMA p
-                ${whereClauseProforma || 'WHERE 1=1'} AND p.Estado NOT IN ('ANULADA', 'RECHAZADA')
+                ${whereClauseProforma || 'WHERE 1=1'}
             `);
 
             const [totalMontoProformasResult] = await conexion.query(`
@@ -295,7 +295,7 @@ class ReporteController {
             const [totalVentas] = await conexion.query(`
                 SELECT COUNT(*) as total
                 FROM FACTURA f
-                ${whereClauseFactura || 'WHERE 1=1'} AND f.Estado != 'ANULADA'
+                ${whereClauseFactura || 'WHERE 1=1'}
             `);
 
             const [ventasMesResult] = await conexion.query(`
@@ -325,10 +325,10 @@ class ReporteController {
             const [conversionData] = await conexion.query(`
                 SELECT
                     COUNT(DISTINCT p.IdProforma) as proformas_con_ventas,
-                    (SELECT COUNT(*) FROM PROFORMA WHERE Estado NOT IN ('ANULADA', 'RECHAZADA')) as total_proformas
+                    (SELECT COUNT(*) FROM PROFORMA ${whereClauseProforma}) as total_proformas
                 FROM PROFORMA p
                 INNER JOIN FACTURA f ON p.IdProforma = f.IdProforma
-                WHERE f.Estado != 'ANULADA' AND p.Estado NOT IN ('ANULADA', 'RECHAZADA')
+                WHERE f.Estado != 'ANULADA' ${whereClauseProforma ? 'AND ' + whereClauseProforma.replace('WHERE', '') : ''}
             `);
 
             const tasaConversion = conversionData[0].total_proformas > 0
@@ -383,10 +383,10 @@ class ReporteController {
                 SELECT 
                     c.RazonSocial as cliente,
                     COUNT(p.IdProforma) as cantidad,
-                    SUM(p.Total) as total_ventas
+                    SUM(CASE WHEN p.Estado NOT IN ('ANULADA', 'RECHAZADA') THEN p.Total ELSE 0 END) as total_ventas
                 FROM CLIENTE c
                 INNER JOIN PROFORMA p ON c.IdCliente = p.IdCliente
-                ${whereClause || 'WHERE 1=1'} AND p.Estado NOT IN ('ANULADA', 'RECHAZADA')
+                ${whereClause || 'WHERE 1=1'}
                 GROUP BY c.IdCliente, c.RazonSocial
                 ORDER BY cantidad DESC
                 LIMIT 8
@@ -407,6 +407,111 @@ class ReporteController {
             });
         }
     }
+
+    // API: Obtener top productos por movimiento en proformas
+    static async topProductosProformas(req, res) {
+        try {
+            const periodo = req.query.periodo || 'todo';
+            let whereClause = '';
+
+            if (periodo === 'mes') {
+                whereClause = 'WHERE MONTH(p.FechaEmision) = MONTH(CURDATE()) AND YEAR(p.FechaEmision) = YEAR(CURDATE())';
+            } else if (periodo === 'trimestre') {
+                whereClause = 'WHERE p.FechaEmision >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH)';
+            } else if (periodo === 'semestre') {
+                whereClause = 'WHERE p.FechaEmision >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)';
+            } else if (periodo === 'anio') {
+                whereClause = 'WHERE YEAR(p.FechaEmision) = YEAR(CURDATE())';
+            }
+
+            const sql = `
+                SELECT
+                    pr.Nombre as producto,
+                    SUM(dp.Cantidad) as cantidad_total,
+                    COUNT(DISTINCT p.IdProforma) as total_proformas,
+                    COALESCE(SUM(dp.Total), 0) as total_ventas
+                FROM DETALLE_PROFORMA dp
+                INNER JOIN PROFORMA p ON p.IdProforma = dp.IdProforma
+                INNER JOIN PRODUCTO pr ON pr.IdProducto = dp.IdProducto
+                ${whereClause || 'WHERE 1=1'} AND p.Estado NOT IN ('ANULADA', 'RECHAZADA')
+                GROUP BY pr.IdProducto, pr.Nombre
+                ORDER BY cantidad_total DESC, total_ventas DESC
+                LIMIT 10
+            `;
+
+            const [resultados] = await conexion.query(sql);
+            const datosNormalizados = resultados.map(r => ({
+                producto: r.producto,
+                cantidad_total: Number(r.cantidad_total) || 0,
+                total_proformas: parseInt(r.total_proformas, 10) || 0,
+                total_ventas: Number(r.total_ventas) || 0
+            }));
+
+            res.json({
+                success: true,
+                data: datosNormalizados
+            });
+        } catch (error) {
+            console.error('Error en topProductosProformas:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Error al obtener top productos'
+            });
+        }
+    }
+
+    // API: Obtener top empleados por proformas emitidas
+    static async topEmpleadosProformas(req, res) {
+        try {
+            const periodo = req.query.periodo || 'todo';
+            let whereClause = '';
+
+            if (periodo === 'mes') {
+                whereClause = 'WHERE MONTH(p.FechaEmision) = MONTH(CURDATE()) AND YEAR(p.FechaEmision) = YEAR(CURDATE())';
+            } else if (periodo === 'trimestre') {
+                whereClause = 'WHERE p.FechaEmision >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH)';
+            } else if (periodo === 'semestre') {
+                whereClause = 'WHERE p.FechaEmision >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)';
+            } else if (periodo === 'anio') {
+                whereClause = 'WHERE YEAR(p.FechaEmision) = YEAR(CURDATE())';
+            }
+
+            const sql = `
+                SELECT
+                    CONCAT(u.Nombres, ' ', u.Apellidos) as empleado,
+                    COUNT(p.IdProforma) as total_proformas,
+                    COALESCE(SUM(p.Total), 0) as total_ventas,
+                    ROUND(AVG(p.Total), 2) as promedio_venta
+                FROM EMPLEADO e
+                INNER JOIN USUARIO u ON u.IdUsuario = e.IdUsuario
+                INNER JOIN PROFORMA p ON p.IdUsuario = e.IdUsuario
+                ${whereClause || 'WHERE 1=1'} AND p.Estado NOT IN ('ANULADA', 'RECHAZADA')
+                GROUP BY e.IdEmpleado, u.Nombres, u.Apellidos
+                ORDER BY total_proformas DESC, total_ventas DESC
+                LIMIT 10
+            `;
+
+            const [resultados] = await conexion.query(sql);
+            const datosNormalizados = resultados.map(r => ({
+                empleado: r.empleado,
+                total_proformas: parseInt(r.total_proformas, 10) || 0,
+                total_ventas: Number(r.total_ventas) || 0,
+                promedio_venta: Number(r.promedio_venta) || 0
+            }));
+
+            res.json({
+                success: true,
+                data: datosNormalizados
+            });
+        } catch (error) {
+            console.error('Error en topEmpleadosProformas:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Error al obtener top empleados'
+            });
+        }
+    }
+
     // NUEVO ENDPOINT: Obtener datos de ventas mensuales
     static async ventasPorMes(req, res) {
         try {
@@ -427,9 +532,9 @@ class ReporteController {
                 SELECT
                     DATE_FORMAT(f.FechaEmision, '%Y-%m') as mes,
                     COUNT(*) as cantidad,
-                    COALESCE(SUM(f.Total), 0) as total_ventas
+                    COALESCE(SUM(CASE WHEN f.Estado != 'ANULADA' THEN f.Total ELSE 0 END), 0) as total_ventas
                 FROM FACTURA f
-                ${whereClause || 'WHERE 1=1'} AND f.Estado != 'ANULADA'
+                ${whereClause || 'WHERE 1=1'}
                 GROUP BY DATE_FORMAT(f.FechaEmision, '%Y-%m')
                 ORDER BY mes ASC
             `;
@@ -475,11 +580,11 @@ class ReporteController {
                 SELECT 
                     c.RazonSocial,
                     COUNT(f.IdFactura) as total_ventas,
-                    COALESCE(SUM(f.Total), 0) as total_monto,
-                    ROUND(AVG(f.Total), 2) as promedio_venta
+                    COALESCE(SUM(CASE WHEN f.Estado != 'ANULADA' THEN f.Total ELSE 0 END), 0) as total_monto,
+                    ROUND(AVG(CASE WHEN f.Estado != 'ANULADA' THEN f.Total ELSE NULL END), 2) as promedio_venta
                 FROM CLIENTE c
                 INNER JOIN FACTURA f ON c.IdCliente = f.IdCliente
-                ${whereClause || 'WHERE 1=1'} AND f.Estado != 'ANULADA'
+                ${whereClause || 'WHERE 1=1'}
                 GROUP BY c.IdCliente, c.RazonSocial
                 ORDER BY total_monto DESC
                 LIMIT 10
@@ -791,10 +896,12 @@ class ReporteController {
                 whereClauseFactura = 'WHERE YEAR(FechaEmision) = YEAR(CURDATE())';
             }
 
-            // 1. Obtener proformas aprobadas por mes
+            const formatoPeriodo = periodo === 'mes' ? '%Y-%m-%d' : '%Y-%m';
+
+            // 1. Obtener proformas aprobadas por periodo
             const sqlProformas = `
                 SELECT 
-                    DATE_FORMAT(FechaEmision, '%Y-%m') as mes,
+                    DATE_FORMAT(FechaEmision, '${formatoPeriodo}') as mes,
                     COUNT(*) as cantidad_aprobadas
                 FROM PROFORMA
                 ${whereClauseProforma || 'WHERE 1=1'} AND Estado IN ('APROBADA', 'CONVERTIDA')
@@ -802,10 +909,10 @@ class ReporteController {
                 ORDER BY mes ASC
             `;
 
-            // 2. Obtener ventas por mes
+            // 2. Obtener ventas por periodo
             const sqlVentas = `
                 SELECT 
-                    DATE_FORMAT(FechaEmision, '%Y-%m') as mes,
+                    DATE_FORMAT(FechaEmision, '${formatoPeriodo}') as mes,
                     COUNT(*) as cantidad_ventas,
                     SUM(COALESCE(Total, 0)) as total_monto
                 FROM FACTURA
