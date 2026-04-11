@@ -281,32 +281,6 @@
                                                                             <span
                                                                                 class="material-symbols-outlined text-lg leading-none">edit</span>
                                                                         </a>
-                                                                        <!-- Enviar Correo -->
-                                                                        <% if (factura.ClienteEmail) { %>
-                                                                            <button type="button"
-                                                                                onclick="enviarCorreoFactura(this.dataset.id, this.dataset.codigo, this.dataset.email)"
-                                                                                 data-id="<%= factura.IdFactura %>"
-                                                                                 data-codigo="<%= factura.Codigo %>"
-                                                                                 data-email="<%= factura.ClienteEmail %>"
-                                                                                class="p-1.5 hover:bg-indigo-50 rounded-lg transition-colors text-slate-500 hover:text-indigo-600"
-                                                                                title="Enviar a <%= factura.ClienteEmail %>">
-                                                                                <span
-                                                                                    class="material-symbols-outlined text-lg leading-none">mail</span>
-                                                                            </button>
-                                                                            <% } %>
-                                                                                <!-- Marcar pagada -->
-                                                                                <% if (factura.Estado==='PENDIENTE' ) {
-                                                                                    %>
-                                                                                    <button type="button"
-                                                                                        onclick="marcarComoPagada(this.dataset.id, this.dataset.codigo)"
-                                                                                         data-id="<%= factura.IdFactura %>"
-                                                                                         data-codigo="<%= factura.Codigo %>"
-                                                                                        class="p-1.5 hover:bg-emerald-50 rounded-lg transition-colors text-slate-500 hover:text-emerald-600"
-                                                                                        title="Marcar como pagada">
-                                                                                        <span
-                                                                                            class="material-symbols-outlined text-lg leading-none">check_circle</span>
-                                                                                    </button>
-                                                                                    <% } %>
                                                                                         <!-- Eliminar / Reactivar -->
                                                                                         <% if (factura.Estado === 'ANULADA') { %>
                                                                                         <button type="button"
@@ -412,33 +386,6 @@
             }
         }
 
-        // Marcar factura como pagada
-        async function marcarComoPagada(idFactura, codigo) {
-            if (!confirm(`¿Marcar factura ${codigo} como PAGADA?`)) return;
-
-            try {
-                const res = await fetch(`/facturas/${idFactura}/estado`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({ Estado: 'PAGADA' })
-                });
-
-                const json = await res.json();
-
-                if (json.success) {
-                    alert('✅ Factura actualizada a PAGADA');
-                    location.reload();
-                } else {
-                    alert('❌ Error: ' + (json.message || 'Error desconocido'));
-                }
-            } catch (error) {
-                console.error('Error:', error);
-                alert('❌ Error al actualizar: ' + error.message);
-            }
-        }
-
         // Reactivar factura (mover de ANULADA a PENDIENTE)
         async function reactivarFactura(idFactura, codigo) {
             if (!confirm(`¿Reactivar la factura ${codigo} (el estado pasará a PENDIENTE)?`)) return;
@@ -460,37 +407,6 @@
                 console.error('Error:', error);
                 alert('❌ Error al reactivar: ' + error.message);
             }
-        }
-
-        // Enviar factura por correo
-        function enviarCorreoFactura(idFactura, codigoFactura, emailList) {
-            if (!confirm(`¿Enviar la Factura ${codigoFactura} al correo ${emailList}?`)) return;
-
-            // Mostrar un mensaje de carga ya que toma un tiempo
-            const loadingMsg = document.createElement('div');
-            loadingMsg.innerHTML = '<div style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:9999;display:flex;align-items:center;justify-content:center;color:white;font-size:20px;">Enviando correo... Por favor espere.</div>';
-            document.body.appendChild(loadingMsg);
-
-            fetch(`/facturas/${idFactura}/enviar-email`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                }
-            })
-                .then(response => response.json())
-                .then(data => {
-                    document.body.removeChild(loadingMsg);
-                    if (data.success) {
-                        alert(`✅ Éxito: ${data.message}`);
-                    } else {
-                        alert(`❌ Error: ${data.message}`);
-                    }
-                })
-                .catch(error => {
-                    document.body.removeChild(loadingMsg);
-                    console.error('Error al enviar correo:', error);
-                    alert('❌ Ocurrió un problema de red enviando la factura al servidor.');
-                });
         }
     </script>
     <script src="/publico/js/layout.js?v=1772427290135"></script>

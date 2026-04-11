@@ -93,6 +93,9 @@
                     <option value="3">Marca</option>
                     <option value="4">Modelo</option>
                     <option value="5">Tipo</option>
+                    <option value="6">Unidad</option>
+                    <option value="7">Stock</option>
+                    <option value="8">Estado</option>
                 </select>
                 <button onclick="abrirModalCrear()"
                         class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#3b4bc9] text-white font-semibold rounded-lg hover:bg-[#3b4bc9]/90 hover:shadow-lg transition-all text-sm">
@@ -114,6 +117,10 @@
                                 <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Marca / Modelo</th>
                                 <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Tipo</th>
                                 <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Unidad</th>
+                                <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest text-center">Stock</th>
+                                <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest text-center">Stock Min.</th>
+                                <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest text-center">Estado</th>
+                                <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Fecha Registro</th>
                                 <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Precio</th>
                                 <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest text-right">Acciones</th>
                             </tr>
@@ -171,6 +178,28 @@
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
                                     <%= producto.UnidadMedida || 'UNID' %>
                                 </td>
+                                <!-- Stock -->
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    <span class="text-sm font-semibold <%= Number(producto.Stock || 0) <= Number(producto.StockMinimo || 5) ? 'text-rose-600' : 'text-slate-700' %>">
+                                        <%= Number(producto.Stock || 0) %>
+                                    </span>
+                                </td>
+                                <!-- Stock mínimo -->
+                                <td class="px-6 py-4 whitespace-nowrap text-center text-sm text-slate-500">
+                                    <%= Number(producto.StockMinimo || 5) %>
+                                </td>
+                                <!-- Estado -->
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    <% if (Number(producto.Estado) === 1) { %>
+                                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">Activo</span>
+                                    <% } else { %>
+                                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-200 text-slate-600">Inactivo</span>
+                                    <% } %>
+                                </td>
+                                <!-- Fecha de registro -->
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                                    <%= producto.FechaRegistro ? new Date(producto.FechaRegistro).toLocaleDateString('es-PE') : '—' %>
+                                </td>
                                 <!-- Precio -->
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <span class="text-sm font-bold text-emerald-700">
@@ -190,6 +219,10 @@
                                             data-modelo="<%= (producto.Modelo || '').replace(/\"/g,'&quot;') %>"
                                             data-tipo="<%= (producto.Tipo || '').replace(/\"/g,'&quot;') %>"
                                             data-unidadmedida="<%= (producto.UnidadMedida || 'UNID') %>"
+                                            data-stock="<%= Number(producto.Stock || 0) %>"
+                                            data-stockminimo="<%= Number(producto.StockMinimo || 5) %>"
+                                            data-estado="<%= Number(producto.Estado || 1) %>"
+                                            data-fecharegistro="<%= producto.FechaRegistro ? new Date(producto.FechaRegistro).toLocaleString('es-PE') : '' %>"
                                             data-preciounitario="<%= producto.PrecioUnitario || 0 %>"
                                             class="p-1.5 hover:bg-slate-100 rounded-lg transition-colors text-slate-500 hover:text-[#3b4bc9]"
                                             title="Editar">
@@ -216,7 +249,7 @@
                             <% }); %>
                             <% } else { %>
                             <tr>
-                                <td colspan="8" class="text-center py-16">
+                                <td colspan="13" class="text-center py-16">
                                     <span class="material-symbols-outlined text-5xl text-slate-300 block mb-3">inventory_2</span>
                                     <p class="text-slate-500 font-medium mb-1">
                                         <% if ((terminoBusqueda && terminoBusqueda.length > 0) || (codigo && codigo.length > 0)) { %>
@@ -383,6 +416,27 @@
                             </div>
                             <p class="text-xs text-slate-400 mt-1">Precio sin IGV</p>
                         </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1.5">Stock Actual</label>
+                            <input name="Stock" type="number" min="0" step="1" value="0"
+                                   class="block w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#3b4bc9]/20 focus:border-[#3b4bc9] text-sm transition-all outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1.5">Stock Mínimo</label>
+                            <input name="StockMinimo" type="number" min="0" step="1" value="5"
+                                   class="block w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#3b4bc9]/20 focus:border-[#3b4bc9] text-sm transition-all outline-none">
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-slate-700 mb-1.5">Estado</label>
+                            <select name="Estado"
+                                    class="block w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#3b4bc9]/20 focus:border-[#3b4bc9] text-sm transition-all outline-none">
+                                <option value="1" selected>Activo</option>
+                                <option value="0">Inactivo</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -522,6 +576,33 @@
                                        class="block w-full pl-10 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#3b4bc9]/20 focus:border-[#3b4bc9] text-sm transition-all outline-none">
                             </div>
                         </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1.5">Stock Actual</label>
+                            <input id="e_stock" name="Stock" type="number" min="0" step="1"
+                                   class="block w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#3b4bc9]/20 focus:border-[#3b4bc9] text-sm transition-all outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1.5">Stock Mínimo</label>
+                            <input id="e_stockminimo" name="StockMinimo" type="number" min="0" step="1"
+                                   class="block w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#3b4bc9]/20 focus:border-[#3b4bc9] text-sm transition-all outline-none">
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-slate-700 mb-1.5">Estado</label>
+                            <select id="e_estado" name="Estado"
+                                    class="block w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-[#3b4bc9]/20 focus:border-[#3b4bc9] text-sm transition-all outline-none">
+                                <option value="1">Activo</option>
+                                <option value="0">Inactivo</option>
+                            </select>
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-slate-700 mb-1.5">Fecha de Registro</label>
+                            <input id="e_fecharegistro" type="text" disabled
+                                   class="block w-full px-3 py-2.5 bg-slate-100 border border-slate-200 rounded-lg text-sm text-slate-500">
+                        </div>
                     </div>
                 </div>
             </div>
@@ -547,7 +628,17 @@
     // ——— Filtro tabla ———
     const campoFiltro = document.getElementById('campoFiltro');
     const valorFiltro = document.getElementById('valorFiltro');
-    const colMap = { '0': 0, '1': 1, '2': 2, '3': 3, '4': 4, '5': 5 };
+    const colMap = {
+        '0': 1,  // Código
+        '1': 2,  // Nombre
+        '2': 3,  // Descripción
+        '3': 4,  // Marca/Modelo
+        '4': 5,  // Tipo
+        '5': 6,  // Unidad
+        '6': 7,  // Stock
+        '7': 9,  // Estado
+        '8': 9   // Estado
+    };
 
     if (campoFiltro && valorFiltro) {
         [campoFiltro, valorFiltro].forEach(el =>
@@ -589,12 +680,19 @@
         document.getElementById('e_marca').value          = d.marca          || '';
         document.getElementById('e_modelo').value         = d.modelo         || '';
         document.getElementById('e_tipo').value           = d.tipo           || '';
+        document.getElementById('e_stock').value          = d.stock          || '0';
+        document.getElementById('e_stockminimo').value    = d.stockminimo    || '5';
+        document.getElementById('e_fecharegistro').value  = d.fecharegistro  || 'No disponible';
         document.getElementById('e_preciounitario').value = d.preciounitario || '0';
 
         // Seleccionar unidad
         const sel = document.getElementById('e_unidadmedida');
         const val = d.unidadmedida || 'UNID';
         for (let opt of sel.options) { opt.selected = opt.value === val; }
+
+        const estadoSel = document.getElementById('e_estado');
+        const estadoVal = d.estado === '0' ? '0' : '1';
+        for (let opt of estadoSel.options) { opt.selected = opt.value === estadoVal; }
 
         abrirModal('modalEditar');
     }

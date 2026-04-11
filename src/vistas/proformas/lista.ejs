@@ -415,16 +415,6 @@
                                                                                 <span
                                                                                     class="material-symbols-outlined text-lg leading-none">visibility</span>
                                                                             </a>
-                                                                            <!-- Enviar Correo -->
-                                                                            <% if (pf.ClienteEmail) { %>
-                                                                                <button type="button"
-                                                                                    onclick="enviarCorreoProforma(this.dataset.id, this.dataset.codigo, this.dataset.email)" data-id="<%= pf.IdProforma %>" data-codigo="<%= pf.Codigo %>" data-email="<%= pf.ClienteEmail %>"
-                                                                                    class="p-1.5 hover:bg-indigo-50 rounded-lg transition-colors text-slate-500 hover:text-indigo-600"
-                                                                                    title="Enviar a <%= pf.ClienteEmail %>">
-                                                                                    <span
-                                                                                        class="material-symbols-outlined text-lg leading-none">mail</span>
-                                                                                </button>
-                                                                                <% } %>
                                                                             <% if (pf.Estado === 'ANULADA') { %>
                                                                                 <form
                                                                                     action="/proformas/<%= pf.IdProforma %>/activar"
@@ -597,48 +587,6 @@
                     });
                     pagProformas.reset();
                 }
-            }
-
-            // Enviar proforma por correo
-            function enviarCorreoProforma(idProforma, codigoProforma, emailList) {
-                console.log("-> Botón clickeado. Iniciando enviarCorreoProforma para: " + codigoProforma);
-
-                // Mostrar un mensaje de carga ya que toma un tiempo
-                const loadingMsg = document.createElement('div');
-                loadingMsg.id = 'loadingNetworkCall';
-                loadingMsg.innerHTML = '<div style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.8);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;font-size:24px;"><span class="material-symbols-outlined animate-spin" style="font-size:40px; margin-bottom:15px">sync</span><p>Conectando con el servidor...</p></div>';
-                document.body.appendChild(loadingMsg);
-
-                console.log("-> Realizando Petición Fetch a /proformas/" + idProforma + "/enviar-email");
-
-                fetch(`/proformas/${idProforma}/enviar-email`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    }
-                })
-                    .then(response => {
-                        console.log("-> Respuesta Headers recibida del servidor: HTTP", response.status);
-                        return response.json();
-                    })
-                    .then(data => {
-                        console.log("-> Body recibido:", data);
-                        const msgDiv = document.getElementById('loadingNetworkCall');
-                        if (msgDiv) msgDiv.remove();
-
-                        if (data.success) {
-                            alert(`✅ ¡El correo ha sido enviado satisfactoriamente!\nRevisa la bandeja de: ${emailList}`);
-                        } else {
-                            alert(`❌ Se rechazó el envío de correo.\nDetalle: ${data.message}\nError Interno: ${data.error || 'N/A'}`);
-                        }
-                    })
-                    .catch(error => {
-                        const msgDiv = document.getElementById('loadingNetworkCall');
-                        if (msgDiv) msgDiv.remove();
-
-                        console.error('-> Fetch falló por problema de RED:', error);
-                        alert(`❌ El navegador no pudo conectar con el servidor para mandar la proforma.\nError: ${error.message}`);
-                    });
             }
         </script>
         <script src="/publico/js/layout.js?v=1772427290135"></script>

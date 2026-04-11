@@ -70,6 +70,29 @@
                                     <label class="form-label">Precio Unitario (S/)</label>
                                     <input type="number" step="0.01" name="PrecioUnitario" class="form-control-modern" value="<%= producto.PrecioUnitario %>" required>
                                 </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Stock Actual</label>
+                                    <input type="number" min="0" step="1" name="Stock" class="form-control-modern" value="<%= producto.Stock || 0 %>">
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Stock Mínimo</label>
+                                    <input type="number" min="0" step="1" name="StockMinimo" class="form-control-modern" value="<%= producto.StockMinimo || 5 %>">
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Estado</label>
+                                    <select name="Estado" class="form-control-modern" required>
+                                        <option value="1" <%= Number(producto.Estado) === 1 ? 'selected' : '' %>>Activo</option>
+                                        <option value="0" <%= Number(producto.Estado) === 0 ? 'selected' : '' %>>Inactivo</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Fecha de Registro</label>
+                                    <input type="text" class="form-control-modern" value="<%= producto.FechaRegistro ? new Date(producto.FechaRegistro).toLocaleString('es-PE') : 'No disponible' %>" disabled>
+                                </div>
                             </div>
                             <div class="mt-4 d-flex justify-content-end">
                                 <a href="/productos" class="btn-form btn-form-cancel me-2">Cancelar</a>

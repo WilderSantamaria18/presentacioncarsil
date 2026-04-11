@@ -83,8 +83,13 @@ class FacturaController {
 
             const {
                 IdProforma, IdCliente, IdEmpresa, FechaEmision, FechaVencimiento,
-                FormaPago, Observaciones, productos
+                FormaPago, Observaciones, productos, Estado
             } = req.body;
+
+            const estadosPermitidos = ['PENDIENTE', 'PAGADA', 'VENCIDA', 'ANULADA'];
+            const estadoFactura = estadosPermitidos.includes(String(Estado || '').toUpperCase())
+                ? String(Estado).toUpperCase()
+                : 'PENDIENTE';
 
             // Validaciones básicas
             if (!IdCliente || !IdEmpresa || !FechaEmision || !productos || productos.length === 0) {
@@ -128,7 +133,7 @@ class FacturaController {
                 SubTotal: subTotal,
                 TotalIGV: igv,
                 Total: totalFinal,
-                Estado: 'PENDIENTE',
+                Estado: estadoFactura,
                 FormaPago: FormaPago || null,
                 Observaciones: Observaciones || null
             };
@@ -565,7 +570,12 @@ class FacturaController {
 
             const idProforma = req.body.IdProforma;
             const idUsuario = req.session.usuario.IdUsuario;
-            const { FechaVencimiento, FormaPago, Observaciones, productosAdicionales } = req.body;
+            const { FechaVencimiento, FormaPago, Observaciones, productosAdicionales, Estado } = req.body;
+
+            const estadosPermitidos = ['PENDIENTE', 'PAGADA', 'VENCIDA', 'ANULADA'];
+            const estadoFactura = estadosPermitidos.includes(String(Estado || '').toUpperCase())
+                ? String(Estado).toUpperCase()
+                : 'PENDIENTE';
 
             if (!idProforma) {
                 const [clientes, productos, empresas, proformas] = await Promise.all([
@@ -714,7 +724,7 @@ class FacturaController {
                 SubTotal: subtotalFinal,
                 TotalIGV: igvFinal,
                 Total: totalFinal,
-                Estado: 'PENDIENTE',
+                Estado: estadoFactura,
                 FormaPago: FormaPago || proformaData.FormaPago || null,
                 Observaciones: Observaciones || null
             };

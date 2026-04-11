@@ -54,6 +54,7 @@ exports.mostrarFormularioCrear = (req, res) => {
 // Crear nuevo producto
 exports.crearProducto = async (req, res) => {
     try {
+        const estado = parseInt(req.body.Estado, 10);
         const productoData = {
             Codigo: req.body.Codigo,
             Nombre: req.body.Nombre,
@@ -64,10 +65,11 @@ exports.crearProducto = async (req, res) => {
             UnidadMedida: req.body.UnidadMedida || 'UNID',
             PrecioUnitario: req.body.PrecioUnitario || 0,
             Stock: parseInt(req.body.Stock) || 0,
-            StockMinimo: parseInt(req.body.StockMinimo) || 5
+            StockMinimo: parseInt(req.body.StockMinimo) || 5,
+            Estado: estado === 0 ? 0 : 1
         };
         await Producto.crear(productoData);
-        await log(req, 'PRODUCTOS', 'CREAR', `Creo el producto: ${productoData.Nombre} (Cod: ${productoData.Codigo}, Precio: S/ ${productoData.PrecioUnitario})`);
+        await log(req, 'PRODUCTOS', 'CREAR', `Creo el producto: ${productoData.Nombre} (Cod: ${productoData.Codigo}, Precio: S/ ${productoData.PrecioUnitario}, Estado: ${productoData.Estado})`);
         res.redirect('/productos?success=Producto creado exitosamente');
     } catch (error) {
         console.error('Error al crear producto:', error);
@@ -105,6 +107,7 @@ exports.mostrarFormularioEditar = async (req, res) => {
 // Actualizar producto
 exports.actualizarProducto = async (req, res) => {
     try {
+        const estado = parseInt(req.body.Estado, 10);
         const productoData = {
             Codigo: req.body.Codigo,
             Nombre: req.body.Nombre,
@@ -115,10 +118,11 @@ exports.actualizarProducto = async (req, res) => {
             UnidadMedida: req.body.UnidadMedida || 'UNID',
             PrecioUnitario: req.body.PrecioUnitario || 0,
             Stock: parseInt(req.body.Stock) || 0,
-            StockMinimo: parseInt(req.body.StockMinimo) || 5
+            StockMinimo: parseInt(req.body.StockMinimo) || 5,
+            Estado: estado === 0 ? 0 : 1
         };
         await Producto.actualizar(req.params.id, productoData);
-        await log(req, 'PRODUCTOS', 'ACTUALIZAR', `Actualizo el producto ID ${req.params.id}: ${productoData.Nombre} (Precio: S/ ${productoData.PrecioUnitario})`);
+        await log(req, 'PRODUCTOS', 'ACTUALIZAR', `Actualizo el producto ID ${req.params.id}: ${productoData.Nombre} (Precio: S/ ${productoData.PrecioUnitario}, Estado: ${productoData.Estado})`);
         res.redirect('/productos?success=Producto actualizado exitosamente');
     } catch (error) {
         console.error('Error al actualizar producto:', error);

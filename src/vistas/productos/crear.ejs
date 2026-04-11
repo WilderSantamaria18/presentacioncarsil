@@ -154,6 +154,43 @@
                                         <small class="text-muted">Precio sin IGV</small>
                                     </div>
                                 </div>
+
+                                <div class="col-md-4">
+                                    <div class="form-group-modern">
+                                        <label class="label-modern">Stock Actual</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text input-group-text-modern">
+                                                <i class="bi bi-boxes"></i>
+                                            </span>
+                                            <input type="number" min="0" step="1" name="Stock" class="form-control-modern input-modern" placeholder="0" value="0">
+                                        </div>
+                                        <small class="text-muted">Cantidad disponible en inventario</small>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="form-group-modern">
+                                        <label class="label-modern">Stock Mínimo</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text input-group-text-modern">
+                                                <i class="bi bi-exclamation-triangle"></i>
+                                            </span>
+                                            <input type="number" min="0" step="1" name="StockMinimo" class="form-control-modern input-modern" placeholder="5" value="5">
+                                        </div>
+                                        <small class="text-muted">Umbral para activar alerta de reposición</small>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="form-group-modern">
+                                        <label class="label-modern">Estado</label>
+                                        <select name="Estado" class="form-control-modern form-select-modern input-modern">
+                                            <option value="1" selected>Activo</option>
+                                            <option value="0">Inactivo</option>
+                                        </select>
+                                        <small class="text-muted">Disponibilidad del producto en el sistema</small>
+                                    </div>
+                                </div>
                             </div>
                             
                             <div class="d-flex justify-content-end gap-3 mt-4 pt-3 border-top">

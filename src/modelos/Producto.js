@@ -25,7 +25,7 @@ class Producto {
     static async crear(productoData) {
         const sql = `INSERT INTO PRODUCTO 
             (Codigo, Nombre, Descripcion, Marca, Modelo, Tipo, UnidadMedida, PrecioUnitario, Stock, StockMinimo, Estado) 
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`;
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
         const valores = [
             productoData.Codigo,
             productoData.Nombre,
@@ -36,7 +36,8 @@ class Producto {
             productoData.UnidadMedida,
             productoData.PrecioUnitario,
             productoData.Stock || 0,
-            productoData.StockMinimo || 5
+            productoData.StockMinimo || 5,
+            productoData.Estado === 0 ? 0 : 1
         ];
         await conexion.query(sql, valores);
     }
@@ -59,7 +60,8 @@ class Producto {
                 UnidadMedida = ?, 
                 PrecioUnitario = ?,
                 Stock = ?,
-                StockMinimo = ?
+                StockMinimo = ?,
+                Estado = ?
             WHERE IdProducto = ?
         `;
         const valores = [
@@ -73,6 +75,7 @@ class Producto {
             productoData.PrecioUnitario,
             productoData.Stock || 0,
             productoData.StockMinimo || 5,
+            productoData.Estado === 0 ? 0 : 1,
             id
         ];
         await conexion.query(sql, valores);
