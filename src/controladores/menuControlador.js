@@ -30,33 +30,12 @@ exports.mostrarMenu = async (req, res) => {
         // Mantener filtros actuales para tablas con FechaRegistro local.
         const filterWhere = buildFilterWhere('FechaRegistro');
 
-        // Compatibilidad con Railway: detectar columnas de fecha disponibles en PROFORMA.
-        let fechaFiltroProforma = null;
-        let fechaActividadExpr = 'NULL';
-        try {
-            const [proformaColumns] = await pool.query('SHOW COLUMNS FROM PROFORMA');
-            const columnSet = new Set((proformaColumns || []).map(col => String(col.Field || '').toLowerCase()));
-            const hasFechaEmision = columnSet.has('fechaemision');
-            const hasFechaRegistro = columnSet.has('fecharegistro');
-
-            // Railway suele tener FechaEmision consistente como fecha de negocio.
-            if (hasFechaEmision && hasFechaRegistro) {
-                fechaFiltroProforma = 'FechaEmision';
-                fechaActividadExpr = `COALESCE(NULLIF(DATE(FechaEmision), '0000-00-00'), NULLIF(DATE(FechaRegistro), '0000-00-00'))`;
-            } else if (hasFechaEmision) {
-                fechaFiltroProforma = 'FechaEmision';
-                fechaActividadExpr = `NULLIF(DATE(FechaEmision), '0000-00-00')`;
-            } else if (hasFechaRegistro) {
-                fechaFiltroProforma = 'FechaRegistro';
-                fechaActividadExpr = `NULLIF(DATE(FechaRegistro), '0000-00-00')`;
-            }
-        } catch (err) {
-            console.error('Error al detectar columnas de PROFORMA:', err.message);
-        }
-
-        const filterWhereProforma = buildFilterWhere(fechaFiltroProforma);
-        const filterWhereProformaAlias = buildFilterWhere(fechaFiltroProforma ? `p.${fechaFiltroProforma}` : null);
-        const orderByFechaProforma = fechaFiltroProforma ? `p.${fechaFiltroProforma}` : 'p.IdProforma';
+        // En Railway (bd.sql), PROFORMA usa FechaEmision y FechaRegistro.
+        const fechaActividadExpr = `COALESCE(NULLIF(DATE(FechaEmision), '0000-00-00'), NULLIF(DATE(FechaRegistro), '0000-00-00'))`;
+        const fechaActividadExprAlias = `COALESCE(NULLIF(DATE(p.FechaEmision), '0000-00-00'), NULLIF(DATE(p.FechaRegistro), '0000-00-00'))`;
+        const filterWhereProforma = buildFilterWhere(fechaActividadExpr);
+        const filterWhereProformaAlias = buildFilterWhere(fechaActividadExprAlias);
+        const orderByFechaProforma = `COALESCE(p.FechaEmision, p.FechaRegistro) DESC, p.IdProforma DESC`;
 
         // Objeto para almacenar estadisticas
         let estadisticas = {
@@ -219,8 +198,8 @@ exports.mostrarMenu = async (req, res) => {
                        COALESCE(c.RazonSocial, 'Sin cliente') as ClienteNombre
                 FROM PROFORMA p
                 LEFT JOIN CLIENTE c ON p.IdCliente = c.IdCliente
-                  WHERE 1=1 ${filterWhereProformaAlias}
-                  ORDER BY ${orderByFechaProforma} DESC
+                                WHERE 1=1 ${filterWhereProformaAlias}
+                                ORDER BY ${orderByFechaProforma}
                 LIMIT 5
             `);
             proformasRecientes = rows;

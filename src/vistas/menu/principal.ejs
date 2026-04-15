@@ -762,7 +762,6 @@
                                 </div>
                                 <select class="chart-filter-btn" id="proformasChartFilter"
                                     style="border:none; cursor:pointer; font-family:inherit; font-size:0.8125rem; background:transparent; font-weight:500; color:var(--text-secondary);">
-                                    <option value="semana">Esta Semana</option>
                                     <option value="mes">Ultimo Mes</option>
                                 </select>
                             </div>
@@ -1001,17 +1000,84 @@
             const barCanvas = document.getElementById('barChart');
             const incomeCanvas = document.getElementById('barChartIncome');
 
-            const getSeriesByFilter = (filterValue) => {
-                if (filterValue === 'mes' && actividadMensualLabels.length > 0 && actividadMensualData.length > 0) {
+            const weeklySeries = {
+                labels: [...actividadSemanalLabels],
+                data: [...actividadSemanalData]
+            };
+
+            let monthlySeriesCache = {
+                labels: [...actividadMensualLabels],
+                data: [...actividadMensualData],
+                fetched: false
+            };
+
+            const isValidSeries = (series) => {
+                return !!series
+                    && Array.isArray(series.labels)
+                    && Array.isArray(series.data)
+                    && series.labels.length > 0
+                    && series.data.length > 0
+                    && series.labels.length === series.data.length;
+            };
+
+            const hasPositiveValues = (series) => {
+                if (!isValidSeries(series)) return false;
+                return series.data.some(v => Number(v) > 0);
+            };
+
+            const toShortMonthEs = (monthKey) => {
+                if (!monthKey || typeof monthKey !== 'string') return '';
+                const match = monthKey.match(/^(\d{4})-(\d{2})$/);
+                if (!match) return monthKey;
+                const year = Number(match[1]);
+                const month = Number(match[2]);
+                const d = new Date(year, month - 1, 1);
+                if (Number.isNaN(d.getTime())) return monthKey;
+                return d.toLocaleDateString('es-PE', { month: 'short' }).replace('.', '');
+            };
+
+            const loadMonthlySeriesFromApi = async () => {
+                if (monthlySeriesCache.fetched && isValidSeries(monthlySeriesCache)) {
                     return {
-                        labels: [...actividadMensualLabels],
-                        data: [...actividadMensualData]
+                        labels: [...monthlySeriesCache.labels],
+                        data: [...monthlySeriesCache.data]
                     };
                 }
 
+                try {
+                    const response = await fetch('/reportes/api/proformas-por-mes', {
+                        method: 'GET',
+                        headers: { 'Accept': 'application/json' }
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+
+                    const payload = await response.json();
+                    if (payload && payload.success && Array.isArray(payload.data) && payload.data.length > 0) {
+                        const lastSix = payload.data.slice(-6);
+                        const labels = lastSix.map(item => toShortMonthEs(item.mes));
+                        const data = lastSix.map(item => Number(item.cantidad) || 0);
+
+                        if (labels.length > 0 && labels.length === data.length) {
+                            monthlySeriesCache = { labels, data, fetched: true };
+                            return { labels: [...labels], data: [...data] };
+                        }
+                    }
+                } catch (err) {
+                    console.error('Error al cargar actividad mensual desde API:', err);
+                }
+
+                monthlySeriesCache = {
+                    labels: [...(monthlySeriesCache.labels || [])],
+                    data: [...(monthlySeriesCache.data || [])],
+                    fetched: true
+                };
+
                 return {
-                    labels: [...actividadSemanalLabels],
-                    data: [...actividadSemanalData]
+                    labels: [...monthlySeriesCache.labels],
+                    data: [...monthlySeriesCache.data]
                 };
             };
 
@@ -1112,9 +1178,31 @@
             };
 
             let proformasChart = null;
-            const renderProformasActivity = (filterValue) => {
+            const renderProformasActivity = async (filterValue) => {
                 if (!barCanvas) return;
-                const series = getSeriesByFilter(filterValue);
+
+                let series = {
+                    labels: [...weeklySeries.labels],
+                    data: [...weeklySeries.data]
+                };
+
+                if (filterValue === 'mes') {
+                    const preloadedMonthly = {
+                        labels: [...actividadMensualLabels],
+                        data: [...actividadMensualData]
+                    };
+
+                    if (isValidSeries(preloadedMonthly) && hasPositiveValues(preloadedMonthly)) {
+                        series = preloadedMonthly;
+                    } else {
+                        const remoteMonthly = await loadMonthlySeriesFromApi();
+                        if (isValidSeries(remoteMonthly)) {
+                            series = remoteMonthly;
+                        } else if (isValidSeries(preloadedMonthly)) {
+                            series = preloadedMonthly;
+                        }
+                    }
+                }
 
                 if (typeof Chart !== 'undefined') {
                     if (!proformasChart) {
@@ -1188,13 +1276,13 @@
             // Filter logic for Proformas Activity chart
             const chartFilter = document.getElementById('proformasChartFilter');
             if (chartFilter) {
-                chartFilter.value = 'semana';
+                chartFilter.value = 'mes';
                 chartFilter.addEventListener('change', function () {
-                    renderProformasActivity(this.value);
+                    void renderProformasActivity(this.value);
                 });
             }
 
-            renderProformasActivity(chartFilter ? chartFilter.value : 'semana');
+            void renderProformasActivity(chartFilter ? chartFilter.value : 'mes');
 
             // ========================================
             // BAR CHART - Distribution by Module (Real Data)
@@ -1272,7 +1360,7 @@
 
             if (typeof Chart === 'undefined') {
                 window.addEventListener('resize', function () {
-                    const activeFilter = chartFilter ? chartFilter.value : 'semana';
+                    const activeFilter = chartFilter ? chartFilter.value : 'mes';
                     renderProformasActivity(activeFilter);
 
                     if (incomeCanvas) {
@@ -1398,6 +1486,7 @@
             const notifBadge = document.getElementById('notifBadge');
             const notifList = document.getElementById('notifList');
             const markAllRead = document.getElementById('markAllRead');
+            const hasNotificationUi = !!(notifBell && notifDropdown && notifBadge && notifList);
 
             if (notifBell && notifDropdown) {
                 // Toggle dropdown
@@ -1455,6 +1544,8 @@
 
             // Fetch and render
             async function fetchNotificaciones() {
+                if (!hasNotificationUi) return;
+
                 try {
                     const res = await fetch('/api/notificaciones');
                     const data = await res.json();
@@ -1496,6 +1587,8 @@
 
             // Mark individual notification as read
             window.markRead = async function (id, el) {
+                if (!hasNotificationUi) return;
+
                 if (el.classList.contains('unread')) {
                     el.classList.remove('unread');
                     await fetch('/api/notificaciones/leer/' + id, { method: 'POST' });
@@ -1509,8 +1602,10 @@
             };
 
             // Initial load + polling every 15 seconds
-            fetchNotificaciones();
-            setInterval(fetchNotificaciones, 15000);
+            if (hasNotificationUi) {
+                fetchNotificaciones();
+                setInterval(fetchNotificaciones, 15000);
+            }
         });
     </script>
 </body>
