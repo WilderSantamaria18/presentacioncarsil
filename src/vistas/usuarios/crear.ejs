@@ -12,20 +12,21 @@
         tailwind.config = {
             theme: {
                 extend: {
-                    colors: { "primary": "#3b4bc9", "background-light": "#f6f6f8" },
+                    colors: { "primary": "#3B49DF", "background-light": "#F7F7F8" },
                     fontFamily: { "display": ["Inter", "sans-serif"] },
                 },
             },
         }
     </script>
     <link rel="stylesheet" href="/publico/css/layout.css?v=1772427290148">
+    <link rel="stylesheet" href="/publico/css/usuarios-flat.css?v=20260414">
     <style>
         body { font-family: 'Inter', sans-serif; }
         .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-        .main-content { padding: 0 !important; background: #f6f6f8; }
+        .main-content { padding: 0 !important; background: var(--bg-page); }
     </style>
 </head>
-<body class="bg-[#f6f6f8] text-slate-900 font-display">
+<body class="users-crud bg-[#f6f6f8] text-slate-900 font-display">
 <div class="wrapper">
     <%- include("../parciales/sidebar") %>
 

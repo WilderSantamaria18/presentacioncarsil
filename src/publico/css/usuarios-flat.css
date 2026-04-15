@@ -1,0 +1,153 @@
+/*
+   USUARIOS-FLAT.CSS
+   Ajustes visuales del CRUD de usuarios para cumplir la guia Flat/Minimalist CARSIL.
+*/
+
+body.users-crud {
+    --primary: #3B49DF;
+    --primary-dark: #2d38b0;
+    --primary-light: #EEF0FD;
+    --bg-page: #F7F7F8;
+    --bg-card: #FFFFFF;
+    --border: #E5E5E5;
+    --text-primary: #1A1A2E;
+    --text-secondary: #6B7280;
+    --success: #10B981;
+    --warning: #F59E0B;
+    --danger: #EF4444;
+    background: var(--bg-page) !important;
+    color: var(--text-primary);
+}
+
+body.users-crud .main-content {
+    background: var(--bg-page) !important;
+}
+
+/* Sidebar en modo plano para estas vistas */
+body.users-crud .sidebar {
+    background: var(--bg-card) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-right: 1px solid var(--border) !important;
+    box-shadow: none !important;
+}
+
+body.users-crud .sidebar-item {
+    border: 1px solid transparent;
+}
+
+body.users-crud .sidebar-item:hover {
+    background: var(--primary-light) !important;
+    color: var(--primary) !important;
+    border-color: var(--border) !important;
+}
+
+body.users-crud .sidebar-item.active {
+    background: var(--primary) !important;
+    color: #ffffff !important;
+    border-color: var(--primary) !important;
+}
+
+/* Flat cards and containers */
+body.users-crud .main-content [class*="shadow"] {
+    box-shadow: none !important;
+}
+
+body.users-crud .main-content .bg-white {
+    background: var(--bg-card) !important;
+}
+
+body.users-crud .main-content .border-slate-100,
+body.users-crud .main-content .border-slate-200,
+body.users-crud .main-content .border-slate-300 {
+    border-color: var(--border) !important;
+}
+
+body.users-crud .main-content .bg-slate-50,
+body.users-crud .main-content .bg-slate-50\/50 {
+    background: #f9fafb !important;
+}
+
+body.users-crud .main-content .text-slate-900,
+body.users-crud .main-content .text-slate-800,
+body.users-crud .main-content .text-slate-700 {
+    color: var(--text-primary) !important;
+}
+
+body.users-crud .main-content .text-slate-600,
+body.users-crud .main-content .text-slate-500,
+body.users-crud .main-content .text-slate-400 {
+    color: var(--text-secondary) !important;
+}
+
+/* Normalize custom primary utility classes used in EJS */
+body.users-crud .main-content [class*="bg-[#3b4bc9]"],
+body.users-crud .main-content [class*="bg-[#3B49DF]"] {
+    background-color: var(--primary) !important;
+}
+
+body.users-crud .main-content [class*="text-[#3b4bc9]"],
+body.users-crud .main-content [class*="text-[#3B49DF]"] {
+    color: var(--primary) !important;
+}
+
+body.users-crud .main-content [class*="border-[#3b4bc9]"],
+body.users-crud .main-content [class*="border-[#3B49DF]"] {
+    border-color: var(--primary) !important;
+}
+
+body.users-crud .main-content [class*="bg-[#3b4bc9]/10"],
+body.users-crud .main-content [class*="bg-[#3B49DF]/10"] {
+    background-color: var(--primary-light) !important;
+}
+
+/* Inputs and selects */
+body.users-crud input,
+body.users-crud select,
+body.users-crud textarea {
+    border: 1px solid var(--border) !important;
+    box-shadow: none !important;
+    background: var(--bg-card) !important;
+    color: var(--text-primary) !important;
+}
+
+body.users-crud input:focus,
+body.users-crud select:focus,
+body.users-crud textarea:focus {
+    border-color: var(--primary) !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+/* Flat buttons */
+body.users-crud button,
+body.users-crud a {
+    box-shadow: none !important;
+}
+
+body.users-crud button:hover,
+body.users-crud a:hover {
+    transform: none !important;
+}
+
+/* Table style */
+body.users-crud #tablaUsuarios thead tr {
+    background: #f9fafb !important;
+}
+
+body.users-crud #tablaUsuarios tbody tr:hover {
+    background: var(--primary-light) !important;
+}
+
+/* Keep status tokens explicit */
+body.users-crud .bg-emerald-50 { background: #ecfdf5 !important; }
+body.users-crud .text-emerald-700,
+body.users-crud .text-emerald-800,
+body.users-crud .text-emerald-600 { color: var(--success) !important; }
+body.users-crud .border-emerald-200 { border-color: #a7f3d0 !important; }
+
+body.users-crud .bg-rose-50 { background: #fef2f2 !important; }
+body.users-crud .text-rose-700,
+body.users-crud .text-rose-800,
+body.users-crud .text-rose-600 { color: var(--danger) !important; }
+body.users-crud .border-rose-200 { border-color: #fecaca !important; }

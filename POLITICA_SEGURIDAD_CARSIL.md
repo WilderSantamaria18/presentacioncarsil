@@ -4,16 +4,13 @@ Esta política constituye el pilar normativo para la gobernanza de datos en CARS
 
 ## 1. Matriz Operativa de Políticas e Implementación Técnica
 
-| Código | Denominación Institucional | Propósito y Argumentación | Implementación Técnica en el Sistema |
+| Código | Nombre de la Política | Objetivo | Relación de Activos |
 | :--- | :--- | :--- | :--- |
-| **CARSIL-POL-ACC** | **Blindaje de Accesos y Gestión de Identidades** | Mitigar el riesgo de suplantación y garantizar el no-repudio en las transacciones comerciales. | Bloqueo activo en `loginController.js` y `Usuario.js` (3 fallos / 10 min). |
-| **CARSIL-POL-CIF** | **Resguardo de Cartera y Cifrado de Activos** | Salvaguardar la ventaja competitiva de CARSIL protegiendo datos de clientes y precios estratégicos. | Cifrado `bcrypt` de 12 rondas y conexiones seguras vía SSL/TLS 1.3. |
-| **CARSIL-POL-INT** | **Garantía de Integridad en Facturación Técnica** | Asegurar la exactitud financiera y evitar alteraciones malintencionadas en el inventario y catálogo. | Triggers en BD MySQL y validación de esquemas en servicios de facturación. |
-| **CARSIL-POL-INC** | **Respuesta ante Intrusiones y Contingencias** | Minimizar el impacto operativo y reputacional ante vectores de ataque (Ransomware/Fugas). | Middleware de Auditoría (`auditoria.js`) e inyección de logs de eventos. |
-| **CARSIL-POL-BAK** | **Continuidad en Bóveda y Respaldo Proactivo** | Garantizar que el negocio retome operaciones en tiempo récord ante fallos catastróficos. | Almacenamiento semanal en frío (Offline) y backups diarios automáticos. |
-| **CARSIL-POL-HUM** | **Ética y Confidencialidad del Talento CARSIL** | Blindar legalmente a la empresa ante el mal uso de información por personal interno. | Acuerdos de confidencialidad y revocación de privilegios en `usuarioController.js`. |
-| **CARSIL-POL-DEV** | **Gestión de Cambios y Estabilidad del Software** | Prevenir la introducción de vulnerabilidades durante el mantenimiento de la plataforma. | Versionamiento en Git y Middlewares de sesión seguros en Express. |
-| **CARSIL-POL-LEY** | **Gobierno de Datos Personales (Ley 29733)** | Cumplir estrictamente con el marco legal peruano para evitar sanciones administrativas y legales. | Módulo de Derechos ARCO y visibilidad restringida por Roles jerárquicos. |
+| **CARSIL-POL-ACC** | **Gestión de Accesos** | Mitigar el riesgo de suplantación y garantizar el no repudio en las transacciones con control de acceso por rol en Web y App Android, detección de inactividad a los 5 minutos y biometría para usuarios por dispositivo. | **AI-009, AI-008** |
+| **CARSIL-POL-CI** | **Protección y Cifrado de Datos** | Salvaguardar la ventaja competitiva de CARSIL protegiendo datos de clientes y precios estratégicos mediante cifrado de credenciales con `bcrypt`. | **AI-001, AI-005** |
+| **CARSIL-POL-INT** | **Integridad en Proformas** | Asegurar la exactitud en el inventario de productos. | **AI-004, AI-002** |
+| **CARSIL-POL-DEV** | **Gestión de Cambios** | Evitar vulnerabilidades por errores de desarrollo aplicando control de versiones, revisión técnica y despliegues controlados para Web y App Android. | **Todos los activos de información** |
+| **CARSIL-POL-INC** | **Respuesta ante Incidentes y Contingencias** | Detectar, registrar y responder incidentes con trazabilidad de eventos, auditoría de accesos y reporte oportuno desde operaciones Web. | **AI-008, AI-009** |
 
 ---
 
@@ -26,25 +23,31 @@ Establecer el marco de referencia definitivo para la gestión proactiva de la se
 
 ### II. Alcance Institucional
 Esta política es de cumplimiento imperativo a través de todas las capas de la organización:
-1. **Activos**: Datos comerciales, financieros, logs de auditoría y software de gestión.
+1. **Activos**: Datos comerciales, financieros, logs de auditoría y software de gestión generados en plataforma Web y App Android.
 2. **Personal**: Desde la Alta Gerencia hasta el personal operativo y contratistas externos.
-3. **Dispositivos**: Servidores locales, estaciones de trabajo y dispositivos móviles de ventas.
+3. **Dispositivos**: Servidores locales, estaciones de trabajo, tablets y smartphones Android de ventas/campo.
 
 ### III. Marco Normativo de Referencia
 *   **ISO/IEC 27001:2022**: Estándar internacional para la excelencia en SGSI.
 *   **Ley N° 29733 (Protección de Datos Personales)**: Marco rector de privacidad en Perú.
 *   **Ley N° 30096 (Ley de Delitos Informáticos)**: Referencia para la sanción de accesos ilícitos.
+*   **Implementación Técnica Institucional**: Arquitectura Node.js/Express/MySQL y aplicación móvil Android integrada al mismo marco SGSI.
 
 ### IV. Directrices Técnicas Específicas: Argumentación
 
 #### 4.1 Blindaje de Accesos (CARSIL-POL-ACC)
 *   **Control de Intrusos**: Se mantiene activo el bloqueo dinámico de **10 minutos tras 3 intentos fallidos**, neutralizando ataques de fuerza bruta en los módulos de gestión sin comprometer permanentemente el acceso legítimo.
 
-#### 4.2 Cifrado y Protección Estratégica (CARSIL-POL-CIF)
+#### 4.2 Cifrado y Protección Estratégica (CARSIL-POL-CI)
 *   La cartera de clientes es el activo comercial más valioso de la empresa. Los datos sensibles se cifrarán mediante algoritmos de hash irreversibles (`bcrypt`). Las comunicaciones internas viajan siempre por protocolos de cifrado robusto.
 
 #### 4.3 Integridad en la Gestión Comercial (CARSIL-POL-INT)
 *   Toda modificación en el catálogo o facturación debe pasar por servicios validados que prevengan la inyección de datos erróneos o malintencionados, garantizando la fidelidad de los estados financieros.
+
+#### 4.4 Seguridad Operativa de Aplicación Móvil (Web + Android)
+*   La App Android forma parte integral del SGSI de CARSIL y debe cumplir controles de autenticación por rol, gestión segura de sesión y trazabilidad de eventos.
+*   Las operaciones críticas (proformas, facturación, estados comerciales y stock) no podrán validarse únicamente en cliente móvil; se mantienen como validaciones centralizadas en backend y base de datos.
+*   Todo acceso móvil a información sensible deberá realizarse mediante canal cifrado y bajo principio de mínimo privilegio.
 
 ---
 
@@ -57,6 +60,7 @@ Esta política es de cumplimiento imperativo a través de todas las capas de la 
 | **Comprobantes (AI-04)** | Inconsistencia | **15** (🟠) | Validación de RUC y Totales | **6** (🟢) |
 | **Nóminas (AI-07)** | Alteración | **15** (🟠) | Auditoría y Privilegio Mínimo | **5** (🟢) |
 | **Catálogo (AI-02)** | Alteración precios | **12** (🟡) | Logs Automatizados (Triggers) | **4** (🟢) |
+| **Dispositivos móviles (AI-08)** | Pérdida, robo o uso indebido | **16** (🟠) | Acceso por rol, sesión controlada y monitoreo de eventos | **6** (🟢) |
 
 ---
 
@@ -68,6 +72,7 @@ Esta política es de cumplimiento imperativo a través de todas las capas de la 
 | **Comité de Ciberseguridad** | Supervisar el cumplimiento del SGSI, gestionar incidentes de alto impacto y proponer mejoras técnicas. |
 | **Administrador de TI / CISO** | Implementar controles técnicos, gestionar el sistema de copias de seguridad y auditar accesos al servidor. |
 | **Fuerza de Ventas y Administrativos** | Custodiar credenciales personales, reportar anomalías de inmediato y respetar la privacidad de los clientes. |
+| **Usuarios de App Móvil (Campo)** | Usar dispositivos autorizados, proteger credenciales, reportar incidentes móviles y cumplir las restricciones de rol. |
 
 ---
 

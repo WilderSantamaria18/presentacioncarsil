@@ -960,120 +960,241 @@
             // ========================================
             const primary = '#3B49DF';
             const primaryLight = '#eef0fd';
-            let actividadSemanalData = JSON.parse('<%= typeof actividadSemanal !== "undefined" ? actividadSemanal : "[0,0,0,0,0,0,0]" %>');
+            let actividadSemanalData = <%- typeof actividadSemanal !== "undefined" ? actividadSemanal : "[0,0,0,0,0,0,0]" %>;
+            let actividadSemanalLabels = <%- typeof actividadSemanalLabels !== "undefined" ? actividadSemanalLabels : "[\"Lun\",\"Mar\",\"Mie\",\"Jue\",\"Vie\",\"Sab\",\"Dom\"]" %>;
+            let actividadMensualObj = <%- typeof actividadMensual !== "undefined" ? actividadMensual : "{\"labels\":[],\"datos\":[]}" %>;
 
-            // Generate labels for the last 7 days
-            const dayNames = ['Dom', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab'];
-            const today = new Date().getDay();
-            const last7DaysLabels = [];
-            for (let i = 6; i >= 0; i--) {
-                const d = new Date();
-                d.setDate(d.getDate() - i);
-                last7DaysLabels.push(dayNames[d.getDay()]);
+            if (typeof actividadSemanalData === 'string') {
+                try { actividadSemanalData = JSON.parse(actividadSemanalData); } catch (_) { }
             }
 
-            const barCtx = document.getElementById('barChart').getContext('2d');
-            const proformasChart = new Chart(barCtx, {
-                type: 'bar',
-                data: {
-                    labels: last7DaysLabels,
-                    datasets: [{
-                        label: 'Proformas creadas',
-                        data: actividadSemanalData,
-                        backgroundColor: function (context) {
-                            const chart = context.chart;
-                            const { ctx, chartArea } = chart;
-                            if (!chartArea) return primary;
-                            const gradient = ctx.createLinearGradient(0, chartArea.bottom, 0, chartArea.top);
-                            gradient.addColorStop(0, primary);
-                            gradient.addColorStop(1, '#5b67e8');
-                            return gradient;
-                        },
-                        borderRadius: 6,
-                        borderSkipped: false,
-                        barPercentage: 0.6,
-                        categoryPercentage: 0.7,
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            backgroundColor: '#1A1A2E',
-                            titleFont: { family: 'Inter', size: 12 },
-                            bodyFont: { family: 'Inter', size: 11 },
-                            padding: 10,
-                            cornerRadius: 8,
-                            displayColors: false,
-                            callbacks: {
-                                label: function (context) {
-                                    return context.raw + ' proformas';
+            if (typeof actividadSemanalLabels === 'string') {
+                try { actividadSemanalLabels = JSON.parse(actividadSemanalLabels); } catch (_) { }
+            }
+
+            if (typeof actividadMensualObj === 'string') {
+                try { actividadMensualObj = JSON.parse(actividadMensualObj); } catch (_) { }
+            }
+
+            const actividadMensualLabels = Array.isArray(actividadMensualObj.labels) ? actividadMensualObj.labels : [];
+            const actividadMensualData = Array.isArray(actividadMensualObj.datos)
+                ? actividadMensualObj.datos.map(v => Number(v) || 0)
+                : [];
+
+            if (!Array.isArray(actividadSemanalData)) {
+                actividadSemanalData = [0, 0, 0, 0, 0, 0, 0];
+            } else {
+                actividadSemanalData = actividadSemanalData.map(v => Number(v) || 0);
+            }
+
+            // Respaldo defensivo para evitar desalineación entre labels y datos.
+            if (!Array.isArray(actividadSemanalLabels) || actividadSemanalLabels.length !== actividadSemanalData.length) {
+                const dayNames = ['Dom', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab'];
+                actividadSemanalLabels = [];
+                for (let i = 6; i >= 0; i--) {
+                    const d = new Date();
+                    d.setDate(d.getDate() - i);
+                    actividadSemanalLabels.push(dayNames[d.getDay()]);
+                }
+            }
+
+            const barCanvas = document.getElementById('barChart');
+            const incomeCanvas = document.getElementById('barChartIncome');
+
+            const getSeriesByFilter = (filterValue) => {
+                if (filterValue === 'mes' && actividadMensualLabels.length > 0 && actividadMensualData.length > 0) {
+                    return {
+                        labels: [...actividadMensualLabels],
+                        data: [...actividadMensualData]
+                    };
+                }
+
+                return {
+                    labels: [...actividadSemanalLabels],
+                    data: [...actividadSemanalData]
+                };
+            };
+
+            // Fallback simple en canvas cuando Chart.js no carga por CDN.
+            const drawFlatFallbackBars = (canvas, labels, data) => {
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return;
+
+                const ratio = window.devicePixelRatio || 1;
+                const width = canvas.clientWidth || 640;
+                const height = canvas.clientHeight || 260;
+                canvas.width = Math.floor(width * ratio);
+                canvas.height = Math.floor(height * ratio);
+                ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+                ctx.clearRect(0, 0, width, height);
+
+                const left = 36;
+                const right = 14;
+                const top = 14;
+                const bottom = 30;
+                const plotWidth = Math.max(width - left - right, 24);
+                const plotHeight = Math.max(height - top - bottom, 24);
+
+                const cleanData = Array.isArray(data) && data.length ? data.map(v => Number(v) || 0) : [0];
+                const cleanLabels = Array.isArray(labels) && labels.length === cleanData.length
+                    ? labels
+                    : cleanData.map((_, i) => `${i + 1}`);
+                const maxVal = Math.max(...cleanData, 1);
+
+                ctx.strokeStyle = '#E5E5E5';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(left, top);
+                ctx.lineTo(left, top + plotHeight);
+                ctx.lineTo(left + plotWidth, top + plotHeight);
+                ctx.stroke();
+
+                const slot = plotWidth / cleanData.length;
+                const barWidth = Math.max(Math.min(slot * 0.62, 42), 8);
+
+                cleanData.forEach((raw, idx) => {
+                    const value = Number(raw) || 0;
+                    const barHeight = Math.round((value / maxVal) * (plotHeight - 6));
+                    const x = left + (idx * slot) + ((slot - barWidth) / 2);
+                    const y = top + plotHeight - barHeight;
+
+                    ctx.fillStyle = primary;
+                    ctx.fillRect(x, y, barWidth, barHeight);
+
+                    ctx.font = '11px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'top';
+                    ctx.fillStyle = '#6B7280';
+                    ctx.fillText(String(cleanLabels[idx] || ''), x + (barWidth / 2), top + plotHeight + 6);
+
+                    ctx.font = '10px Inter, sans-serif';
+                    ctx.textBaseline = 'alphabetic';
+                    if (barHeight > 14) {
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.fillText(String(value), x + (barWidth / 2), y + 12);
+                    } else {
+                        ctx.fillStyle = '#1A1A2E';
+                        ctx.fillText(String(value), x + (barWidth / 2), y - 4);
+                    }
+                });
+
+                if (!cleanData.some(v => v > 0)) {
+                    ctx.font = '12px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = '#9CA3AF';
+                    ctx.fillText('Sin datos para este periodo', left + (plotWidth / 2), top + (plotHeight / 2));
+                }
+            };
+
+            const chartEmptyStatePlugin = {
+                id: 'chartEmptyStatePlugin',
+                afterDraw(chart) {
+                    const values = chart?.data?.datasets?.[0]?.data || [];
+                    if (!Array.isArray(values) || values.length === 0 || values.some(v => Number(v) > 0)) {
+                        return;
+                    }
+
+                    const { ctx, chartArea } = chart;
+                    if (!ctx || !chartArea) return;
+
+                    const x = (chartArea.left + chartArea.right) / 2;
+                    const y = (chartArea.top + chartArea.bottom) / 2;
+                    ctx.save();
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = '#9CA3AF';
+                    ctx.font = '12px Inter, sans-serif';
+                    ctx.fillText('Sin datos para este periodo', x, y);
+                    ctx.restore();
+                }
+            };
+
+            let proformasChart = null;
+            const renderProformasActivity = (filterValue) => {
+                if (!barCanvas) return;
+                const series = getSeriesByFilter(filterValue);
+
+                if (typeof Chart !== 'undefined') {
+                    if (!proformasChart) {
+                        const barCtx = barCanvas.getContext('2d');
+                        proformasChart = new Chart(barCtx, {
+                            type: 'bar',
+                            plugins: [chartEmptyStatePlugin],
+                            data: {
+                                labels: series.labels,
+                                datasets: [{
+                                    label: 'Proformas creadas',
+                                    data: series.data,
+                                    backgroundColor: primary,
+                                    borderRadius: 6,
+                                    borderSkipped: false,
+                                    barPercentage: 0.6,
+                                    categoryPercentage: 0.7,
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: {
+                                    legend: { display: false },
+                                    tooltip: {
+                                        backgroundColor: '#1A1A2E',
+                                        titleFont: { family: 'Inter', size: 12 },
+                                        bodyFont: { family: 'Inter', size: 11 },
+                                        padding: 10,
+                                        cornerRadius: 8,
+                                        displayColors: false,
+                                        callbacks: {
+                                            label: function (context) {
+                                                return context.raw + ' proformas';
+                                            }
+                                        }
+                                    }
+                                },
+                                scales: {
+                                    y: {
+                                        beginAtZero: true,
+                                        ticks: {
+                                            font: { family: 'Inter', size: 11 },
+                                            color: '#9CA3AF',
+                                            stepSize: 1
+                                        },
+                                        grid: { color: '#F0F0F0', drawBorder: false },
+                                        border: { display: false }
+                                    },
+                                    x: {
+                                        ticks: {
+                                            font: { family: 'Inter', size: 11, weight: 500 },
+                                            color: '#6B7280'
+                                        },
+                                        grid: { display: false },
+                                        border: { display: false }
+                                    }
                                 }
                             }
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: {
-                                font: { family: 'Inter', size: 11 },
-                                color: '#9CA3AF',
-                                stepSize: 1
-                            },
-                            grid: { color: '#F0F0F0', drawBorder: false },
-                            border: { display: false }
-                        },
-                        x: {
-                            ticks: {
-                                font: { family: 'Inter', size: 11, weight: 500 },
-                                color: '#6B7280'
-                            },
-                            grid: { display: false },
-                            border: { display: false }
-                        }
+                        });
+                    } else {
+                        proformasChart.data.labels = [...series.labels];
+                        proformasChart.data.datasets[0].data = [...series.data];
+                        proformasChart.update();
                     }
+                } else {
+                    drawFlatFallbackBars(barCanvas, series.labels, series.data);
                 }
-            });
+            };
 
             // Filter logic for Proformas Activity chart
             const chartFilter = document.getElementById('proformasChartFilter');
             if (chartFilter) {
-                chartFilter.addEventListener('change', async function () {
-                    const val = this.value;
-                    if (val === 'semana') {
-                        // Revert to week data (the original data passed from server)
-                        proformasChart.data.labels = last7DaysLabels;
-                        proformasChart.data.datasets[0].data = actividadSemanalData;
-                        proformasChart.update();
-                    } else if (val === 'mes') {
-                        // Fetch month data (last 30 days, grouped by week for simplicity, or just fetch the API)
-                        try {
-                            const isWeeklyChart = false;
-
-                            // Let's use the reportes API we already have
-                            const res = await fetch('/reportes/api/proformas-por-mes');
-                            const json = await res.json();
-                            if (json.success && json.data.length > 0) {
-                                // Extract last 6 months
-                                const last6 = json.data.slice(-6);
-                                const labels = last6.map(d => {
-                                    const [y, m] = d.mes.split('-');
-                                    return new Date(y, m - 1).toLocaleDateString('es-PE', { month: 'short' });
-                                });
-                                const data = last6.map(d => d.cantidad);
-
-                                proformasChart.data.labels = labels;
-                                proformasChart.data.datasets[0].data = data;
-                                proformasChart.update();
-                            }
-                        } catch (err) {
-                            console.error('Error fetching chart data:', err);
-                        }
-                    }
+                chartFilter.value = 'semana';
+                chartFilter.addEventListener('change', function () {
+                    renderProformasActivity(this.value);
                 });
             }
+
+            renderProformasActivity(chartFilter ? chartFilter.value : 'semana');
 
             // ========================================
             // BAR CHART - Distribution by Module (Real Data)
@@ -1082,64 +1203,87 @@
             const proformasVal = parseInt('<%= typeof estadisticas !== "undefined" && estadisticas.proformas ? estadisticas.proformas : 0 %>') || 0;
             const productosVal = parseInt('<%= typeof estadisticas !== "undefined" && estadisticas.productos ? estadisticas.productos : 0 %>') || 0;
             const empleadosVal = parseInt('<%= typeof estadisticas !== "undefined" && estadisticas.empleados ? estadisticas.empleados : 0 %>') || 0;
-            const facturasVal = parseInt('<%= typeof totalFacturas !== "undefined" ? totalFacturas : 0 %>') || 0;
 
-            const incomeCtx = document.getElementById('barChartIncome').getContext('2d');
-            new Chart(incomeCtx, {
-                type: 'bar',
-                data: {
-                    labels: ['Clientes', 'Proformas', 'Facturas', 'Productos', 'Empleados'],
-                    datasets: [
-                        {
-                            label: 'Registros actuales',
-                            data: [clientesVal, proformasVal, facturasVal, productosVal, empleadosVal],
-                            backgroundColor: primary,
-                            borderRadius: 4,
-                            barPercentage: 0.6,
-                            categoryPercentage: 0.7,
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            backgroundColor: '#1A1A2E',
-                            titleFont: { family: 'Inter', size: 12 },
-                            bodyFont: { family: 'Inter', size: 11 },
-                            padding: 10,
-                            cornerRadius: 8,
-                            callbacks: {
-                                label: function (context) {
-                                    return context.raw + ' registros';
+            if (incomeCanvas) {
+                const moduloLabels = ['Clientes', 'Proformas', 'Productos', 'Empleados'];
+                const moduloData = [clientesVal, proformasVal, productosVal, empleadosVal];
+
+                if (typeof Chart !== 'undefined') {
+                    const incomeCtx = incomeCanvas.getContext('2d');
+                    new Chart(incomeCtx, {
+                        type: 'bar',
+                        data: {
+                            labels: moduloLabels,
+                            datasets: [
+                                {
+                                    label: 'Registros actuales',
+                                    data: moduloData,
+                                    backgroundColor: primary,
+                                    borderRadius: 4,
+                                    barPercentage: 0.6,
+                                    categoryPercentage: 0.7,
+                                }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    backgroundColor: '#1A1A2E',
+                                    titleFont: { family: 'Inter', size: 12 },
+                                    bodyFont: { family: 'Inter', size: 11 },
+                                    padding: 10,
+                                    cornerRadius: 8,
+                                    callbacks: {
+                                        label: function (context) {
+                                            return context.raw + ' registros';
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: {
+                                        font: { family: 'Inter', size: 11 },
+                                        color: '#9CA3AF',
+                                        stepSize: 5
+                                    },
+                                    grid: { color: '#F0F0F0', drawBorder: false },
+                                    border: { display: false }
+                                },
+                                x: {
+                                    ticks: {
+                                        font: { family: 'Inter', size: 11, weight: 500 },
+                                        color: '#6B7280'
+                                    },
+                                    grid: { display: false },
+                                    border: { display: false }
                                 }
                             }
                         }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: {
-                                font: { family: 'Inter', size: 11 },
-                                color: '#9CA3AF',
-                                stepSize: 5
-                            },
-                            grid: { color: '#F0F0F0', drawBorder: false },
-                            border: { display: false }
-                        },
-                        x: {
-                            ticks: {
-                                font: { family: 'Inter', size: 11, weight: 500 },
-                                color: '#6B7280'
-                            },
-                            grid: { display: false },
-                            border: { display: false }
-                        }
-                    }
+                    });
+                } else {
+                    drawFlatFallbackBars(incomeCanvas, moduloLabels, moduloData);
                 }
-            });
+            }
+
+            if (typeof Chart === 'undefined') {
+                window.addEventListener('resize', function () {
+                    const activeFilter = chartFilter ? chartFilter.value : 'semana';
+                    renderProformasActivity(activeFilter);
+
+                    if (incomeCanvas) {
+                        drawFlatFallbackBars(
+                            incomeCanvas,
+                            ['Clientes', 'Proformas', 'Productos', 'Empleados'],
+                            [clientesVal, proformasVal, productosVal, empleadosVal]
+                        );
+                    }
+                });
+            }
 
             // ========================================
             // DASHBOARD TABLE FILTERS & SEARCH

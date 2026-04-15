@@ -16,7 +16,7 @@
             darkMode: "class",
             theme: {
                 extend: {
-                    colors: { "primary": "#3b4bc9", "background-light": "#f6f6f8" },
+                    colors: { "primary": "#3B49DF", "background-light": "#F7F7F8" },
                     fontFamily: { "display": ["Inter", "sans-serif"] },
                     borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
                 },
@@ -24,6 +24,7 @@
         }
     </script>
     <link rel="stylesheet" href="/publico/css/layout.css?v=1772427290149">
+    <link rel="stylesheet" href="/publico/css/usuarios-flat.css?v=20260414">
     <script src="/publico/js/paginacion.js"></script>
     <style>
         body {
@@ -36,12 +37,12 @@
 
         .main-content {
             padding: 0 !important;
-            background: #f6f6f8;
+            background: var(--bg-page);
         }
     </style>
 </head>
 
-<body class="bg-[#f6f6f8] text-slate-900 font-display">
+<body class="users-crud bg-[#f6f6f8] text-slate-900 font-display">
     <div class="wrapper">
         <%- include("../parciales/sidebar") %>
 
